@@ -1,0 +1,43 @@
+#+TITLE: Liste des données par source (locale, API, fichiers, Stripe si retenu)
+#+SUBTITLE: Vide Grenier
+#+LANGUAGE: fr
+#+OPTIONS: toc:nil num:nil
+
+Inventaire de toutes les données que manipule l'app, classées selon l'endroit où elles vivent.
+
+#+begin_quote
+*Statut* : l'API Vide Grenier est encore en développement (cours /Services d'échange de données/). Cet inventaire est basé sur la spécification OpenAPI actuelle et peut changer. Si l'API n'est pas prête ou pose problème, l'app pourra utiliser une API de test (voir « Plan B » plus bas).
+#+end_quote
+
+* Tableau des sources
+
+| Source                                          | Données                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Pourquoi là                                                                                                                                     |
+|-------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------|
+| *API Vide Grenier* (serveur, source de vérité)  | *Articles* : nom, description, marque, état, couleur, taille, genre, prix, photos (URL), catégorie, quartier, vendeur, modes de livraison, statut. *Profils* : le sien (prénom, nom, courriel, téléphone, adresse, bio, photo, quartier, rôle) et la vue publique des autres vendeurs (prénom, photo, bio, quartier). *Catégories* et *quartiers*. *Commandes* : article, acheteur, vendeur, statut, mode de livraison, prix, frais de livraison, total. *Portefeuille* : solde et mouvements (type, montant, date, statut) | Partagées entre utilisateurs, donc forcément sur le serveur. Le solde et les mouvements d'achat et de vente sont gérés uniquement côté serveur (sécurité) |
+| *Locale : stockage chiffré*                     | Jeton d'authentification (JWT)                                                                                                                                                                                                                                                                                                                                                                                                                           | Donnée sensible, jamais en clair sur l'appareil                                                                                                 |
+| *Locale : préférences*                          | Thème (clair/sombre), langue (FR/EN), quartier de filtre sélectionné                                                                                                                                                                                                                                                                                                                                                                                     | Propres à l'appareil, aucun besoin du serveur                                                                                                   |
+| *Locale : base de données*                      | *Favoris* (article, alerte de baisse de prix activée ou non, date d'ajout), cache des articles, catégories et quartiers, copie du profil, brouillons d'annonces, panier                                                                                                                                                                                                                                                                                  | Propres à l'utilisateur et à l'appareil, consultables hors ligne. Favoris, brouillons et panier n'existent pas côté serveur                    |
+| *Fichiers / appareil*                           | Photos prises avec la caméra (avant envoi), localisation (à confirmer)                                                                                                                                                                                                                                                                                                                                                                                   | Interactions Android. Les photos deviennent des URL une fois envoyées au serveur                                                                |
+| *Stripe* (si retenu)                            | Données de carte, résultat du paiement                                                                                                                                                                                                                                                                                                                                                                                                                   | Saisies et traitées par Stripe, jamais stockées chez nous. Mode test uniquement                                                                 |
+| *API de test* (plan B, si l'API n'est pas prête) | Mêmes types de données que l'API Vide Grenier (articles, profils, catégories, quartiers, commandes, portefeuille), avec des données fictives                                                                                                                                                                                                                                                                                                              | Permet de continuer le développement de l'app sans dépendre de l'avancement de l'API. Retirée une fois l'API réelle branchée                  |
+
+* Plan B : API de test
+
+- Si l'API réelle n'est pas prête ou instable, l'app utilise des données fictives qui respectent la même structure que la spécification OpenAPI.
+- Pour limiter le travail de migration, l'accès aux données reste isolé dans la couche /Accès aux données/ (architecture trois tiers) : changer de source ne touche pas l'UI ni la couche Service.
+- Les données fictives ne doivent contenir aucune vraie information personnelle.
+
+* Parties de l'API non utilisées par l'app Android
+
+- *Favoris* : stockés uniquement en local (pas d'appels à =/favoris=). L'alerte de baisse de prix est calculée par l'app en comparant le prix enregistré au prix actuel à chaque rafraîchissement.
+- *Rôle modérateur* : non retenu dans l'app, possiblement pour une app web plus tard. Endpoints non utilisés :
+  - =PATCH /articles/{id}/moderation=
+  - =POST=, =PATCH=, =DELETE= sur =/categories= et =/quartiers=
+  - =GET /utilisateurs= avec =recherche= ou =role=
+  - =PATCH /portefeuilles/{utilisateurId}/mouvements/{mouvementId}=
+  - suppression du compte d'un autre utilisateur
+
+* Hypothèses
+
+- *Photos* : on suppose que l'envoi des photos sera géré (par l'API ou un service de stockage), de sorte que l'app obtienne une URL à placer dans =photos= lors de la publication d'une annonce. La spécification actuelle n'a pas d'endpoint pour ça.
+
