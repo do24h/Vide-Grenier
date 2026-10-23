@@ -101,7 +101,7 @@ Projet de session réalisé dans le cadre des cours *Natives 3 (420-G55)* et *Se
 
 * L'équipe
 
-| Noémie Gil                        | Cheffe de projet & Développeuse | 
+| Noémie Gil                        | Développeuse | 
 | Rose Alexandra Cirius             | Développeuse | 
 | Doha Hajji                        | Développeuse | 
 | Lady Stephania Valdiviezo-Huamani | Développeuse | 
