@@ -1,19 +1,19 @@
 * Semaine 8
 
-- Date:
-- Heure de début:
-- Heure de fin:
+- Date: 23-10-2026
+- Heure de début:12pm
+- Heure de fin: 12:30 pm
 - Présences :
-  1. 
-  2. 
-  3. 
-  4. 
+  1. Noémie Gil
+  2. Rose Alexandra Cirius
+  3. Doha Hajji
+  4. Lady-Stephania Valdiviezo-Huamani
 
 - Avancements de la semaine :
-  -
+  -Préparation du PowePoint , Finalisation des Maquettes
     
 - Problèmes envisagés
-  - 
+  - Cours Web 3 (Reunion au milieu de notre cours de native)
 
 * Semaine 9
 
@@ -25,7 +25,7 @@
   2. 
   3. 
   4. 
-
+-
 - Avancements de la semaine :
   -
     
