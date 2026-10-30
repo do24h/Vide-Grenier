@@ -17,20 +17,22 @@
 
 * Semaine 9
 
-- Date:
-- Heure de début:
-- Heure de fin:
+- Date:30 octobre 2026
+- Heure de début: 11h58
+- Heure de fin: 12h35
 - Présences :
-  1. 
-  2. 
-  3. 
-  4. 
--
+  1. Doha Hajji
+  2. Lady-Stephania Valdiviezo-Huamani
+  3. Rose Alexandra Cirius
+  4. Noémie Gil
+
 - Avancements de la semaine :
-  -
-    
+  - Analyse du sprint 2
+  - Division des tâches
+
 - Problèmes envisagés
-  - 
+  - Peur de rencontrés des conflits lors de la conception des écrans.
+
 * Semaine 10
 
 - Date:
