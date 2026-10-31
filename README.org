@@ -120,3 +120,25 @@ L'équipe se rencontre chaque vendredi, de 12 h à 13 h.
 * Licence
 
 Distribué sous la licence [[https://polyformproject.org/licenses/noncommercial/1.0.0/][PolyForm Noncommercial 1.0.0]]. L'usage commercial est interdit.
+* Structure du code Android
+
+Le code de l'application est dans =app-android/=. Chaque Fragment (un par écran) a son sous-répertoire et le modèle est partagé par tous.
+
+#+begin_example
+app-android/app/src/main/
+├── java/ca/videgrenier/
+│   ├── MainActivity.kt        Héberge le NavHost et la barre de navigation
+│   ├── model/                 Modèle partagé (Article, DemoModel)
+│   └── presentation/
+│       ├── catalog/           Fragment Catalogue
+│       ├── detail/            Fragment Détail d'un article
+│       ├── publish/           Fragment Publication
+│       └── favorites/         Fragment Favoris
+└── res/
+    ├── layout/                Un fichier XML par Fragment
+    ├── menu/                  Barre de navigation du bas
+    ├── navigation/            NavGraph
+    └── values-night/          Thème sombre
+#+end_example
+
+Chaque sous-répertoire contient son contrat (interfaces =View= et =Presenter=), son Fragment et son Presenter.
