@@ -1,0 +1,28 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/catalogFragment"
+        android:icon="@drawable/ic_clothes"
+        android:title="@string/nav_catalog" />
+
+    <item
+        android:id="@+id/favorites"
+        android:icon="@drawable/ic_favorite"
+        android:title="@string/nav_favorites" />
+
+    <item
+        android:id="@+id/publishFragment"
+        android:icon="@drawable/ic_sell"
+        android:title="@string/nav_publish" />
+
+    <item
+        android:id="@+id/nav_cart"
+        android:icon="@drawable/ic_cart"
+        android:title="@string/nav_cart" />
+
+    <item
+        android:id="@+id/nav_search"
+        android:icon="@drawable/ic_search"
+        android:title="@string/nav_search" />
+
+</menu>

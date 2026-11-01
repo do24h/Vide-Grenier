@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Vide Grenier</string>
+    <string name="nav_catalog">Vêtements</string>
+    <string name="nav_favorites">Favoris</string>
+    <string name="nav_publish">Vendre</string>
+    <string name="nav_cart">Panier</string>
+    <string name="nav_search">Chercher</string>
+    <string name="feature_next_sprint">prévu pour un prochain sprint</string>
 </resources>
