@@ -1,20 +1,88 @@
 package ca.videgrenier
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.NavigationUI
+import ca.videgrenier.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
+    /**
+     * Initialise l'hébergement des Fragments et la navigation du bas.
+     */
+    public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+
+        val binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+            )
+
+            view.setPadding(
+                systemBars.left,
+                systemBars.top,
+                systemBars.right,
+                systemBars.bottom
+            )
+
             insets
+        }
+
+        val navHostFragment = supportFragmentManager
+            .findFragmentById(R.id.nav_host) as NavHostFragment
+
+        val navController = navHostFragment.navController
+
+        binding.bottomNavigation.setOnItemSelectedListener { menuItem ->
+            when (menuItem.itemId) {
+                R.id.catalogFragment,
+                R.id.favorites,
+                R.id.publishFragment -> {
+                    NavigationUI.onNavDestinationSelected(
+                        menuItem,
+                        navController
+                    )
+                }
+
+                R.id.nav_cart,
+                R.id.nav_search -> {
+                    Toast.makeText(
+                        this,
+                        R.string.feature_next_sprint,
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    false
+                }
+
+                else -> false
+            }
+        }
+
+        navController.addOnDestinationChangedListener { _, destination, arguments ->
+            val selectedDestinationId = when (destination.id) {
+                R.id.detailFragment -> {
+                    if (arguments?.getString("origin") == "favorites") {
+                        R.id.favorites
+                    } else {
+                        R.id.catalogFragment
+                    }
+                }
+
+                else -> destination.id
+            }
+
+            binding.bottomNavigation.menu
+                .findItem(selectedDestinationId)
+                ?.isChecked = true
         }
     }
 }
