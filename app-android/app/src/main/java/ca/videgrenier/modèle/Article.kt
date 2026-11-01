@@ -20,9 +20,7 @@ data class Article(
     val prixLivraison: Double,
     val prixPrecedent: Double? = null
 ) {
-    /**
-     * Indique si le prix actuel est inférieur au prix précédent.
-     */
+
     fun aBaisseDePrix(): Boolean = prixPrecedent != null && prixPrecedent > prix
 }
 
