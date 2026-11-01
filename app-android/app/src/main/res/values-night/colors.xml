@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="olive">#C5CA85</color>
+    <color name="rose">#B98391</color>
+    <color name="cream">#2A2A35</color>
+    <color name="paper">#2A2A35</color>
+    <color name="ink">#E2E2DA</color>
+
+    <color name="color_primary">@color/olive</color>
+    <color name="color_secondary">@color/rose</color>
+    <color name="color_background">@color/cream</color>
+    <color name="color_surface">@color/paper</color>
+    <color name="color_on_primary">#2A2A35</color>
+    <color name="color_on_secondary">#2A2A35</color>
+    <color name="color_on_background">@color/ink</color>
+    <color name="color_on_surface">@color/ink</color>
+</resources>
