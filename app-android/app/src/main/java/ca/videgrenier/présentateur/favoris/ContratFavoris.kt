@@ -1,0 +1,57 @@
+package ca.videgrenier.présentateur.favoris
+data class ArticleFavoriAffichage(
+    val identifiant: Long,
+    val titre: String,
+    val prix: Double,
+    val taille: String,
+    val quartier: String,
+    val prixPrecedent: Double?,
+    val baisseDePrix: Boolean
+)
+interface ContratFavoris {
+    interface Vue {
+
+        /**
+         * Affiche les favoris, leurs prix et les baisses de prix simulées.
+         */
+        fun afficherFavoris(articles: List<ArticleFavoriAffichage>)
+
+        /**
+         * Affiche ou masque le message indiquant l'absence de favoris.
+         */
+        fun afficherEtatVide(estVide: Boolean)
+
+        /**
+         * Ouvre le détail de l'article sélectionné.
+         */
+        fun ouvrirDetailArticle(identifiant: Long)
+    }
+
+    interface Presentateur {
+
+        /**
+         * Associe la vue au Présentateur.
+         */
+        fun attacherVue(vue: Vue)
+
+        /**
+         * Charge les favoris et actualise leur affichage.
+         */
+        fun chargerFavoris()
+
+        /**
+         * Demande l'ouverture du détail de l'article sélectionné.
+         */
+        fun selectionnerArticle(identifiant: Long)
+
+        /**
+         * Retire l'article des favoris et actualise leur affichage.
+         */
+        fun retirerFavori(identifiant: Long)
+
+        /**
+         * Libère la référence à la vue lorsque son affichage est détruit.
+         */
+        fun detacherVue()
+    }
+}
