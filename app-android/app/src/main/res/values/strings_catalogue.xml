@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalogue_bouton_tri">Trier par prix</string>
+    <string name="catalogue_bouton_panier">Au panier</string>
+    <string name="catalogue_ajouter_favori">Ajouter aux favoris</string>
+    <string name="catalogue_retirer_favori">Retirer des favoris</string>
+    <string name="catalogue_photo_generique">Photo de l’article</string>
+    <string name="catalogue_description_photo">Photo de l’article %1$s</string>
+    <string name="catalogue_taille">Taille : %1$s</string>
+    <string name="catalogue_prix">%1$.2f $</string>
+</resources>
