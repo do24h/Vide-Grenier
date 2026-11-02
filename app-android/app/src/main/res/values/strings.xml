@@ -6,4 +6,13 @@
     <string name="nav_cart">Panier</string>
     <string name="nav_search">Chercher</string>
     <string name="feature_next_sprint">prévu pour un prochain sprint</string>
+    <string name="detail_description_photo">Photo de l\'article</string>
+    <string name="detail_mis_en_ligne">Mis en ligne il y a 2 jours</string>
+    <string name="detail_bouton_acheter">Acheter</string>
+    <string name="detail_titre_description">Description</string>
+    <string name="detail_titre_mesures">Mesures</string>
+    <string name="detail_titre_remise">Remise</string>
+    <string name="detail_bouton_contacter">Contacter</string>
+    <string name="detail_titre_similaires">Articles similaires</string>
+    <string name="detail_bouton_similaire">Découvrir un autre article</string>
 </resources>
