@@ -15,7 +15,7 @@
         android:paddingHorizontal="12dp"
         android:paddingBottom="16dp">
 
-        
+
         <LinearLayout
             android:id="@+id/entete_publication"
             android:layout_width="match_parent"
@@ -72,8 +72,7 @@
             android:clickable="true"
             android:focusable="true"
             android:contentDescription="@string/publication_description_ajouter_photos">
-
-            <!-- Affichage lorsqu'aucune photo n'est sélectionnée -->
+            
             <LinearLayout
                 android:id="@+id/photoPlaceholder"
                 android:layout_width="match_parent"

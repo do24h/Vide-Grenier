@@ -30,28 +30,9 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
     private val choisirPhotos = registerForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(5)
     ) { uris: List<Uri> ->
-
         if (uris.isNotEmpty() && ::presentateur.isInitialized && view != null) {
-
-            val nombreAvant =
-                presentateur.obtenirPhotosSelectionnees().size
-
-            presentateur.selectionnerPhotos(
-                uris.map { it.toString() }
-            )
-
+            presentateur.selectionnerPhotos(uris.map { it.toString() })
             actualiserPhotos()
-
-            val nombreApres =
-                presentateur.obtenirPhotosSelectionnees().size
-
-            if (nombreApres - nombreAvant < uris.size) {
-                Toast.makeText(
-                    requireContext(),
-                    getString(R.string.publication_limite_photos),
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
         }
     }
 
@@ -65,24 +46,10 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
         presentateur.demarrer()
 
         view.findViewById<View>(R.id.photos).setOnClickListener {
-
-            if (presentateur.obtenirPhotosSelectionnees().size >= 5) {
-                Toast.makeText(
-                    requireContext(),
-                    getString(R.string.publication_max_photos),
-                    Toast.LENGTH_SHORT
-                ).show()
-            } else {
-                choisirPhotos.launch(
-                    PickVisualMediaRequest(
-                        ActivityResultContracts.PickVisualMedia.ImageOnly
-                    )
-                )
-            }
+            presentateur.demanderAjoutPhotos()
         }
 
         view.findViewById<Button>(R.id.publish).setOnClickListener {
-
             val titre = view.findViewById<EditText>(R.id.title)
                 .text.toString()
 
@@ -118,6 +85,28 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
                 genre
             )
         }
+    }
+
+    /**
+     * Ouvre le sélecteur de photos.
+     */
+    override fun ouvrirSelecteurPhotos() {
+        choisirPhotos.launch(
+            PickVisualMediaRequest(
+                ActivityResultContracts.PickVisualMedia.ImageOnly
+            )
+        )
+    }
+
+    /**
+     * Affiche un message lorsque la limite de photos est atteinte.
+     */
+    override fun afficherLimitePhotos() {
+        Toast.makeText(
+            requireContext(),
+            getString(R.string.publication_max_photos),
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     /**

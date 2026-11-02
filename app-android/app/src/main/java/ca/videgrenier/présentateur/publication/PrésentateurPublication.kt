@@ -8,6 +8,7 @@ class PresentateurPublication(
 ) : ContratPublication.Presentateur {
 
     private val photosSelectionnees = mutableListOf<String>()
+    private val nombreMaximumPhotos = 5
 
     /**
      * Initialise les options du formulaire.
@@ -17,12 +18,23 @@ class PresentateurPublication(
     }
 
     /**
+     * Vérifie si de nouvelles photos peuvent être ajoutées.
+     */
+    override fun demanderAjoutPhotos() {
+        if (photosSelectionnees.size >= nombreMaximumPhotos) {
+            vue?.afficherLimitePhotos()
+        } else {
+            vue?.ouvrirSelecteurPhotos()
+        }
+    }
+
+    /**
      * Conserve une photo sélectionnée.
      */
     override fun selectionnerPhoto(nomPhoto: String) {
         if (
             nomPhoto !in photosSelectionnees &&
-            photosSelectionnees.size < 5
+            photosSelectionnees.size < nombreMaximumPhotos
         ) {
             photosSelectionnees.add(nomPhoto)
             vue?.afficherPhotoSelectionnee(nomPhoto)
@@ -33,13 +45,19 @@ class PresentateurPublication(
      * Enregistre plusieurs photos sélectionnées.
      */
     fun selectionnerPhotos(photos: List<String>) {
+        val nombreAvant = photosSelectionnees.size
+
         photos.forEach { photo ->
             if (
                 photo !in photosSelectionnees &&
-                photosSelectionnees.size < 5
+                photosSelectionnees.size < nombreMaximumPhotos
             ) {
                 photosSelectionnees.add(photo)
             }
+        }
+
+        if (photosSelectionnees.size - nombreAvant < photos.size) {
+            vue?.afficherLimitePhotos()
         }
     }
 
@@ -133,4 +151,3 @@ class PresentateurPublication(
         vue = null
     }
 }
-

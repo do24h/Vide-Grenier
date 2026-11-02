@@ -1,3 +1,4 @@
+
 package ca.videgrenier.présentateur.publication
 
 import ca.videgrenier.modèle.OptionsPublication
@@ -18,6 +19,12 @@ interface ContratPublication {
         /** Affiche la photo sélectionnée. */
         fun afficherPhotoSelectionnee(nomPhoto: String)
 
+        /** Ouvre le sélecteur de photos. */
+        fun ouvrirSelecteurPhotos()
+
+        /** Affiche un message lorsque la limite de photos est atteinte. */
+        fun afficherLimitePhotos()
+
         /** Demande le retour au catalogue. */
         fun retournerAuCatalogue()
     }
@@ -29,6 +36,9 @@ interface ContratPublication {
 
         /** Simule la sélection d'une photo. */
         fun selectionnerPhoto(nomPhoto: String)
+
+        /** Vérifie si de nouvelles photos peuvent être ajoutées. */
+        fun demanderAjoutPhotos()
 
         /** Valide les données et publie l'article. */
         fun publier(
