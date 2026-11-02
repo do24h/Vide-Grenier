@@ -1,0 +1,89 @@
+package ca.videgrenier.présentateur.détails
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import ca.videgrenier.R
+import ca.videgrenier.databinding.FragmentDetailBinding
+
+/**
+ * Écran de détail d'un article : affiche ce que le présentateur demande et lui transmet les actions de l'utilisateur.
+ */
+class DetailFragment : Fragment(R.layout.fragment_detail), DetailContract.View {
+
+    private var liaison: FragmentDetailBinding? = null
+    private val presentateur: DetailContract.Presenter = DetailPresenter()
+
+    companion object {
+
+        /**
+         * Clé de l'argument qui transporte l'identifiant de l'article à afficher.
+         */
+        const val CLE_IDENTIFIANT_ARTICLE = "articleId"
+    }
+
+    /**
+     * Relie la vue au présentateur, branche les boutons et démarre le chargement de l'article.
+     */
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val liaisonCreee = FragmentDetailBinding.bind(view)
+        liaison = liaisonCreee
+        presentateur.attacherVue(this)
+        liaisonCreee.boutonAcheter.setOnClickListener { presentateur.acheter() }
+        liaisonCreee.boutonFavori.setOnClickListener { presentateur.basculerFavori() }
+        liaisonCreee.boutonContacter.setOnClickListener { presentateur.contacterVendeur() }
+        presentateur.demarrer()
+    }
+
+    override fun obtenirIdentifiantArticleDemande(): Long =
+        requireArguments().getLong(CLE_IDENTIFIANT_ARTICLE)
+
+    override fun afficherArticle(article: ArticleDetail) {
+        liaison?.apply {
+            titre.text = article.titre
+            prix.text = article.prix
+            photo.contentDescription = article.titre
+            attributs.text = article.attributs
+            description.text = article.description
+            dimensions.text = article.dimensions
+            livraison.text = article.livraison
+            vendeur.text = article.vendeur
+            boutonFavori.text = article.libelleFavori
+        }
+    }
+
+    override fun afficherMessage(message: String) {
+        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+    }
+
+    override fun ouvrirCourrielVendeur(courriel: String, titreArticle: String) {
+        val intention = Intent(Intent.ACTION_SENDTO).apply {
+            data = Uri.parse("mailto:")
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(courriel))
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.detail_courriel_sujet, titreArticle))
+        }
+        try {
+            startActivity(intention)
+        } catch (e: ActivityNotFoundException) {
+            afficherMessage(getString(R.string.detail_courriel_aucune_application))
+        }
+    }
+
+    override fun fermerEcran() {
+        findNavController().popBackStack()
+    }
+
+    /**
+     * Libère la liaison avec la vue pour éviter une fuite de mémoire, après avoir détaché le présentateur.
+     */
+    override fun onDestroyView() {
+        presentateur.detacherVue()
+        liaison = null
+        super.onDestroyView()
+    }
+}

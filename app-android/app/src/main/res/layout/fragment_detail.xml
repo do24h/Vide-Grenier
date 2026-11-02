@@ -128,22 +128,5 @@
             android:textAllCaps="false"
             app:cornerRadius="18dp" />
 
-        <TextView
-            android:id="@+id/titreSimilaires"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/detail_titre_similaires"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/boutonSimilaire"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/detail_bouton_similaire"
-            android:textAllCaps="false"
-            app:cornerRadius="18dp" />
-
     </LinearLayout>
 </ScrollView>
