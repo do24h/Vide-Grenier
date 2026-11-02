@@ -1,6 +1,7 @@
 package ca.videgrenier.présentateur.détails
 
 import ca.videgrenier.présentateur.ArticleDetail
+
 /**
  * Contrat de l'écran de détail d'un article : ce que la vue affiche et ce que le présentateur déclenche.
  */
