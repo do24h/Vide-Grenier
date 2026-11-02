@@ -33,7 +33,7 @@ class MainActivity : AppCompatActivity() {
                 systemBars.bottom
             )
 
-            insets
+            WindowInsetsCompat.CONSUMED
         }
 
         val navHostFragment = supportFragmentManager
