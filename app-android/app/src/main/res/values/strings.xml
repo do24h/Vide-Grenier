@@ -51,5 +51,16 @@
     <string name="publication_genre">Genre</string>
 
     <string name="publication_bouton_publier">Publier l\'article</string>
+    <!-- Erreurs de validation -->
+    <string name="publication_erreur_titre">Le titre est obligatoire.</string>
+    <string name="publication_erreur_description">La description est obligatoire.</string>
+    <string name="publication_erreur_prix">Entrez un prix valide et positif.</string>
 
+    <!-- Gestion des photos -->
+    <string name="publication_max_photos">Vous pouvez ajouter au maximum 5 photos.</string>
+    <string name="publication_limite_photos">Maximum 5 photos, sans doublons.</string>
+    <string name="publication_nombre_photos">%1$d/5 photos sélectionnées</string>
+    <string name="publication_description_photo_numero">Photo %1$d</string>
+    <string name="publication_supprimer_photo_numero">Supprimer la photo %1$d</string>
+    <string name="publication_symbole_supprimer">×</string>
 </resources>

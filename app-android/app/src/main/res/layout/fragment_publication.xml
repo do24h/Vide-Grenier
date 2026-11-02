@@ -15,7 +15,7 @@
         android:paddingHorizontal="12dp"
         android:paddingBottom="16dp">
 
-        <!-- En-tête -->
+        
         <LinearLayout
             android:id="@+id/entete_publication"
             android:layout_width="match_parent"
@@ -41,7 +41,7 @@
 
         </LinearLayout>
 
-        <!-- Nouvelle publication -->
+
         <TextView
             android:id="@+id/heading"
             android:layout_width="match_parent"
@@ -52,7 +52,7 @@
             android:textColor="?attr/colorOnSurface"
             android:textSize="20sp" />
 
-        <!-- Photos -->
+
         <TextView
             android:id="@+id/photosLabel"
             android:layout_width="match_parent"
@@ -62,7 +62,7 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
-        <!-- Cadre principal des photos -->
+
         <FrameLayout
             android:id="@+id/photos"
             android:layout_width="match_parent"
@@ -97,7 +97,7 @@
 
             </LinearLayout>
 
-            <!-- Aperçu de la photo principale -->
+
             <ImageView
                 android:id="@+id/photoPreview"
                 android:layout_width="match_parent"
@@ -110,7 +110,7 @@
 
         </FrameLayout>
 
-        <!-- Nombre de photos sélectionnées -->
+
         <TextView
             android:id="@+id/photoStatus"
             android:layout_width="match_parent"
@@ -121,7 +121,7 @@
             android:textSize="12sp"
             android:visibility="gone" />
 
-        <!-- Vignettes des photos sélectionnées -->
+
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -136,7 +136,7 @@
 
         </HorizontalScrollView>
 
-        <!-- Présentation de l'article -->
+
         <TextView
             android:id="@+id/articleLabel"
             android:layout_width="match_parent"
@@ -148,7 +148,7 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
-        <!-- Titre -->
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -179,7 +179,7 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Description -->
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -212,7 +212,7 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Détails de l'article -->
+
         <TextView
             android:id="@+id/detailsLabel"
             android:layout_width="match_parent"
@@ -224,7 +224,7 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
-        <!-- Catégorie -->
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -263,7 +263,7 @@
 
         </FrameLayout>
 
-        <!-- Taille -->
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -302,7 +302,7 @@
 
         </FrameLayout>
 
-        <!-- État -->
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -341,7 +341,7 @@
 
         </FrameLayout>
 
-        <!-- Genre -->
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -380,7 +380,7 @@
 
         </FrameLayout>
 
-        <!-- Marque -->
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/champMarque"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -404,7 +404,7 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Prix -->
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -437,7 +437,7 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Publier l'article -->
+
         <Button
             android:id="@+id/publish"
             android:layout_width="match_parent"

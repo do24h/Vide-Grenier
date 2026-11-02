@@ -25,9 +25,8 @@ class PresentateurPublication(
             photosSelectionnees.size < 5
         ) {
             photosSelectionnees.add(nomPhoto)
+            vue?.afficherPhotoSelectionnee(nomPhoto)
         }
-
-        vue?.afficherPhotoSelectionnee(nomPhoto)
     }
 
     /**
@@ -77,7 +76,7 @@ class PresentateurPublication(
         if (titre.isBlank()) {
             vue?.afficherErreur(
                 "titre",
-                "Le titre est obligatoire."
+                "publication_erreur_titre"
             )
             formulaireValide = false
         }
@@ -85,7 +84,7 @@ class PresentateurPublication(
         if (description.isBlank()) {
             vue?.afficherErreur(
                 "description",
-                "La description est obligatoire."
+                "publication_erreur_description"
             )
             formulaireValide = false
         }
@@ -97,11 +96,11 @@ class PresentateurPublication(
             prix.isBlank() ||
             prixNumerique == null ||
             !prixNumerique.isFinite() ||
-            prixNumerique < 0
+            prixNumerique <= 0
         ) {
             vue?.afficherErreur(
                 "prix",
-                "Entrez un prix valide et positif."
+                "publication_erreur_prix"
             )
             formulaireValide = false
         }
@@ -134,3 +133,4 @@ class PresentateurPublication(
         vue = null
     }
 }
+

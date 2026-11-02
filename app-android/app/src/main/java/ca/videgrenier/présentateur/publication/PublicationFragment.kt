@@ -15,6 +15,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
@@ -26,9 +27,6 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
 
     private lateinit var presentateur: PresentateurPublication
 
-    /**
-     * Permet de sélectionner plusieurs photos.
-     */
     private val choisirPhotos = registerForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(5)
     ) { uris: List<Uri> ->
@@ -50,13 +48,16 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
             if (nombreApres - nombreAvant < uris.size) {
                 Toast.makeText(
                     requireContext(),
-                    "Maximum 5 photos, sans doublons.",
+                    getString(R.string.publication_limite_photos),
                     Toast.LENGTH_SHORT
                 ).show()
             }
         }
     }
 
+    /**
+     * Initialise le formulaire et les événements.
+     */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -68,7 +69,7 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
             if (presentateur.obtenirPhotosSelectionnees().size >= 5) {
                 Toast.makeText(
                     requireContext(),
-                    "Vous pouvez ajouter au maximum 5 photos.",
+                    getString(R.string.publication_max_photos),
                     Toast.LENGTH_SHORT
                 ).show()
             } else {
@@ -140,25 +141,57 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
             spinner.adapter = adaptateur
         }
 
-        remplirListe(R.id.category, listOf("Catégorie") + options.categories)
-        remplirListe(R.id.size, listOf("Taille") + options.tailles)
-        remplirListe(R.id.condition, listOf("État") + options.etats)
-        remplirListe(R.id.gender, listOf("Genre") + options.genres)
+        remplirListe(
+            R.id.category,
+            listOf(getString(R.string.publication_categorie)) + options.categories
+        )
+
+        remplirListe(
+            R.id.size,
+            listOf(getString(R.string.publication_taille)) + options.tailles
+        )
+
+        remplirListe(
+            R.id.condition,
+            listOf(getString(R.string.publication_etat)) + options.etats
+        )
+
+        remplirListe(
+            R.id.gender,
+            listOf(getString(R.string.publication_genre)) + options.genres
+        )
     }
 
     /**
      * Affiche les erreurs de validation.
      */
     override fun afficherErreur(champ: String, message: String) {
+
+        val messageAffiche = when (message) {
+            "publication_erreur_titre" ->
+                getString(R.string.publication_erreur_titre)
+
+            "publication_erreur_description" ->
+                getString(R.string.publication_erreur_description)
+
+            "publication_erreur_prix" ->
+                getString(R.string.publication_erreur_prix)
+
+            else -> return
+        }
+
         when (champ) {
             "titre" -> requireView()
-                .findViewById<TextInputLayout>(R.id.champTitre).error = message
+                .findViewById<TextInputLayout>(R.id.champTitre)
+                .error = messageAffiche
 
             "description" -> requireView()
-                .findViewById<TextInputLayout>(R.id.champDescription).error = message
+                .findViewById<TextInputLayout>(R.id.champDescription)
+                .error = messageAffiche
 
             "prix" -> requireView()
-                .findViewById<TextInputLayout>(R.id.champPrix).error = message
+                .findViewById<TextInputLayout>(R.id.champPrix)
+                .error = messageAffiche
         }
     }
 
@@ -186,7 +219,8 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
     /**
      * Affiche la photo principale et les vignettes.
      */
-    private fun actualiserPhotos() {
+    fun actualiserPhotos() {
+
         val vue = view ?: return
         val photos = presentateur.obtenirPhotosSelectionnees()
         val cadrePhotos = vue.findViewById<View>(R.id.photos)
@@ -223,13 +257,15 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
         photoPreview.visibility = View.VISIBLE
         photoPlaceholder.visibility = View.GONE
 
-        photoStatus.text = "${photos.size}/5 photos sélectionnées"
+        photoStatus.text = getString(
+            R.string.publication_nombre_photos,
+            photos.size
+        )
         photoStatus.visibility = View.VISIBLE
 
         photos.forEachIndexed { index, photo ->
 
             val densite = resources.displayMetrics.density
-
             val largeur = (90 * densite).toInt()
             val hauteur = (90 * densite).toInt()
 
@@ -252,23 +288,40 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
 
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 setImageURI(Uri.parse(photo))
-                contentDescription = "Photo ${index + 1}"
+
+                contentDescription = getString(
+                    R.string.publication_description_photo_numero,
+                    index + 1
+                )
             }
 
             cadre.addView(image)
 
             val supprimer = TextView(requireContext()).apply {
-                text = "×"
+
+                text = getString(R.string.publication_symbole_supprimer)
                 textSize = 22f
-                setTextColor(android.graphics.Color.WHITE)
+
+                setTextColor(
+                    ContextCompat.getColor(
+                        requireContext(),
+                        R.color.color_on_primary
+                    )
+                )
+
                 gravity = Gravity.CENTER
 
                 setBackgroundColor(
-                    android.graphics.Color.argb(190, 50, 50, 50)
+                    ContextCompat.getColor(
+                        requireContext(),
+                        R.color.color_primary
+                    )
                 )
 
-                contentDescription =
-                    "Supprimer la photo ${index + 1}"
+                contentDescription = getString(
+                    R.string.publication_supprimer_photo_numero,
+                    index + 1
+                )
 
                 layoutParams = FrameLayout.LayoutParams(
                     (32 * densite).toInt(),
@@ -296,6 +349,9 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
         )
     }
 
+    /**
+     * Libère le Présentateur.
+     */
     override fun onDestroyView() {
         if (::presentateur.isInitialized) {
             presentateur.detacherVue()
