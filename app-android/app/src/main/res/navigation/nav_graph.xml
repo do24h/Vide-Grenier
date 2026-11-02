@@ -5,7 +5,7 @@
 
     <fragment
         android:id="@+id/catalogFragment"
-        android:name="ca.videgrenier.presentation.catalog.CatalogFragment"
+        android:name="ca.videgrenier.présentateur.catalogue.CatalogueFragment"
         android:label="Catalogue">
 
         <action
@@ -15,7 +15,7 @@
 
     <fragment
         android:id="@+id/detailFragment"
-        android:name="ca.videgrenier.presentation.detail.DetailFragment"
+        android:name="ca.videgrenier.présentateur.détails.DetailFragment"
         android:label="Détail">
 
         <argument
@@ -30,7 +30,7 @@
 
     <fragment
         android:id="@+id/publishFragment"
-        android:name="ca.videgrenier.presentation.publish.PublishFragment"
+        android:name="ca.videgrenier.présentateur.publication.PublicationFragment"
         android:label="Publication">
 
         <action
@@ -43,7 +43,7 @@
 
     <fragment
         android:id="@+id/favorites"
-        android:name="ca.videgrenier.presentation.favorites.FavoritesFragment"
+        android:name="ca.videgrenier.présentateur.favoris.FragementFavoris"
         android:label="Favoris">
 
         <action

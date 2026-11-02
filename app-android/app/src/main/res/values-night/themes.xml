@@ -6,7 +6,7 @@
         <item name="colorPrimaryVariant">@color/olive</item>
         <item name="colorSecondary">@color/rose</item>
 
-        <item name="android:fontFamily">sans</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:colorBackground">@color/cream</item>
         <item name="android:textColorPrimary">@color/ink</item>
 

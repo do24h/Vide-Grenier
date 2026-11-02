@@ -1,0 +1,218 @@
+package ca.videgrenier.présentateur.favoris
+
+import android.graphics.Paint
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import ca.videgrenier.R
+import ca.videgrenier.databinding.ElementFavoriBinding
+import ca.videgrenier.databinding.FragmentFavorisBinding
+import java.text.NumberFormat
+import java.util.Locale
+
+class FragementFavoris :
+    Fragment(R.layout.fragment_favoris),
+    ContratFavoris.Vue {
+
+    private var liaison: FragmentFavorisBinding? = null
+
+    private val presentateur: ContratFavoris.Presentateur =
+        PresentateurFavoris(this)
+
+    private val adaptateur = AdaptateurArticlesFavoris(presentateur)
+
+    /**
+     * Initialise la grille et associe la vue au Présentateur.
+     */
+    public override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?
+    ) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val liaisonVue = FragmentFavorisBinding.bind(view)
+        liaison = liaisonVue
+
+        liaisonVue.listeFavoris.layoutManager =
+            GridLayoutManager(requireContext(), 2)
+
+        liaisonVue.listeFavoris.adapter = adaptateur
+        presentateur.attacherVue(this)
+    }
+
+    /**
+     * Actualise les favoris lorsque l'écran redevient actif.
+     */
+    public override fun onResume() {
+        super.onResume()
+        presentateur.chargerFavoris()
+    }
+
+    /**
+     * Affiche les favoris reçus du Présentateur.
+     */
+    public override fun afficherFavoris(
+        articles: List<ArticleFavoriAffichage>
+    ) {
+        adaptateur.afficherArticles(articles)
+    }
+
+    /**
+     * Affiche le message vide ou la liste des favoris.
+     */
+    public override fun afficherEtatVide(estVide: Boolean) {
+        liaison?.messageFavorisVides?.visibility =
+            if (estVide) View.VISIBLE else View.GONE
+
+        liaison?.listeFavoris?.visibility =
+            if (estVide) View.GONE else View.VISIBLE
+    }
+
+    /**
+     * Ouvre le détail avec l'identifiant et l'origine de navigation.
+     */
+    public override fun ouvrirDetailArticle(identifiant: Long) {
+        findNavController().navigate(
+            R.id.action_favorites_to_detail,
+            bundleOf(
+                "articleId" to identifiant,
+                "origin" to "favorites"
+            )
+        )
+    }
+
+    /**
+     * Libère les références liées à l'affichage détruit.
+     */
+    public override fun onDestroyView() {
+        presentateur.detacherVue()
+        liaison?.listeFavoris?.adapter = null
+        liaison = null
+        super.onDestroyView()
+    }
+
+    private class AdaptateurArticlesFavoris(
+        private val presentateur: ContratFavoris.Presentateur
+    ) : RecyclerView.Adapter<AdaptateurArticlesFavoris.SupportFavori>() {
+
+        private var articles: List<ArticleFavoriAffichage> = emptyList()
+
+        /**
+         * Remplace les articles affichés dans la grille.
+         */
+        public fun afficherArticles(
+            articles: List<ArticleFavoriAffichage>
+        ) {
+            this.articles = articles.toList()
+            notifyDataSetChanged()
+        }
+
+        /**
+         * Crée une carte pour afficher un favori.
+         */
+        public override fun onCreateViewHolder(
+            parent: ViewGroup,
+            viewType: Int
+        ): SupportFavori {
+            val liaisonCarte = ElementFavoriBinding.inflate(
+                LayoutInflater.from(parent.context),
+                parent,
+                false
+            )
+
+            return SupportFavori(liaisonCarte)
+        }
+
+        /**
+         * Retourne le nombre de favoris affichés.
+         */
+        public override fun getItemCount(): Int = articles.size
+
+        /**
+         * Affiche un favori et transmet ses événements au Présentateur.
+         */
+        public override fun onBindViewHolder(
+            holder: SupportFavori,
+            position: Int
+        ) {
+            val article = articles[position]
+            val liaisonCarte = holder.liaison
+            val contexte = liaisonCarte.root.context
+
+            val formatNombre = NumberFormat.getNumberInstance(
+                Locale.CANADA_FRENCH
+            ).apply {
+                minimumFractionDigits = 2
+                maximumFractionDigits = 2
+            }
+
+            liaisonCarte.titreArticle.text = article.titre
+
+            liaisonCarte.tailleArticle.text = contexte.getString(
+                R.string.format_taille_article,
+                article.taille
+            )
+
+            liaisonCarte.quartierArticle.text = article.quartier
+
+            liaisonCarte.prixArticle.text = contexte.getString(
+                R.string.format_prix_article,
+                formatNombre.format(article.prix)
+            )
+
+            val prixPrecedent = article.prixPrecedent
+            val afficherBaisse =
+                article.baisseDePrix && prixPrecedent != null
+
+            liaisonCarte.ancienPrixArticle.visibility =
+                if (afficherBaisse) View.VISIBLE else View.GONE
+
+            liaisonCarte.baissePrixArticle.visibility =
+                if (afficherBaisse) View.VISIBLE else View.GONE
+
+            liaisonCarte.ancienPrixArticle.text =
+                if (article.baisseDePrix && prixPrecedent != null) {
+                    contexte.getString(
+                        R.string.format_prix_article,
+                        formatNombre.format(prixPrecedent)
+                    )
+                } else {
+                    null
+                }
+
+            liaisonCarte.ancienPrixArticle.paintFlags =
+                liaisonCarte.ancienPrixArticle.paintFlags or
+                        Paint.STRIKE_THRU_TEXT_FLAG
+
+            liaisonCarte.imageArticle.contentDescription =
+                contexte.getString(
+                    R.string.description_photo_favori,
+                    article.titre
+                )
+
+            liaisonCarte.retirerFavori.contentDescription =
+                contexte.getString(
+                    R.string.description_retirer_article_favori,
+                    article.titre
+                )
+
+            liaisonCarte.root.setOnClickListener {
+                presentateur.selectionnerArticle(article.identifiant)
+            }
+
+            liaisonCarte.retirerFavori.setOnClickListener {
+                presentateur.retirerFavori(article.identifiant)
+            }
+        }
+
+        class SupportFavori(
+            val liaison: ElementFavoriBinding
+        ) : RecyclerView.ViewHolder(liaison.root)
+    }
+}
