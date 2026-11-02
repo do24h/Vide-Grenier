@@ -1,7 +1,6 @@
 package ca.videgrenier.présentateur.détails
 
 import ca.videgrenier.modèle.Article
-import ca.videgrenier.présentateur.détails.ArticleDetail
 import ca.videgrenier.modèle.DepotArticles
 import java.util.Locale
 
@@ -75,14 +74,12 @@ class DetailPresenter(
         afficherArticleCourant()
     }
 
+    /**
+     * Demande à la vue d'ouvrir le courriel du vendeur. Ne fait rien si l'article n'existe pas.
+     */
     override fun contacterVendeur() {
-        val nomVendeur = depot.trouverArticleParIdentifiant(identifiantArticle)?.vendeur ?: "le vendeur"
-        vue?.afficherMessage("Messagerie simulée : contactez $nomVendeur lors d'un prochain sprint.")
-    }
-
-    override fun ouvrirArticleSimilaire() {
-        val articleSimilaire = depot.trouverArticleSimilaire(identifiantArticle) ?: return
-        vue?.ouvrirArticle(articleSimilaire.identifiant)
+        val article = depot.trouverArticleParIdentifiant(identifiantArticle) ?: return
+        vue?.ouvrirCourrielVendeur(article.courrielVendeur, article.titre)
     }
 
     override fun detacherVue() {

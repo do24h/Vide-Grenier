@@ -18,7 +18,8 @@ data class Article(
     val largeurCm: Int,
     val longueurCm: Int,
     val prixLivraison: Double,
-    val prixPrecedent: Double? = null
+    val prixPrecedent: Double? = null,
+    val courrielVendeur: String = "vendeur@example.com"
 ) {
 
     fun aBaisseDePrix(): Boolean = prixPrecedent != null && prixPrecedent > prix

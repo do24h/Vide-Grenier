@@ -1,7 +1,5 @@
 package ca.videgrenier.présentateur.détails
 
-import ca.videgrenier.présentateur.détails.ArticleDetail
-
 /**
  * Contrat de l'écran de détail d'un article : ce que la vue affiche et ce que le présentateur déclenche.
  */
@@ -28,9 +26,10 @@ interface DetailContract {
         fun afficherMessage(message: String)
 
         /**
-         * Ouvre l'écran de détail d'un autre article.
+         * Ouvre l'application de courriel avec un message adressé au vendeur,
+         * dont le sujet mentionne l'article.
          */
-        fun ouvrirArticle(identifiant: Long)
+        fun ouvrirCourrielVendeur(courriel: String, titreArticle: String)
 
         /**
          * Ferme l'écran et revient à l'écran précédent.
@@ -64,14 +63,9 @@ interface DetailContract {
         fun basculerFavori()
 
         /**
-         * Simule le contact du vendeur.
+         * Demande à la vue d'ouvrir l'application de courriel pour écrire au vendeur de l'article.
          */
         fun contacterVendeur()
-
-        /**
-         * Ouvre un article similaire à celui affiché.
-         */
-        fun ouvrirArticleSimilaire()
 
         /**
          * Libère la référence à la vue quand l'écran est détruit.
