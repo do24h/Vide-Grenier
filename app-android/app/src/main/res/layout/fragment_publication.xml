@@ -62,34 +62,55 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
-        <LinearLayout
+        <!-- Cadre principal des photos -->
+        <FrameLayout
             android:id="@+id/photos"
             android:layout_width="match_parent"
             android:layout_height="120dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/bordure_photo_publication"
-            android:orientation="vertical"
-            android:gravity="center"
             android:clickable="true"
             android:focusable="true"
             android:contentDescription="@string/publication_description_ajouter_photos">
 
+            <!-- Affichage lorsqu'aucune photo n'est sélectionnée -->
+            <LinearLayout
+                android:id="@+id/photoPlaceholder"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_ajouter_photo"
+                    android:contentDescription="@null" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/publication_ajouter_photos"
+                    android:textColor="@color/olive"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+            <!-- Aperçu de la photo principale -->
             <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:src="@drawable/ic_ajouter_photo"
-                android:contentDescription="@null" />
+                android:id="@+id/photoPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="4dp"
+                android:scaleType="fitCenter"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/publication_photos"
+                android:visibility="gone" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/publication_ajouter_photos"
-                android:textColor="@color/olive"
-                android:textSize="14sp" />
+        </FrameLayout>
 
-        </LinearLayout>
-
+        <!-- Nombre de photos sélectionnées -->
         <TextView
             android:id="@+id/photoStatus"
             android:layout_width="match_parent"
@@ -99,6 +120,21 @@
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:visibility="gone" />
+
+        <!-- Vignettes des photos sélectionnées -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/photosVignettes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+        </HorizontalScrollView>
 
         <!-- Présentation de l'article -->
         <TextView
@@ -286,7 +322,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:gravity="center_vertical"
+                android:layout_gravity="center_vertical"
                 android:paddingStart="16dp"
                 android:paddingEnd="40dp"
                 android:background="@color/paper"
@@ -344,7 +380,7 @@
 
         </FrameLayout>
 
-        <!-- Marque : champ texte sans + -->
+        <!-- Marque -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/champMarque"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"

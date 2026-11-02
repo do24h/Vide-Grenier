@@ -1,6 +1,8 @@
 package ca.videgrenier.modèle
+
 /**
- * Source de données simulée : tout est gardé en mémoire, sans réseau, fichier ni base de données.
+ * Source de données simulée : tout est gardé en mémoire,
+ * sans réseau, fichier ni base de données.
  */
 object DepotArticles {
 
@@ -50,30 +52,32 @@ object DepotArticles {
             largeurCm = 54, longueurCm = 70, prixLivraison = 6.0
         )
     )
+
     private val identifiantsFavoris = mutableSetOf<Long>()
 
     private val identifiantsPanier = mutableSetOf<Long>()
 
     /**
-     * Retourne tous les articles, triés du moins cher au plus cher si demandé.
+     * Retourne tous les articles.
      */
     fun listerArticles(trierParPrix: Boolean): List<Article> =
-        if (trierParPrix) articles.sortedBy { it.prix } else articles.toList()
+        if (trierParPrix) articles.sortedBy { it.prix }
+        else articles.toList()
 
     /**
-     * Retourne l'article correspondant à l'identifiant, ou null s'il n'existe pas.
+     * Retourne un article selon son identifiant.
      */
     fun trouverArticleParIdentifiant(identifiant: Long): Article? =
         articles.find { it.identifiant == identifiant }
 
     /**
-     * Indique si l'article fait partie des favoris.
+     * Indique si un article est favori.
      */
-    fun estFavori(identifiant: Long): Boolean = identifiant in identifiantsFavoris
+    fun estFavori(identifiant: Long): Boolean =
+        identifiant in identifiantsFavoris
 
     /**
-     * Ajoute l'article aux favoris s'il n'y est pas, sinon l'en retire.
-     * Retourne true si l'article est favori après l'opération.
+     * Ajoute ou retire un article des favoris.
      */
     fun basculerFavori(identifiant: Long): Boolean {
         if (estFavori(identifiant)) {
@@ -81,37 +85,46 @@ object DepotArticles {
         } else {
             identifiantsFavoris.add(identifiant)
         }
+
         return estFavori(identifiant)
     }
 
     /**
-     * Retourne les articles marqués comme favoris.
+     * Retourne les articles favoris.
      */
     fun listerFavoris(): List<Article> =
         articles.filter { it.identifiant in identifiantsFavoris }
 
     /**
-     * Ajoute l'article au panier.
+     * Ajoute un article au panier.
      */
     fun ajouterAuPanier(identifiant: Long) {
         identifiantsPanier.add(identifiant)
     }
 
     /**
-     * Retourne les choix proposés pour la publication d'un article.
+     * Retourne les options de publication.
      */
-    fun obtenirOptionsPublication(): OptionsPublication = OptionsPublication(
-        categories = listOf("Hauts", "Pantalons", "Robes", "Accessoires"),
-        tailles = listOf("XS", "S", "M", "L", "XL"),
-        etats = listOf("Neuf", "Très bon", "Bon"),
-        genres = listOf("Femme", "Homme", "Unisexe")
-    )
+    fun obtenirOptionsPublication(): OptionsPublication =
+        OptionsPublication(
+            categories = listOf("Hauts", "Pantalons", "Robes", "Accessoires"),
+            tailles = listOf("XS", "S", "M", "L", "XL"),
+            etats = listOf("Neuf", "Très bon", "Bon"),
+            genres = listOf("Femme", "Homme", "Unisexe")
+        )
 
     /**
-     * Publie un nouvel article en tête du catalogue, avec un identifiant généré.
+     * Publie un nouvel article en tête du catalogue.
      */
     fun publierArticle(publication: Publication) {
-        val nouvelIdentifiant = (articles.maxOfOrNull { it.identifiant } ?: 0) + 1
+
+        val nouvelIdentifiant =
+            (articles.maxOfOrNull { it.identifiant } ?: 0L) + 1L
+
+        val photos = publication.photosUri.ifEmpty {
+            listOfNotNull(publication.photoUri)
+        }
+
         val nouvelArticle = Article(
             identifiant = nouvelIdentifiant,
             titre = publication.titre,
@@ -126,8 +139,12 @@ object DepotArticles {
             quartier = "Rosemont · La Petite-Patrie",
             largeurCm = 45,
             longueurCm = 60,
-            prixLivraison = 5.0
+            prixLivraison = 5.0,
+            photoUri = photos.firstOrNull(),
+            photosUri = photos
         )
+
+        // Ajoute réellement le nouvel article au catalogue.
         articles.add(0, nouvelArticle)
     }
 }

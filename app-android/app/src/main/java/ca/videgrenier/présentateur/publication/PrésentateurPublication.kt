@@ -7,6 +7,8 @@ class PresentateurPublication(
     private var vue: ContratPublication.Vue?
 ) : ContratPublication.Presentateur {
 
+    private val photosSelectionnees = mutableListOf<String>()
+
     /**
      * Initialise les options du formulaire.
      */
@@ -15,11 +17,45 @@ class PresentateurPublication(
     }
 
     /**
-     * Simule la sélection d'une photo.
+     * Conserve une photo sélectionnée.
      */
     override fun selectionnerPhoto(nomPhoto: String) {
+        if (
+            nomPhoto !in photosSelectionnees &&
+            photosSelectionnees.size < 5
+        ) {
+            photosSelectionnees.add(nomPhoto)
+        }
+
         vue?.afficherPhotoSelectionnee(nomPhoto)
     }
+
+    /**
+     * Enregistre plusieurs photos sélectionnées.
+     */
+    fun selectionnerPhotos(photos: List<String>) {
+        photos.forEach { photo ->
+            if (
+                photo !in photosSelectionnees &&
+                photosSelectionnees.size < 5
+            ) {
+                photosSelectionnees.add(photo)
+            }
+        }
+    }
+
+    /**
+     * Supprime une photo sélectionnée.
+     */
+    fun supprimerPhoto(photo: String) {
+        photosSelectionnees.remove(photo)
+    }
+
+    /**
+     * Retourne les photos sélectionnées.
+     */
+    fun obtenirPhotosSelectionnees(): List<String> =
+        photosSelectionnees.toList()
 
     /**
      * Valide les informations et publie l'article.
@@ -39,19 +75,34 @@ class PresentateurPublication(
         var formulaireValide = true
 
         if (titre.isBlank()) {
-            vue?.afficherErreur("titre", "Le titre est obligatoire.")
+            vue?.afficherErreur(
+                "titre",
+                "Le titre est obligatoire."
+            )
             formulaireValide = false
         }
 
         if (description.isBlank()) {
-            vue?.afficherErreur("description", "La description est obligatoire.")
+            vue?.afficherErreur(
+                "description",
+                "La description est obligatoire."
+            )
             formulaireValide = false
         }
 
-        val prixNumerique = prix.replace(',', '.').toDoubleOrNull()
+        val prixNumerique =
+            prix.replace(',', '.').toDoubleOrNull()
 
-        if (prix.isBlank() || prixNumerique == null || !prixNumerique.isFinite() || prixNumerique < 0) {
-            vue?.afficherErreur("prix", "Entrez un prix valide et positif.")
+        if (
+            prix.isBlank() ||
+            prixNumerique == null ||
+            !prixNumerique.isFinite() ||
+            prixNumerique < 0
+        ) {
+            vue?.afficherErreur(
+                "prix",
+                "Entrez un prix valide et positif."
+            )
             formulaireValide = false
         }
 
@@ -67,7 +118,9 @@ class PresentateurPublication(
             taille = taille,
             etat = etat,
             marque = marque.trim(),
-            genre = genre
+            genre = genre,
+            photoUri = photosSelectionnees.firstOrNull(),
+            photosUri = photosSelectionnees.toList()
         )
 
         DepotArticles.publierArticle(publication)
