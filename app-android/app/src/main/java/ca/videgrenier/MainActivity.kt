@@ -7,8 +7,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.NavigationUI
 import ca.videgrenier.databinding.ActivityMainBinding
+import androidx.navigation.NavController
+import androidx.navigation.navOptions
 
 class MainActivity : AppCompatActivity() {
     /**
@@ -46,10 +47,8 @@ class MainActivity : AppCompatActivity() {
                 R.id.catalogFragment,
                 R.id.favorites,
                 R.id.publishFragment -> {
-                    NavigationUI.onNavDestinationSelected(
-                        menuItem,
-                        navController
-                    )
+                    ouvrirDestination(navController, menuItem.itemId)
+                    true
                 }
 
                 R.id.nav_cart,
@@ -64,6 +63,16 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 else -> false
+            }
+        }
+
+        binding.bottomNavigation.setOnItemReselectedListener { menuItem ->
+            when (menuItem.itemId) {
+                R.id.catalogFragment,
+                R.id.favorites,
+                R.id.publishFragment -> {
+                    ouvrirDestination(navController, menuItem.itemId)
+                }
             }
         }
 
@@ -84,5 +93,30 @@ class MainActivity : AppCompatActivity() {
                 .findItem(selectedDestinationId)
                 ?.isChecked = true
         }
+
+    }
+
+    /**
+     * Ouvre l'écran de l'onglet sans restaurer un ancien écran Détail.
+     */
+    public fun ouvrirDestination(
+        navController: NavController,
+        identifiantDestination: Int
+    ) {
+        if (navController.currentDestination?.id == identifiantDestination) {
+            return
+        }
+
+        navController.navigate(
+            identifiantDestination,
+            null,
+            navOptions {
+                popUpTo(R.id.catalogFragment) {
+                    inclusive = false
+                }
+                launchSingleTop = true
+                restoreState = false
+            }
+        )
     }
 }
