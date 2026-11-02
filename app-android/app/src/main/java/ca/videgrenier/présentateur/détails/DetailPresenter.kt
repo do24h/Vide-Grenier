@@ -1,8 +1,8 @@
-package ca.videgrenier.présentateur.detail
+package ca.videgrenier.présentateur.détails
 
 import ca.videgrenier.modèle.Article
-import ca.videgrenier.modèle.DepotArticles
 import ca.videgrenier.présentateur.ArticleDetail
+import ca.videgrenier.modèle.DepotArticles
 import java.util.Locale
 
 /**
