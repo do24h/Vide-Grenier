@@ -1,0 +1,54 @@
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/catalogFragment">
+
+    <fragment
+        android:id="@+id/catalogFragment"
+        android:name="ca.videgrenier.presentation.catalog.CatalogFragment"
+        android:label="Catalogue">
+
+        <action
+            android:id="@+id/action_catalog_to_detail"
+            app:destination="@id/detailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/detailFragment"
+        android:name="ca.videgrenier.presentation.detail.DetailFragment"
+        android:label="Détail">
+
+        <argument
+            android:name="articleId"
+            app:argType="long" />
+
+        <argument
+            android:name="origin"
+            android:defaultValue="catalog"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/publishFragment"
+        android:name="ca.videgrenier.presentation.publish.PublishFragment"
+        android:label="Publication">
+
+        <action
+            android:id="@+id/action_publish_to_catalog"
+            app:destination="@id/catalogFragment"
+            app:popUpTo="@id/catalogFragment"
+            app:popUpToInclusive="false"
+            app:launchSingleTop="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/favorites"
+        android:name="ca.videgrenier.presentation.favorites.FavoritesFragment"
+        android:label="Favoris">
+
+        <action
+            android:id="@+id/action_favorites_to_detail"
+            app:destination="@id/detailFragment" />
+    </fragment>
+
+</navigation>
