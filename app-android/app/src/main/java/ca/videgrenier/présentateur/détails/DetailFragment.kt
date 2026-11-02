@@ -1,9 +1,11 @@
 package ca.videgrenier.présentateur.détails
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
@@ -35,7 +37,6 @@ class DetailFragment : Fragment(R.layout.fragment_detail), DetailContract.View {
         liaisonCreee.boutonAcheter.setOnClickListener { presentateur.acheter() }
         liaisonCreee.boutonFavori.setOnClickListener { presentateur.basculerFavori() }
         liaisonCreee.boutonContacter.setOnClickListener { presentateur.contacterVendeur() }
-        liaisonCreee.boutonSimilaire.setOnClickListener { presentateur.ouvrirArticleSimilaire() }
         presentateur.demarrer()
     }
 
@@ -60,11 +61,17 @@ class DetailFragment : Fragment(R.layout.fragment_detail), DetailContract.View {
         Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
     }
 
-    override fun ouvrirArticle(identifiant: Long) {
-        findNavController().navigate(
-            R.id.detailFragment,
-            bundleOf(CLE_IDENTIFIANT_ARTICLE to identifiant)
-        )
+    override fun ouvrirCourrielVendeur(courriel: String, titreArticle: String) {
+        val intention = Intent(Intent.ACTION_SENDTO).apply {
+            data = Uri.parse("mailto:")
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(courriel))
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.detail_courriel_sujet, titreArticle))
+        }
+        try {
+            startActivity(intention)
+        } catch (e: ActivityNotFoundException) {
+            afficherMessage(getString(R.string.detail_courriel_aucune_application))
+        }
     }
 
     override fun fermerEcran() {

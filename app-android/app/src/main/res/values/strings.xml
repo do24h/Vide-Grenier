@@ -13,6 +13,6 @@
     <string name="detail_titre_mesures">Mesures</string>
     <string name="detail_titre_remise">Remise</string>
     <string name="detail_bouton_contacter">Contacter</string>
-    <string name="detail_titre_similaires">Articles similaires</string>
-    <string name="detail_bouton_similaire">Découvrir un autre article</string>
+    <string name="detail_courriel_sujet">Question au sujet de : %1$s</string>
+    <string name="detail_courriel_aucune_application">Aucune application de courriel n\'est installée.</string>
 </resources>
