@@ -1,4 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <string name="app_name">Vide Grenier</string>
     <string name="nav_catalog">Vêtements</string>
     <string name="nav_favorites">Favoris</string>
@@ -6,6 +8,7 @@
     <string name="nav_cart">Panier</string>
     <string name="nav_search">Chercher</string>
     <string name="feature_next_sprint">prévu pour un prochain sprint</string>
+
     <string name="titre_favoris">Mes favoris</string>
     <string name="sous_titre_favoris">Les articles que vous aimez</string>
     <string name="message_favoris_vides">Vous n’avez aucun article en favori pour le moment.</string>
@@ -27,4 +30,26 @@
     <string name="detail_bouton_contacter">Contacter</string>
     <string name="detail_courriel_sujet">Question au sujet de : %1$s</string>
     <string name="detail_courriel_aucune_application">Aucune application de courriel n\'est installée.</string>
+
+    <string name="titre_nouvelle_publication">Nouvelle publication</string>
+    <string name="publication_photos">Photos</string>
+    <string name="publication_ajouter_photos">Ajouter des photos</string>
+    <string name="publication_description_ajouter_photos">Sélectionner une photo pour l\'article</string>
+    <string name="publication_aucune_photo">Aucune photo sélectionnée</string>
+    <string name="publication_photo_selectionnee">Photo sélectionnée : %1$s</string>
+
+    <string name="publication_presentation_article">Présentation de l\'article</string>
+    <string name="publication_titre">Titre</string>
+    <string name="publication_description">Description</string>
+    <string name="publication_prix">Prix</string>
+
+    <string name="publication_details_article">Détails de l\'article</string>
+    <string name="publication_categorie">Catégorie</string>
+    <string name="publication_taille">Taille</string>
+    <string name="publication_etat">État</string>
+    <string name="publication_marque">Marque</string>
+    <string name="publication_genre">Genre</string>
+
+    <string name="publication_bouton_publier">Publier l\'article</string>
+
 </resources>
