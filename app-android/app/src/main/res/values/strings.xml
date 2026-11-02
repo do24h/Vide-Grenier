@@ -17,4 +17,14 @@
     <string name="description_photo_favori">Photo de %1$s</string>
     <string name="description_retirer_article_favori">Retirer %1$s des favoris</string>
     <string name="description_profil">Profil</string>
+
+    <string name="detail_description_photo">Photo de l\'article</string>
+    <string name="detail_mis_en_ligne">Mis en ligne il y a 2 jours</string>
+    <string name="detail_bouton_acheter">Acheter</string>
+    <string name="detail_titre_description">Description</string>
+    <string name="detail_titre_mesures">Mesures</string>
+    <string name="detail_titre_remise">Remise</string>
+    <string name="detail_bouton_contacter">Contacter</string>
+    <string name="detail_titre_similaires">Articles similaires</string>
+    <string name="detail_bouton_similaire">Découvrir un autre article</string>
 </resources>
