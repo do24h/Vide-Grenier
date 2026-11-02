@@ -1,4 +1,4 @@
-package ca.videgrenier.présentateur
+package ca.videgrenier.présentateur.détails
 
 /**
  * Textes prêts à afficher pour l'écran de détail d'un article.
