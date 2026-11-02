@@ -43,7 +43,7 @@
 
     <fragment
         android:id="@+id/favorites"
-        android:name="ca.videgrenier.presentation.favorites.FavoritesFragment"
+        android:name="ca.videgrenier.présentateur.favoris.FragmentFavoris"
         android:label="Favoris">
 
         <action

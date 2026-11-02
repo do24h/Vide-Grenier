@@ -6,4 +6,15 @@
     <string name="nav_cart">Panier</string>
     <string name="nav_search">Chercher</string>
     <string name="feature_next_sprint">prévu pour un prochain sprint</string>
+    <string name="titre_favoris">Mes favoris</string>
+    <string name="sous_titre_favoris">Les articles que vous aimez</string>
+    <string name="message_favoris_vides">Vous n’avez aucun article en favori pour le moment.</string>
+    <string name="description_image_article">Photo de l’article</string>
+    <string name="indication_baisse_prix">Baisse de prix simulée</string>
+    <string name="description_retirer_favori">Retirer des favoris</string>
+    <string name="format_taille_article">Taille : %1$s</string>
+    <string name="format_prix_article">%1$s $</string>
+    <string name="description_photo_favori">Photo de %1$s</string>
+    <string name="description_retirer_article_favori">Retirer %1$s des favoris</string>
+    <string name="description_profil">Profil</string>
 </resources>
