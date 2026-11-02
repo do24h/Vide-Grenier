@@ -98,12 +98,6 @@ object DepotArticles {
     }
 
     /**
-     * Retourne un article similaire à celui demandé, ou null s'il n'y en a pas.
-     */
-    fun trouverArticleSimilaire(identifiant: Long): Article? =
-        articles.firstOrNull { it.identifiant != identifiant }
-
-    /**
      * Retourne les choix proposés pour la publication d'un article.
      */
     fun obtenirOptionsPublication(): OptionsPublication = OptionsPublication(
