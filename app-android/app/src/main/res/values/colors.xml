@@ -8,6 +8,7 @@
     <color name="cream">#E4E4D8</color>
     <color name="paper">#FAF9F1</color>
     <color name="ink">#3C2D2E</color>
+    <color name="pastille">@color/paper</color>
 
     <color name="color_primary">@color/olive</color>
     <color name="color_secondary">@color/rose</color>
