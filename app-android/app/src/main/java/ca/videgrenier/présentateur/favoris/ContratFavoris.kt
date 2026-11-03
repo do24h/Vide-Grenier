@@ -6,7 +6,8 @@ data class ArticleFavoriAffichage(
     val taille: String,
     val quartier: String,
     val prixPrecedent: Double?,
-    val baisseDePrix: Boolean
+    val baisseDePrix: Boolean,
+    val photoUri: String? = null
 )
 interface ContratFavoris {
     interface Vue {

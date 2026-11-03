@@ -26,7 +26,8 @@ class PresentateurFavoris(
                     taille = article.taille,
                     quartier = article.quartier,
                     prixPrecedent = article.prixPrecedent,
-                    baisseDePrix = article.aBaisseDePrix()
+                    baisseDePrix = article.aBaisseDePrix(),
+                    photoUri = article.photoUri
                 )
             }
 
