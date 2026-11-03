@@ -1,6 +1,7 @@
 package ca.videgrenier.présentateur.favoris
 
 import android.graphics.Paint
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -144,6 +145,21 @@ class FragementFavoris :
             val article = articles[position]
             val liaisonCarte = holder.liaison
             val contexte = liaisonCarte.root.context
+            val photoUri = article.photoUri
+
+            liaisonCarte.imageArticle.setImageResource(R.drawable.photo_shirt)
+
+            if (!photoUri.isNullOrBlank()) {
+                try {
+                    liaisonCarte.imageArticle.setImageURI(Uri.parse(photoUri))
+
+                    if (liaisonCarte.imageArticle.drawable == null) {
+                        liaisonCarte.imageArticle.setImageResource(R.drawable.photo_shirt)
+                    }
+                } catch (exception: Exception) {
+                    liaisonCarte.imageArticle.setImageResource(R.drawable.photo_shirt)
+                }
+            }
 
             val formatNombre = NumberFormat.getNumberInstance(
                 Locale.CANADA_FRENCH
