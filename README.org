@@ -5,108 +5,96 @@
 
 Vide Grenier est une application Android qui met en relation les Montréalaises et Montréalais pour acheter et vendre des vêtements de seconde main, simplement, localement et en toute sécurité.
 
-# TODO : ajouter une capture d'écran ou un GIF de l'écran principal (thème clair + thème sombre)
-
 * Pourquoi Vide Grenier ?
 
 Les grandes plateformes de seconde main (Vinted, Poshmark) sont pensées pour expédier partout. Nous, on pense *local* :
 
--  *Ton quartier d'abord* : trouve des vêtements près de chez toi, sans carte compliquée.
--  *Ramassage en personne ou livraison à domicile* : tu choisis, avec des frais de livraison fixes et connus d'avance.
--  *Ton argent, ton portefeuille* : tes ventes sont créditées à ton portefeuille. Utilise le solde pour tes prochains achats ou demande un virement.
--  *Sécurisé* : paiements via Stripe, données chiffrées sur ton appareil.
+- *Ton quartier d'abord* : trouve des vêtements près de chez toi, sans carte compliquée.
+- *Ramassage en personne ou livraison à domicile* : tu choisis, avec des frais de livraison fixes et connus d'avance.
+- *Ton argent, ton portefeuille* : tes ventes sont créditées à ton portefeuille. Utilise le solde pour tes prochains achats ou demande un virement. /(prévu)/
+- *Sécurisé* : paiements via Stripe, données chiffrées sur ton appareil. /(prévu)/
 
 * Fonctionnalités
 
+Les fonctionnalités marquées /(prévu)/ ne sont pas encore développées.
+
 ** Pour les acheteuses et acheteurs
-- Fil d'annonces filtrable par quartier
-- Fiche détaillée d'un article (photos, prix, quartier, mode de livraison)
-- *Favoris* avec *alerte de baisse de prix*
-- *Panier* et paiement par carte (Stripe) ou avec le solde du portefeuille
+- Catalogue des articles, avec tri et filtres
+- Fiche détaillée d'un article : photo, prix, attributs, description, mesures, remise et vendeur
+- *Favoris* : ajout et retrait d'articles aimés
+- *Alerte de baisse de prix* sur les favoris /(prévu)/
+- *Panier* et paiement par carte (Stripe) ou avec le solde du portefeuille /(prévu)/
 
 ** Pour les vendeuses et vendeurs
-- Publier une annonce en quelques secondes, avec *photos prises directement depuis l'app*
-- Choisir le ramassage par quartier ou la livraison à domicile
-- *Portefeuille* : recevoir le montant des ventes, le réutiliser pour acheter ou demander un virement vers son compte bancaire
-- Historique des transactions
+- *Publier une annonce* en quelques secondes, avec photo
+- Choisir le ramassage par quartier ou la livraison à domicile /(prévu)/
+- *Portefeuille* : recevoir le montant des ventes, le réutiliser pour acheter ou demander un virement vers son compte bancaire /(prévu)/
+- Historique des transactions /(prévu)/
 
 ** Pour tout le monde
 - Thème *clair* et *sombre*
-- Interface en *français* et en *anglais*
-- Adaptée aux téléphones et aux tablettes
-- Fonctionne avec des données en cache quand la connexion est faible
+- Interface en *français* et en *anglais* /(prévu)/
+- Fonctionne avec des données en cache quand la connexion est faible /(prévu)/
 
 * Aperçu
 
-| Fil d'annonces | Détail d'un article | Favoris | Portefeuille |
-|----------------+---------------------+---------+--------------|
-| capture à venir | capture à venir | capture à venir | capture à venir |
-
-* Sous le capot
-
-L'application est construite pour être solide, testable et facile à faire évoluer.
-
-** Architecture trois tiers
-
-#+begin_example
-┌─────────────────────────────────────────┐
-│  Interface utilisateur (UI)             │  écrans, navigation, thèmes, i18n
-├─────────────────────────────────────────┤
-│  Service                                │  logique métier (panier, portefeuille,
-│                                         │  alertes de prix)
-├─────────────────────────────────────────┤
-│  Accès aux données                      │  base locale + client de l'API
-└─────────────────────────────────────────┘
-#+end_example
-
-- *Android natif* : [Kotlin / Jetpack Compose : à confirmer]
-- *Multi-fils* : les appels réseau et la base de données locale s'exécutent hors du fil de l'interface (coroutines)
-- *Données locales* : jeton d'authentification chiffré, profil, préférences, favoris, brouillons d'annonces, cache des annonces
-- *Service externe* : API *Vide Grenier* (REST, développée dans le cours /Services d'échange de données/) et *Stripe* pour les paiements
-- *Interactions avec Android* : appareil photo, localisation, partage d'annonces
-- *Sécurité* : HTTPS, stockage chiffré des données sensibles, solde du portefeuille géré *uniquement côté serveur*
-- *Tests unitaires* sur les couches Service et Accès aux données
+| Catalogue       | Détail d'un article | Favoris         | Publication     |
+|-----------------+---------------------+-----------------+-----------------|
+| capture à venir | capture à venir     | capture à venir | capture à venir |
 
 * Installation (développement)
 
-#+begin_quote
-*Prérequis* : Android Studio [version à confirmer], JDK [version à confirmer], un appareil ou émulateur Android [API minimale à confirmer].
-#+end_quote
+*Prérequis*
+- Android Studio récent, compatible avec le SDK 36
+- JDK 11 ou plus
+- Un émulateur ou un appareil Android 7.0 (API 24) ou plus
+
+*Étapes*
 
 #+begin_src bash
-# 1. Cloner le dépôt
-git clone <url-du-dépôt-gitlab>
-cd vide-grenier-android
-
-# 2. Configurer l'environnement
-#    Copier le fichier d'exemple et renseigner l'URL de l'API et la clé publique Stripe (mode test)
-cp local.properties.example local.properties
-
-# 3. Ouvrir le projet dans Android Studio, puis lancer l'app.
+git clone https://git.dti.crosemont.quebec/2124464/vide-grenier-app.git
 #+end_src
 
-** Paiements de test
-L'application utilise Stripe en *mode test* : aucun vrai paiement n'est effectué.
-Carte de test : =4242 4242 4242 4242=, date future quelconque, CVC quelconque.
+1. Ouvrir le dossier =app-android= dans Android Studio.
+2. Attendre la fin de la synchronisation Gradle.
+3. Lancer l'application sur l'émulateur ou l'appareil.
 
-Le retrait du portefeuille vers un compte bancaire est *simulé* dans cette version.
+* Architecture
 
-* Statut du projet
+L'application suit le patron *MVP* (Modèle, Vue, Présentateur) :
 
-Projet de session réalisé dans le cadre des cours *Natives 3 (420-G55)* et *Services d'échange de données*, au Cégep de Rosemont.
+- *Modèle* : les données (=Article=) et leur source (=DepotArticles=), partagées par tous les écrans.
+- *Vue* : un =Fragment= par écran, qui affiche les données et transmet les actions de l'utilisateur.
+- *Présentateur* : la logique de l'écran, qui lit le modèle et met la vue à jour.
+- *Contrat* : une interface par écran qui définit ce que la vue et le présentateur s'échangent.
 
-- [X] Proposition de projet
-- [-] Ébauche de l'interface principale (remise du 21 au 23 octobre)
-- [-] Développement par sprints (fin du sprint 2 : 29 octobre)
+La navigation entre les écrans passe par le composant Navigation (=nav_graph.xml=), et les vues sont liées avec le View Binding.
 
-* L'équipe
+** Structure du code
 
-| Noémie Gil                        | Développeuse | 
-| Rose Alexandra Cirius             | Développeuse | 
-| Doha Hajji                        | Développeuse | 
-| Lady Stephania Valdiviezo-Huamani | Développeuse | 
+#+begin_example
+app-android/app/src/main/
+├── java/ca/videgrenier/
+│   ├── MainActivity.kt        Héberge la navigation et la barre du bas
+│   ├── modèle/                Article, DepotArticles
+│   └── présentateur/
+│       ├── catalogue/         Écran Catalogue
+│       ├── détails/           Écran Détail d'un article
+│       ├── favoris/           Écran Favoris
+│       └── publication/       Écran Publication
+└── res/
+    ├── layout/                Un fichier XML par écran
+    ├── drawable/              Icônes et fonds
+    ├── menu/                  Barre de navigation du bas
+    ├── navigation/            Graphe de navigation
+    └── values/                Couleurs, textes, thèmes (clair et sombre)
+#+end_example
 
-L'équipe se rencontre chaque vendredi, de 12 h à 13 h.
+Chaque dossier d'écran contient son contrat, son fragment et son présentateur.
+
+** Conventions
+- Aucun commentaire dans le code, sauf la documentation (KDoc) des méthodes publiques
+- Tous les textes dans =strings.xml=
 
 * Identité visuelle
 
@@ -117,28 +105,21 @@ L'équipe se rencontre chaque vendredi, de 12 h à 13 h.
 | Fond        | Silver Green =#E4E4D8=      | Night Sky =#2A2A35=      |
 | Texte       | Chocolate Plum =#3C2D2E=    | Lily White =#E2E2DA=     |
 
+* Statut du projet
+
+Projet de session des cours *Natives 3 (420-G55)* et *Services d'échange de données*, Cégep de Rosemont.
+
+- [X] Proposition de projet
+- [X] Ébauche de l'interface principale
+- [-] Développement par sprints (en cours)
+
+* L'équipe
+
+| Noémie Gil                        | Développeuse |
+| Rose Alexandra Cirius             | Développeuse |
+| Doha Hajji                        | Développeuse |
+| Lady Stephania Valdiviezo-Huamani | Développeuse |
+
 * Licence
 
 Distribué sous la licence [[https://polyformproject.org/licenses/noncommercial/1.0.0/][PolyForm Noncommercial 1.0.0]]. L'usage commercial est interdit.
-* Structure du code Android
-
-Le code de l'application est dans =app-android/=. Chaque Fragment (un par écran) a son sous-répertoire et le modèle est partagé par tous.
-
-#+begin_example
-app-android/app/src/main/
-├── java/ca/videgrenier/
-│   ├── MainActivity.kt        Héberge le NavHost et la barre de navigation
-│   ├── model/                 Modèle partagé (Article, DemoModel)
-│   └── presentation/
-│       ├── catalog/           Fragment Catalogue
-│       ├── detail/            Fragment Détail d'un article
-│       ├── publish/           Fragment Publication
-│       └── favorites/         Fragment Favoris
-└── res/
-    ├── layout/                Un fichier XML par Fragment
-    ├── menu/                  Barre de navigation du bas
-    ├── navigation/            NavGraph
-    └── values-night/          Thème sombre
-#+end_example
-
-Chaque sous-répertoire contient son contrat (interfaces =View= et =Presenter=), son Fragment et son Presenter.
