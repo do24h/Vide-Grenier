@@ -3,30 +3,44 @@
 #+LANGUAGE: fr
 #+OPTIONS: toc:2 num:nil
 
-Vide Grenier est une application Android qui met en relation les Montréalaises et Montréalais pour acheter et vendre des vêtements de seconde main, simplement et localement.
+Vide Grenier est une application Android qui met en relation les Montréalaises et Montréalais pour acheter et vendre des vêtements de seconde main, simplement, localement et en toute sécurité.
 
 * Pourquoi Vide Grenier ?
 
 Les grandes plateformes de seconde main (Vinted, Poshmark) sont pensées pour expédier partout. Nous, on pense *local* :
 
-- *Ton quartier d'abord* : trouve des vêtements près de chez toi.
-- *Ramassage en personne ou livraison* : tu choisis, avec des frais de livraison fixes et connus d'avance.
+- *Ton quartier d'abord* : trouve des vêtements près de chez toi, sans carte compliquée.
+- *Ramassage en personne ou livraison à domicile* : tu choisis, avec des frais de livraison fixes et connus d'avance.
+- *Ton argent, ton portefeuille* : tes ventes sont créditées à ton portefeuille. Utilise le solde pour tes prochains achats ou demande un virement. /(prévu)/
+- *Sécurisé* : paiements via Stripe, données chiffrées sur ton appareil. /(prévu)/
 
 * Fonctionnalités
 
-** Disponibles
-- *Catalogue* : liste des articles, avec tri et filtres
-- *Détail d'un article* : photo, prix, attributs, description, mesures, remise et vendeur
-- *Favoris* : ajout et retrait d'articles aimés
-- *Publication* : création d'une annonce avec photo
-- Thèmes *clair* et *sombre*
+Les fonctionnalités marquées /(prévu)/ ne sont pas encore développées.
 
-** Prévues
-- Panier et paiement par carte (Stripe, mode test)
-- Portefeuille : ventes créditées, réutilisation du solde ou virement simulé
-- Alerte de baisse de prix sur les favoris
-- Interface en français et en anglais
-- Données en cache quand la connexion est faible
+** Pour les acheteuses et acheteurs
+- Catalogue des articles, avec tri et filtres
+- Fiche détaillée d'un article : photo, prix, attributs, description, mesures, remise et vendeur
+- *Favoris* : ajout et retrait d'articles aimés
+- *Alerte de baisse de prix* sur les favoris /(prévu)/
+- *Panier* et paiement par carte (Stripe) ou avec le solde du portefeuille /(prévu)/
+
+** Pour les vendeuses et vendeurs
+- *Publier une annonce* en quelques secondes, avec photo
+- Choisir le ramassage par quartier ou la livraison à domicile /(prévu)/
+- *Portefeuille* : recevoir le montant des ventes, le réutiliser pour acheter ou demander un virement vers son compte bancaire /(prévu)/
+- Historique des transactions /(prévu)/
+
+** Pour tout le monde
+- Thème *clair* et *sombre*
+- Interface en *français* et en *anglais* /(prévu)/
+- Fonctionne avec des données en cache quand la connexion est faible /(prévu)/
+
+* Aperçu
+
+| Catalogue       | Détail d'un article | Favoris         | Publication     |
+|-----------------+---------------------+-----------------+-----------------|
+| capture à venir | capture à venir     | capture à venir | capture à venir |
 
 * Installation (développement)
 
@@ -38,7 +52,7 @@ Les grandes plateformes de seconde main (Vinted, Poshmark) sont pensées pour ex
 *Étapes*
 
 #+begin_src bash
-git clone <https://git.dti.crosemont.quebec/2124464/vide-grenier-app.git>
+git clone https://git.dti.crosemont.quebec/2124464/vide-grenier-app.git
 #+end_src
 
 1. Ouvrir le dossier =app-android= dans Android Studio.
@@ -84,12 +98,12 @@ Chaque dossier d'écran contient son contrat, son fragment et son présentateur.
 
 * Identité visuelle
 
-|             | Clair       | Sombre      |
-|-------------+-------------+-------------|
-| Principale  | =#6A6F34=   | =#C5CA85=   |
-| Accent      | =#CA848A=   | =#B98391=   |
-| Fond        | =#E4E4D8=   | =#2A2A35=   |
-| Texte       | =#3C2D2E=   | =#E2E2DA=   |
+|             | Clair                       | Sombre                   |
+|-------------+-----------------------------+--------------------------|
+| Principale  | Calla Green =#6A6F34=       | Calla éclairci =#C5CA85= |
+| Accent      | Brandied Apricot =#CA848A=  | Foxglove =#B98391=       |
+| Fond        | Silver Green =#E4E4D8=      | Night Sky =#2A2A35=      |
+| Texte       | Chocolate Plum =#3C2D2E=    | Lily White =#E2E2DA=     |
 
 * Statut du projet
 
@@ -99,12 +113,12 @@ Projet de session des cours *Natives 3 (420-G55)* et *Services d'échange de don
 - [X] Ébauche de l'interface principale
 - [-] Développement par sprints (en cours)
 
-* Équipe
+* L'équipe
 
-- Noémie Gil
-- Rose Alexandra Cirius
-- Doha Hajji
-- Lady Stephania Valdiviezo-Huamani
+| Noémie Gil                        | Développeuse |
+| Rose Alexandra Cirius             | Développeuse |
+| Doha Hajji                        | Développeuse |
+| Lady Stephania Valdiviezo-Huamani | Développeuse |
 
 * Licence
 
