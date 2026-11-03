@@ -23,7 +23,8 @@
             android:layout_height="160dp"
             android:contentDescription="@string/description_image_article"
             android:scaleType="centerCrop"
-            android:src="@drawable/photo_shirt" />
+            android:src="@drawable/photo_shirt"
+            app:shapeAppearanceOverlay="@style/Forme.PhotoArticle"/>
 
         <TextView
             android:id="@+id/titre_article"
