@@ -23,6 +23,9 @@ data class Article(
     val photoUri: String? = null,
     val photosUri: List<String> = emptyList()
 ) {
+    /**
+     * Indique si le prix de l'article a diminué.
+     */
     fun aBaisseDePrix(): Boolean =
         prixPrecedent != null && prixPrecedent > prix
 }
