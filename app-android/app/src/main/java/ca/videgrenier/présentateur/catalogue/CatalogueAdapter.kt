@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
 import ca.videgrenier.databinding.ItemArticleCatalogueBinding
 import ca.videgrenier.modèle.Article
+import java.util.Locale
 
 class CatalogueAdapter(
     private val presentateur: CatalogueContract.Presenter
@@ -54,7 +55,11 @@ class CatalogueAdapter(
         with(holder.liaison) {
             titreArticle.text = article.titre
             tailleArticle.text = contexte.getString(R.string.catalogue_taille, article.taille)
-            prixArticle.text = contexte.getString(R.string.catalogue_prix, article.prix)
+            prixArticle.text = String.format(
+                Locale.CANADA_FRENCH,
+                contexte.getString(R.string.catalogue_prix),
+                article.prix
+            )
             quartierArticle.text = article.quartier
             photoArticle.contentDescription =
                 contexte.getString(R.string.catalogue_description_photo, article.titre)
@@ -65,7 +70,6 @@ class CatalogueAdapter(
             boutonFavori.contentDescription = contexte.getString(
                 if (estFavori) R.string.catalogue_retirer_favori else R.string.catalogue_ajouter_favori
             )
-
             carteArticle.setOnClickListener { presentateur.choisirArticle(article.identifiant) }
             boutonFavori.setOnClickListener { presentateur.basculerFavori(article.identifiant) }
             boutonPanier.setOnClickListener { presentateur.ajouterAuPanier(article.identifiant) }
