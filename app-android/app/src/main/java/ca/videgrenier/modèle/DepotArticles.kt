@@ -143,8 +143,6 @@ object DepotArticles {
             photoUri = photos.firstOrNull(),
             photosUri = photos
         )
-
-        // Ajoute réellement le nouvel article au catalogue.
         articles.add(0, nouvelArticle)
     }
 }
