@@ -11,5 +11,6 @@ data class ArticleDetail(
     val dimensions: String,
     val livraison: String,
     val vendeur: String,
-    val libelleFavori: String
+    val libelleFavori: String,
+    val photoUri: String? = null
 )

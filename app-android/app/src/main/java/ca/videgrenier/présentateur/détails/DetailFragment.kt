@@ -55,6 +55,26 @@ class DetailFragment : Fragment(R.layout.fragment_detail), DetailContract.View {
             vendeur.text = article.vendeur
             boutonFavori.text = article.libelleFavori
         }
+        afficherPhoto(article.photoUri)
+    }
+
+    /**
+     * Affiche la photo de l'article, ou l'illustration par défaut si elle est absente ou illisible.
+     */
+    fun afficherPhoto(photoUri: String?) {
+        val imagePhoto = liaison?.photo ?: return
+        imagePhoto.setImageResource(R.drawable.photo_shirt)
+        if (photoUri.isNullOrBlank()) {
+            return
+        }
+        try {
+            imagePhoto.setImageURI(Uri.parse(photoUri))
+            if (imagePhoto.drawable == null) {
+                imagePhoto.setImageResource(R.drawable.photo_shirt)
+            }
+        } catch (exception: Exception) {
+            imagePhoto.setImageResource(R.drawable.photo_shirt)
+        }
     }
 
     override fun afficherMessage(message: String) {

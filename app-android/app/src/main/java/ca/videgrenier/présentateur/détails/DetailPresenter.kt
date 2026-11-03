@@ -55,7 +55,8 @@ class DetailPresenter(
             "♥  Retirer des favoris"
         } else {
             "♡  Ajouter aux favoris"
-        }
+        },
+        photoUri = article.photoUri
     )
 
     /**
