@@ -19,10 +19,12 @@ data class Article(
     val longueurCm: Int,
     val prixLivraison: Double,
     val prixPrecedent: Double? = null,
-    val courrielVendeur: String = "vendeur@example.com"
+    val courrielVendeur: String = "vendeur@example.com",
+    val photoUri: String? = null,
+    val photosUri: List<String> = emptyList()
 ) {
-
-    fun aBaisseDePrix(): Boolean = prixPrecedent != null && prixPrecedent > prix
+    fun aBaisseDePrix(): Boolean =
+        prixPrecedent != null && prixPrecedent > prix
 }
 
 /**
@@ -36,7 +38,9 @@ data class Publication(
     val taille: String,
     val etat: String,
     val marque: String,
-    val genre: String
+    val genre: String,
+    val photoUri: String? = null,
+    val photosUri: List<String> = emptyList()
 )
 
 /**

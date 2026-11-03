@@ -6,13 +6,13 @@
     <color name="olive">#6A6F34</color>
     <color name="rose">#CA848A</color>
     <color name="cream">#E4E4D8</color>
-    <color name="paper">#E4E4D8</color>
+    <color name="paper">#FAF9F1</color>
     <color name="ink">#3C2D2E</color>
 
     <color name="color_primary">@color/olive</color>
     <color name="color_secondary">@color/rose</color>
     <color name="color_background">@color/cream</color>
-    <color name="color_surface">@color/paper</color>
+    <color name="color_surface">@color/cream</color>
     <color name="color_on_primary">#FFFFFFFF</color>
     <color name="color_on_secondary">#FF000000</color>
     <color name="color_on_background">@color/ink</color>

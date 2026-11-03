@@ -64,6 +64,14 @@ class CatalogueAdapter(
             photoArticle.contentDescription =
                 contexte.getString(R.string.catalogue_description_photo, article.titre)
 
+            if (!article.photoUri.isNullOrBlank()) {
+                photoArticle.setImageURI(
+                    android.net.Uri.parse(article.photoUri)
+                )
+            } else {
+                photoArticle.setImageDrawable(null)
+            }
+
             boutonFavori.setImageResource(
                 if (estFavori) R.drawable.ic_heart_filled else R.drawable.ic_heart
             )
