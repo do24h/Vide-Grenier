@@ -35,20 +35,21 @@
 
 * Semaine 10
 
-- Date:
-- Heure de début:
-- Heure de fin:
+- Date: 6 nov. 2026
+- Heure de début: 18h15
+- Heure de fin: 19h15
 - Présences :
-  1. 
-  2. 
+  1. Doha Hajji
+  2. Noémie Gil
   3. 
   4. 
 
 - Avancements de la semaine :
-  -
+  - Organisation du sprint 3
+  - Création des tickets 
     
 - Problèmes envisagés
-  - 
+  - Trouver le temps pour implémenter le reste des vues de l'application
 
 * Semaine 11
 
