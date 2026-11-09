@@ -1,12 +1,20 @@
 package ca.videgrenier.présentateur.publication
 
-import ca.videgrenier.modèle.DepotArticles
+import ca.videgrenier.sourceDeDonnées.SourceDonnées
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import ca.videgrenier.modèle.Publication
 
 class PresentateurPublication(
-    private var vue: ContratPublication.Vue?
+    private var vue: ContratPublication.Vue?,
+    private val sourceDonnees: SourceDonnées
 ) : ContratPublication.Presentateur {
 
+    private val portee =
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val photosSelectionnees = mutableListOf<String>()
     private val nombreMaximumPhotos = 5
 
@@ -14,7 +22,10 @@ class PresentateurPublication(
      * Initialise les options du formulaire.
      */
     override fun demarrer() {
-        vue?.afficherOptions(DepotArticles.obtenirOptionsPublication())
+        portee.launch {
+            val options = sourceDonnees.obtenirOptionsPublication()
+            vue?.afficherOptions(options)
+        }
     }
 
     /**
@@ -140,14 +151,17 @@ class PresentateurPublication(
             photosUri = photosSelectionnees.toList()
         )
 
-        DepotArticles.publierArticle(publication)
-        vue?.retournerAuCatalogue()
+        portee.launch {
+            sourceDonnees.publierArticle(publication)
+            vue?.retournerAuCatalogue()
+        }
     }
 
     /**
      * Libère la référence à la vue.
      */
     override fun detacherVue() {
+        portee.cancel()
         vue = null
     }
 }

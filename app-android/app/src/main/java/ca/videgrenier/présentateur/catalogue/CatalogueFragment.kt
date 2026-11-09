@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentCatalogueBinding
 import ca.videgrenier.modèle.Article
+import ca.videgrenier.sourceDeDonnées.FabriqueDependances
 
 class CatalogueFragment : Fragment(R.layout.fragment_catalogue), CatalogueContract.View {
 
@@ -24,7 +25,13 @@ class CatalogueFragment : Fragment(R.layout.fragment_catalogue), CatalogueContra
         super.onViewCreated(view, savedInstanceState)
 
         val liaisonCreee = FragmentCatalogueBinding.bind(view)
-        val presentateurCree = CataloguePresenter(this)
+        val presentateurCree = CataloguePresenter(
+            vue = this,
+            sourceDonnees = FabriqueDependances.sourceDonnees,
+            messageTriPrix = getString(R.string.catalogue_message_tri_prix),
+            messageOrdreInitial = getString(R.string.catalogue_message_ordre_initial),
+            messageAjoutPanier = getString(R.string.catalogue_message_ajout_panier)
+        )
         val adaptateurCree = CatalogueAdapter(presentateurCree)
         val nombreColonnes = 2
 

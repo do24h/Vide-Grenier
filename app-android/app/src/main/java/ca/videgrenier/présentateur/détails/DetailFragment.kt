@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
+import ca.videgrenier.sourceDeDonnées.FabriqueDependances
 
 /**
  * Écran de détail d'un article : affiche ce que le présentateur demande et lui transmet les actions de l'utilisateur.
@@ -17,7 +18,38 @@ import ca.videgrenier.databinding.FragmentDetailBinding
 class DetailFragment : Fragment(R.layout.fragment_detail), DetailContract.View {
 
     private var liaison: FragmentDetailBinding? = null
-    private val presentateur: DetailContract.Presenter = DetailPresenter()
+    private val presentateur: DetailContract.Presenter by lazy {
+        DetailPresenter(
+            depot = FabriqueDependances.sourceDonnees,
+            messageArticleIntrouvable = getString(
+                R.string.detail_article_introuvable
+            ),
+            messageAjoutPanier = getString(
+                R.string.detail_confirmation_panier
+            ),
+            formatAttributs = getString(
+                R.string.detail_format_attributs
+            ),
+            formatDimensions = getString(
+                R.string.detail_format_dimensions
+            ),
+            formatLivraison = getString(
+                R.string.detail_format_livraison
+            ),
+            formatVendeur = getString(
+                R.string.detail_format_vendeur
+            ),
+            texteRetirerFavori = getString(
+                R.string.detail_retirer_favori
+            ),
+            texteAjouterFavori = getString(
+                R.string.detail_ajouter_favori
+            ),
+            formatPrix = getString(
+                R.string.detail_format_prix
+            )
+        )
+    }
 
     companion object {
 
