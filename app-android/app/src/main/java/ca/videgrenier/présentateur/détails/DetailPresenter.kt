@@ -1,24 +1,41 @@
 package ca.videgrenier.présentateur.détails
 
 import ca.videgrenier.modèle.Article
-import ca.videgrenier.modèle.DepotArticles
+import ca.videgrenier.sourceDeDonnées.SourceDonnées
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import java.util.Locale
 
-/**
- * Présentateur de l'écran de détail d'un article : lit l'article dans le dépôt et pilote la vue,
- * sans aucune dépendance à Android.
- */
+
 class DetailPresenter(
-    private val depot: DepotArticles = DepotArticles
+    private val depot: SourceDonnées,
+    private val messageArticleIntrouvable: String,
+    private val messageAjoutPanier: String,
+    private val formatAttributs: String,
+    private val formatDimensions: String,
+    private val formatLivraison: String,
+    private val formatVendeur: String,
+    private val texteRetirerFavori: String,
+    private val texteAjouterFavori: String,
+    private val formatPrix: String
 ) : DetailContract.Presenter {
 
+    private var portee =
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var vue: DetailContract.View? = null
     private var identifiantArticle = 0L
-
+    /** Associe la vue et renouvelle les tâches du Présentateur. */
     override fun attacherVue(vue: DetailContract.View) {
+        portee.cancel()
+        portee = CoroutineScope(
+            SupervisorJob() + Dispatchers.Main.immediate
+        )
         this.vue = vue
     }
-
+    /** Récupère l'identifiant demandé et charge l'article. */
     override fun demarrer() {
         val vueActuelle = vue ?: return
         identifiantArticle = vueActuelle.obtenirIdentifiantArticleDemande()
@@ -29,61 +46,91 @@ class DetailPresenter(
      * Charge l'article courant et l'affiche. Si l'article n'existe pas, affiche un message et ferme l'écran.
      */
     fun afficherArticleCourant() {
-        val article = depot.trouverArticleParIdentifiant(identifiantArticle)
-        if (article == null) {
-            vue?.afficherMessage("Article introuvable")
-            vue?.fermerEcran()
-            return
+        portee.launch {
+            val article = depot.trouverArticleParIdentifiant(identifiantArticle)
+            if (article == null) {
+                vue?.afficherMessage(messageArticleIntrouvable)
+                vue?.fermerEcran()
+                return@launch
+            }
+            val detail = construireDetail(article)
+            vue?.afficherArticle(detail)
         }
-        vue?.afficherArticle(construireDetail(article))
     }
 
     /**
      * Transforme un article en textes prêts à afficher.
      */
-    fun construireDetail(article: Article): ArticleDetail = ArticleDetail(
-        titre = article.titre,
-        prix = formaterPrix(article.prix),
-        attributs = "Taille : ${article.taille}  •  État : ${article.etat}\n" +
-                "Genre : ${article.genre}  •  Marque : ${article.marque}",
-        description = article.description,
-        dimensions = "Largeur : ${article.largeurCm} cm  •  Longueur : ${article.longueurCm} cm",
-        livraison = "En personne : ${article.quartier}, Montréal\n" +
-                "Livraison : ${formaterPrix(article.prixLivraison)} (simulation)",
-        vendeur = "${article.vendeur} · 4,8 / 5 (12 avis)",
-        libelleFavori = if (depot.estFavori(article.identifiant)) {
-            "♥  Retirer des favoris"
-        } else {
-            "♡  Ajouter aux favoris"
-        },
-        photoUri = article.photoUri
-    )
+    suspend fun construireDetail(article: Article): ArticleDetail =
+        ArticleDetail(
+            titre = article.titre,
+            prix = formaterPrix(article.prix),
+            attributs = String.format(
+                Locale.CANADA_FRENCH,
+                formatAttributs,
+                article.taille,
+                article.etat,
+                article.genre,
+                article.marque
+            ),
+            description = article.description,
+            dimensions = String.format(
+                Locale.CANADA_FRENCH,
+                formatDimensions,
+                article.largeurCm,
+                article.longueurCm
+            ),
+            livraison = String.format(
+                Locale.CANADA_FRENCH,
+                formatLivraison,
+                article.quartier,
+                formaterPrix(article.prixLivraison)
+            ),
+            vendeur = String.format(
+                Locale.CANADA_FRENCH,
+                formatVendeur,
+                article.vendeur
+            ),
+            libelleFavori = if (depot.estFavori(article.identifiant)) {
+                texteRetirerFavori
+            } else {
+                texteAjouterFavori
+            },
+            photoUri = article.photoUri
+        )
 
     /**
      * Formate un montant en dollars canadiens, par exemple « 12,00 $ ».
      */
     fun formaterPrix(montant: Double): String =
-        String.format(Locale.CANADA_FRENCH, "%.2f $", montant)
+        String.format(Locale.CANADA_FRENCH, formatPrix, montant)
 
+    /** Ajoute l'article courant au panier et confirme son ajout. */
     override fun acheter() {
-        depot.ajouterAuPanier(identifiantArticle)
-        vue?.afficherMessage("Article ajouté au panier. Achat simulé, aucun paiement.")
+        portee.launch {
+            depot.ajouterAuPanier(identifiantArticle)
+            vue?.afficherMessage(messageAjoutPanier)
+        }
     }
-
+    /** Ajoute ou retire un favori et actualise le détail. */
     override fun basculerFavori() {
-        depot.basculerFavori(identifiantArticle)
-        afficherArticleCourant()
+        portee.launch {
+            depot.basculerFavori(identifiantArticle)
+            afficherArticleCourant()
+        }
     }
-
     /**
      * Demande à la vue d'ouvrir le courriel du vendeur. Ne fait rien si l'article n'existe pas.
      */
     override fun contacterVendeur() {
-        val article = depot.trouverArticleParIdentifiant(identifiantArticle) ?: return
-        vue?.ouvrirCourrielVendeur(article.courrielVendeur, article.titre)
+        portee.launch {
+            val article = depot.trouverArticleParIdentifiant(identifiantArticle) ?: return@launch
+            vue?.ouvrirCourrielVendeur(article.courrielVendeur, article.titre)
+        }
     }
-
+    /** Annule les tâches et libère la référence à la vue. */
     override fun detacherVue() {
+        portee.cancel()
         vue = null
     }
 }

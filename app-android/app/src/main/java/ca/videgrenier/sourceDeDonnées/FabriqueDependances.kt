@@ -1,0 +1,46 @@
+package ca.videgrenier.sourceDeDonnées
+
+import android.content.Context
+import ca.videgrenier.R
+import ca.videgrenier.modèle.OptionsPublication
+
+object FabriqueDependances {
+
+    lateinit var sourceDonnees: SourceDonnées
+        private set
+
+    /** Initialise une seule source partagée avec les textes des ressources. */
+    fun initialiser(contexte: Context) {
+        if (::sourceDonnees.isInitialized) {
+            return
+        }
+
+        val ressources = contexte.resources
+
+        val optionsPublication = OptionsPublication(
+            categories = ressources.getStringArray(
+                R.array.publication_categories
+            ).toList(),
+            tailles = ressources.getStringArray(
+                R.array.publication_tailles
+            ).toList(),
+            etats = ressources.getStringArray(
+                R.array.publication_etats
+            ).toList(),
+            genres = ressources.getStringArray(
+                R.array.publication_genres
+            ).toList()
+        )
+
+        sourceDonnees = SourceDonnéesBidon(
+            optionsPublication = optionsPublication,
+            marqueParDefaut = contexte.getString(
+                R.string.publication_marque_par_defaut
+            ),
+            nomVendeur = contexte.getString(
+                R.string.publication_vendeur_actuel
+            )
+        )
+    }
+
+}

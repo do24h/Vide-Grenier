@@ -1,48 +1,68 @@
 package ca.videgrenier.présentateur.catalogue
 
-import ca.videgrenier.modèle.DepotArticles
+import ca.videgrenier.sourceDeDonnées.SourceDonnées
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
-/**
- * Présentateur de l'écran Catalogue, sans aucune dépendance à Android.
- */
+
 class CataloguePresenter(
     private var vue: CatalogueContract.View?,
-    private val depotArticles: DepotArticles = DepotArticles
+    private val sourceDonnees: SourceDonnées,
+    private val messageTriPrix: String,
+    private val messageOrdreInitial: String,
+    private val messageAjoutPanier: String
 ) : CatalogueContract.Presenter {
+
+    private val portee =
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var triParPrixActif = false
 
+    /** Charge les articles et les favoris, puis actualise la vue. */
     override fun chargerArticles() {
-        val articles = depotArticles.listerArticles(triParPrixActif)
-        val identifiantsFavoris = articles
-            .filter { article -> depotArticles.estFavori(article.identifiant) }
-            .map { article -> article.identifiant }
-            .toSet()
-        vue?.afficherArticles(articles, identifiantsFavoris)
+        portee.launch {
+            val articles = sourceDonnees.listerArticles(triParPrixActif)
+            val identifiantsFavoris = sourceDonnees.listerFavoris()
+                .map { article -> article.identifiant }
+                .toSet()
+            vue?.afficherArticles(articles, identifiantsFavoris)
+        }
     }
-
+    /** Active ou désactive le tri par prix et indique le tri choisi. */
     override fun basculerTriParPrix() {
         triParPrixActif = !triParPrixActif
         chargerArticles()
-        val message = if (triParPrixActif) "Prix croissants" else "Ordre par défaut"
-        vue?.afficherMessage(message)
-    }
-
+        val message = if (triParPrixActif)  {
+            messageTriPrix
+        } else {
+                messageOrdreInitial
+            }
+            vue?.afficherMessage(message)
+        }
+    /** Ouvre le détail de l'article sélectionné. */
     override fun choisirArticle(identifiant: Long) {
         vue?.ouvrirDetailArticle(identifiant)
     }
-
+    /** Ajoute ou retire un favori, puis actualise le catalogue. */
     override fun basculerFavori(identifiant: Long) {
-        depotArticles.basculerFavori(identifiant)
-        chargerArticles()
+        portee.launch {
+            sourceDonnees.basculerFavori(identifiant)
+            chargerArticles()
+        }
     }
-
+    /** Ajoute l'article au panier et confirme son ajout. */
     override fun ajouterAuPanier(identifiant: Long) {
-        depotArticles.ajouterAuPanier(identifiant)
-        vue?.afficherMessage("Article ajouté au panier simulé")
+        portee.launch {
+            sourceDonnees.ajouterAuPanier(identifiant)
+            vue?.afficherMessage(messageAjoutPanier)
+        }
     }
-
+    /** Annule les tâches et libère la référence à la vue. */
     override fun detacherVue() {
+        portee.cancel()
         vue = null
     }
 }

@@ -16,6 +16,7 @@ import ca.videgrenier.databinding.ElementFavoriBinding
 import ca.videgrenier.databinding.FragmentFavorisBinding
 import java.text.NumberFormat
 import java.util.Locale
+import ca.videgrenier.sourceDeDonnées.FabriqueDependances
 
 class FragementFavoris :
     Fragment(R.layout.fragment_favoris),
@@ -24,7 +25,8 @@ class FragementFavoris :
     private var liaison: FragmentFavorisBinding? = null
 
     private val presentateur: ContratFavoris.Presentateur =
-        PresentateurFavoris(this)
+        PresentateurFavoris(this,FabriqueDependances.sourceDonnees
+        )
 
     private val adaptateur = AdaptateurArticlesFavoris(presentateur)
 

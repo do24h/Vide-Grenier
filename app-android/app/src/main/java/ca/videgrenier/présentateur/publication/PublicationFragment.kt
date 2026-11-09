@@ -21,6 +21,7 @@ import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.modèle.OptionsPublication
 import com.google.android.material.textfield.TextInputLayout
+import ca.videgrenier.sourceDeDonnées.FabriqueDependances
 
 class PublicationFragment : Fragment(R.layout.fragment_publication),
     ContratPublication.Vue {
@@ -42,7 +43,8 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        presentateur = PresentateurPublication(this)
+        presentateur = PresentateurPublication(this,FabriqueDependances.sourceDonnees
+        )
         presentateur.demarrer()
 
         view.findViewById<View>(R.id.photos).setOnClickListener {

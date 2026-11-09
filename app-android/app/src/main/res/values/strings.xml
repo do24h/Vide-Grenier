@@ -64,4 +64,46 @@
     <string name="publication_description_photo_numero">Photo %1$d</string>
     <string name="publication_supprimer_photo_numero">Supprimer la photo %1$d</string>
     <string name="publication_symbole_supprimer">×</string>
+
+    <string name="catalogue_message_tri_prix">Prix croissants</string>
+    <string name="catalogue_message_ordre_initial">Ordre par défaut</string>
+    <string name="catalogue_message_ajout_panier">Article ajouté au panier simulé</string>
+    <string name="detail_article_introuvable">Article introuvable</string>
+    <string name="detail_confirmation_panier">Article ajouté au panier. Achat simulé, aucun paiement.</string>
+    <string name="detail_format_attributs">Taille : %1$s  •  État : %2$s\nGenre : %3$s  •  Marque : %4$s</string>
+    <string name="detail_format_dimensions">Largeur : %1$d cm  •  Longueur : %2$d cm</string>
+    <string name="detail_format_livraison">En personne : %1$s, Montréal\nLivraison : %2$s (simulation)</string>
+    <string name="detail_format_vendeur">%1$s · 4,8 / 5 (12 avis)</string>
+    <string name="detail_retirer_favori">Retirer des favoris</string>
+    <string name="detail_ajouter_favori">Ajouter aux favoris</string>
+    <string name="detail_format_prix">%1$.2f $</string>
+    <string-array name="publication_categories">
+        <item>Hauts</item>
+        <item>Pantalons</item>
+        <item>Robes</item>
+        <item>Accessoires</item>
+    </string-array>
+
+    <string-array name="publication_tailles">
+        <item>XS</item>
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
+
+    <string-array name="publication_etats">
+        <item>Neuf</item>
+        <item>Très bon</item>
+        <item>Bon</item>
+    </string-array>
+
+    <string-array name="publication_genres">
+        <item>Femme</item>
+        <item>Homme</item>
+        <item>Unisexe</item>
+    </string-array>
+
+    <string name="publication_marque_par_defaut">Sans marque</string>
+    <string name="publication_vendeur_actuel">Vous</string>
 </resources>
