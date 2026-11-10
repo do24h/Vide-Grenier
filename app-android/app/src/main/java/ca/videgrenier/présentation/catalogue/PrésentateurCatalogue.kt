@@ -1,4 +1,4 @@
-package ca.videgrenier.présentateur.catalogue
+package ca.videgrenier.présentation.catalogue
 
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import kotlinx.coroutines.CoroutineScope
@@ -8,13 +8,13 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 
-class CataloguePresenter(
-    private var vue: CatalogueContract.View?,
+class PrésentateurCatalogue(
+    private var vue: ContratCatalogue.Vue?,
     private val sourceDonnees: SourceDonnées,
     private val messageTriPrix: String,
     private val messageOrdreInitial: String,
     private val messageAjoutPanier: String
-) : CatalogueContract.Presenter {
+) : ContratCatalogue.Presentateur {
 
     private val portee =
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

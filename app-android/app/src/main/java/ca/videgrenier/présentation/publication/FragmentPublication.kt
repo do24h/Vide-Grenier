@@ -1,4 +1,4 @@
-package ca.videgrenier.présentateur.publication
+package ca.videgrenier.présentation.publication
 
 import android.net.Uri
 import android.os.Bundle
@@ -20,10 +20,10 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.modèle.OptionsPublication
+import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.textfield.TextInputLayout
-import ca.videgrenier.sourceDeDonnées.FabriqueDependances
 
-class PublicationFragment : Fragment(R.layout.fragment_publication),
+class FragmentPublication : Fragment(R.layout.fragment_publication),
     ContratPublication.Vue {
 
     private lateinit var presentateur: PresentateurPublication
@@ -43,7 +43,9 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        presentateur = PresentateurPublication(this,FabriqueDependances.sourceDonnees
+        presentateur = PresentateurPublication(
+            this,
+            FabriqueDépendances.sourceDonnees
         )
         presentateur.demarrer()
 
@@ -51,29 +53,29 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
             presentateur.demanderAjoutPhotos()
         }
 
-        view.findViewById<Button>(R.id.publish).setOnClickListener {
-            val titre = view.findViewById<EditText>(R.id.title)
+        view.findViewById<Button>(R.id.boutonPublier).setOnClickListener {
+            val titre = view.findViewById<EditText>(R.id.titre)
                 .text.toString()
 
             val description = view.findViewById<EditText>(R.id.description)
                 .text.toString()
 
-            val prix = view.findViewById<EditText>(R.id.price)
+            val prix = view.findViewById<EditText>(R.id.prix)
                 .text.toString()
 
-            val categorie = view.findViewById<Spinner>(R.id.category)
+            val categorie = view.findViewById<Spinner>(R.id.categorie)
                 .selectedItem.toString()
 
-            val taille = view.findViewById<Spinner>(R.id.size)
+            val taille = view.findViewById<Spinner>(R.id.taille)
                 .selectedItem.toString()
 
-            val etat = view.findViewById<Spinner>(R.id.condition)
+            val etat = view.findViewById<Spinner>(R.id.etat)
                 .selectedItem.toString()
 
-            val marque = view.findViewById<EditText>(R.id.brand)
+            val marque = view.findViewById<EditText>(R.id.marque)
                 .text.toString()
 
-            val genre = view.findViewById<Spinner>(R.id.gender)
+            val genre = view.findViewById<Spinner>(R.id.genre)
                 .selectedItem.toString()
 
             presentateur.publier(
@@ -133,22 +135,22 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
         }
 
         remplirListe(
-            R.id.category,
+            R.id.categorie,
             listOf(getString(R.string.publication_categorie)) + options.categories
         )
 
         remplirListe(
-            R.id.size,
+            R.id.taille,
             listOf(getString(R.string.publication_taille)) + options.tailles
         )
 
         remplirListe(
-            R.id.condition,
+            R.id.etat,
             listOf(getString(R.string.publication_etat)) + options.etats
         )
 
         remplirListe(
-            R.id.gender,
+            R.id.genre,
             listOf(getString(R.string.publication_genre)) + options.genres
         )
     }
@@ -222,14 +224,14 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
             height = (hauteurDp * resources.displayMetrics.density).toInt()
         }
 
-        val photoPreview =
-            vue.findViewById<ImageView>(R.id.photoPreview)
+        val apercuPhoto =
+            vue.findViewById<ImageView>(R.id.apercuPhoto)
 
-        val photoPlaceholder =
-            vue.findViewById<View>(R.id.photoPlaceholder)
+        val emplacementPhoto =
+            vue.findViewById<View>(R.id.emplacementPhoto)
 
-        val photoStatus =
-            vue.findViewById<TextView>(R.id.photoStatus)
+        val etatPhotos =
+            vue.findViewById<TextView>(R.id.etatPhotos)
 
         val conteneur =
             vue.findViewById<LinearLayout>(R.id.photosVignettes)
@@ -237,24 +239,24 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
         conteneur.removeAllViews()
 
         if (photos.isEmpty()) {
-            photoPreview.setImageDrawable(null)
-            photoPreview.visibility = View.GONE
-            photoPlaceholder.visibility = View.VISIBLE
-            photoStatus.visibility = View.GONE
+            apercuPhoto.setImageDrawable(null)
+            apercuPhoto.visibility = View.GONE
+            emplacementPhoto.visibility = View.VISIBLE
+            etatPhotos.visibility = View.GONE
             return
         }
 
-        photoPreview.setImageURI(Uri.parse(photos.first()))
-        photoPreview.visibility = View.VISIBLE
-        photoPlaceholder.visibility = View.GONE
+        apercuPhoto.setImageURI(Uri.parse(photos.first()))
+        apercuPhoto.visibility = View.VISIBLE
+        emplacementPhoto.visibility = View.GONE
 
-        photoStatus.text = getString(
+        etatPhotos.text = getString(
             R.string.publication_nombre_photos,
             photos.size
         )
-        photoStatus.visibility = View.VISIBLE
+        etatPhotos.visibility = View.VISIBLE
 
-        photos.forEachIndexed { index, photo ->
+        photos.forEachIndexed { indice, photo ->
 
             val densite = resources.displayMetrics.density
             val largeur = (90 * densite).toInt()
@@ -282,7 +284,7 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
 
                 contentDescription = getString(
                     R.string.publication_description_photo_numero,
-                    index + 1
+                    indice + 1
                 )
             }
 
@@ -311,7 +313,7 @@ class PublicationFragment : Fragment(R.layout.fragment_publication),
 
                 contentDescription = getString(
                     R.string.publication_supprimer_photo_numero,
-                    index + 1
+                    indice + 1
                 )
 
                 layoutParams = FrameLayout.LayoutParams(

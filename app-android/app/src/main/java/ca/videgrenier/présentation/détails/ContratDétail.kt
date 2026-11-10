@@ -1,14 +1,14 @@
-package ca.videgrenier.présentateur.détails
+package ca.videgrenier.présentation.détails
 
 /**
  * Contrat de l'écran de détail d'un article : ce que la vue affiche et ce que le présentateur déclenche.
  */
-interface DetailContract {
+interface ContratDétail {
 
     /**
      * Ce que l'écran de détail sait afficher et faire.
      */
-    interface View {
+    interface Vue {
 
         /**
          * Retourne l'identifiant de l'article à afficher, reçu en argument de l'écran.
@@ -18,7 +18,7 @@ interface DetailContract {
         /**
          * Affiche les informations de l'article.
          */
-        fun afficherArticle(article: ArticleDetail)
+        fun afficherArticle(article: ArticleDétail)
 
         /**
          * Affiche un message court à l'utilisateur.
@@ -40,12 +40,12 @@ interface DetailContract {
     /**
      * Ce que l'utilisateur peut déclencher sur l'écran de détail.
      */
-    interface Presenter {
+    interface Presentateur {
 
         /**
          * Associe la vue au présentateur.
          */
-        fun attacherVue(vue: View)
+        fun attacherVue(vue: Vue)
 
         /**
          * Charge l'article demandé et demande à la vue de l'afficher.
