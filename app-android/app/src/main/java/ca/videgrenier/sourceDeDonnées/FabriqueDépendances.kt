@@ -4,7 +4,7 @@ import android.content.Context
 import ca.videgrenier.R
 import ca.videgrenier.modèle.OptionsPublication
 
-object FabriqueDependances {
+object FabriqueDépendances {
 
     lateinit var sourceDonnees: SourceDonnées
         private set

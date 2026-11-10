@@ -1,4 +1,4 @@
-package ca.videgrenier.présentateur.favoris
+package ca.videgrenier.présentation.favoris
 
 import android.graphics.Paint
 import android.net.Uri
@@ -16,16 +16,16 @@ import ca.videgrenier.databinding.ElementFavoriBinding
 import ca.videgrenier.databinding.FragmentFavorisBinding
 import java.text.NumberFormat
 import java.util.Locale
-import ca.videgrenier.sourceDeDonnées.FabriqueDependances
+import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
-class FragementFavoris :
+class FragmentFavoris :
     Fragment(R.layout.fragment_favoris),
     ContratFavoris.Vue {
 
     private var liaison: FragmentFavorisBinding? = null
 
     private val presentateur: ContratFavoris.Presentateur =
-        PresentateurFavoris(this,FabriqueDependances.sourceDonnees
+        PrésentateurFavoris(this,FabriqueDépendances.sourceDonnees
         )
 
     private val adaptateur = AdaptateurArticlesFavoris(presentateur)
@@ -149,17 +149,17 @@ class FragementFavoris :
             val contexte = liaisonCarte.root.context
             val photoUri = article.photoUri
 
-            liaisonCarte.imageArticle.setImageResource(R.drawable.photo_shirt)
+            liaisonCarte.imageArticle.setImageResource(R.drawable.photo_tshirt)
 
             if (!photoUri.isNullOrBlank()) {
                 try {
                     liaisonCarte.imageArticle.setImageURI(Uri.parse(photoUri))
 
                     if (liaisonCarte.imageArticle.drawable == null) {
-                        liaisonCarte.imageArticle.setImageResource(R.drawable.photo_shirt)
+                        liaisonCarte.imageArticle.setImageResource(R.drawable.photo_tshirt)
                     }
                 } catch (exception: Exception) {
-                    liaisonCarte.imageArticle.setImageResource(R.drawable.photo_shirt)
+                    liaisonCarte.imageArticle.setImageResource(R.drawable.photo_tshirt)
                 }
             }
 

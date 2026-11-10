@@ -1,4 +1,4 @@
-package ca.videgrenier.présentateur.détails
+package ca.videgrenier.présentation.détails
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -10,17 +10,17 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
-import ca.videgrenier.sourceDeDonnées.FabriqueDependances
+import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
 /**
  * Écran de détail d'un article : affiche ce que le présentateur demande et lui transmet les actions de l'utilisateur.
  */
-class DetailFragment : Fragment(R.layout.fragment_detail), DetailContract.View {
+class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
 
     private var liaison: FragmentDetailBinding? = null
-    private val presentateur: DetailContract.Presenter by lazy {
-        DetailPresenter(
-            depot = FabriqueDependances.sourceDonnees,
+    private val presentateur: ContratDétail.Presentateur by lazy {
+        PrésentateurDétail(
+            depot = FabriqueDépendances.sourceDonnees,
             messageArticleIntrouvable = getString(
                 R.string.detail_article_introuvable
             ),
@@ -75,7 +75,7 @@ class DetailFragment : Fragment(R.layout.fragment_detail), DetailContract.View {
     override fun obtenirIdentifiantArticleDemande(): Long =
         requireArguments().getLong(CLE_IDENTIFIANT_ARTICLE)
 
-    override fun afficherArticle(article: ArticleDetail) {
+    override fun afficherArticle(article: ArticleDétail) {
         liaison?.apply {
             titre.text = article.titre
             prix.text = article.prix
@@ -95,17 +95,17 @@ class DetailFragment : Fragment(R.layout.fragment_detail), DetailContract.View {
      */
     fun afficherPhoto(photoUri: String?) {
         val imagePhoto = liaison?.photo ?: return
-        imagePhoto.setImageResource(R.drawable.photo_shirt)
+        imagePhoto.setImageResource(R.drawable.photo_tshirt)
         if (photoUri.isNullOrBlank()) {
             return
         }
         try {
             imagePhoto.setImageURI(Uri.parse(photoUri))
             if (imagePhoto.drawable == null) {
-                imagePhoto.setImageResource(R.drawable.photo_shirt)
+                imagePhoto.setImageResource(R.drawable.photo_tshirt)
             }
         } catch (exception: Exception) {
-            imagePhoto.setImageResource(R.drawable.photo_shirt)
+            imagePhoto.setImageResource(R.drawable.photo_tshirt)
         }
     }
 

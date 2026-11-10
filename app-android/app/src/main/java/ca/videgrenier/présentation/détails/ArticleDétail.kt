@@ -1,9 +1,9 @@
-package ca.videgrenier.présentateur.détails
+package ca.videgrenier.présentation.détails
 
 /**
  * Textes prêts à afficher pour l'écran de détail d'un article.
  */
-data class ArticleDetail(
+data class ArticleDétail(
     val titre: String,
     val prix: String,
     val attributs: String,
