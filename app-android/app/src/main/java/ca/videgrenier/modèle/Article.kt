@@ -22,13 +22,7 @@ data class Article(
     val courrielVendeur: String = "vendeur@example.com",
     val photoUri: String? = null,
     val photosUri: List<String> = emptyList()
-) {
-    /**
-     * Indique si le prix de l'article a diminué.
-     */
-    fun aBaisseDePrix(): Boolean =
-        prixPrecedent != null && prixPrecedent > prix
-}
+)
 
 /**
  * Données saisies par le vendeur dans l'écran de publication.

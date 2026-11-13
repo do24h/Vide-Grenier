@@ -21,6 +21,7 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
     private val presentateur: ContratDétail.Presentateur by lazy {
         PrésentateurDétail(
             depot = FabriqueDépendances.sourceDonnees,
+            modèleFavoris = FabriqueDépendances.modèleFavoris,
             messageArticleIntrouvable = getString(
                 R.string.detail_article_introuvable
             ),
