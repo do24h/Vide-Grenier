@@ -1,5 +1,6 @@
 package ca.videgrenier.présentation.détails
 
+import ca.videgrenier.modèle.ModèleFavoris
 import ca.videgrenier.modèle.Article
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import kotlinx.coroutines.CoroutineScope
@@ -12,6 +13,7 @@ import java.util.Locale
 
 class PrésentateurDétail(
     private val depot: SourceDonnées,
+    private val modèleFavoris: ModèleFavoris,
     private val messageArticleIntrouvable: String,
     private val messageAjoutPanier: String,
     private val formatAttributs: String,
@@ -91,7 +93,7 @@ class PrésentateurDétail(
                 formatVendeur,
                 article.vendeur
             ),
-            libelleFavori = if (depot.estFavori(article.identifiant)) {
+            libelleFavori = if (modèleFavoris.estFavori(article.identifiant)) {
                 texteRetirerFavori
             } else {
                 texteAjouterFavori
@@ -115,7 +117,7 @@ class PrésentateurDétail(
     /** Ajoute ou retire un favori et actualise le détail. */
     override fun basculerFavori() {
         portee.launch {
-            depot.basculerFavori(identifiantArticle)
+            modèleFavoris.basculerFavori(identifiantArticle)
             afficherArticleCourant()
         }
     }

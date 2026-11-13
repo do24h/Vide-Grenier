@@ -25,8 +25,7 @@ class FragmentFavoris :
     private var liaison: FragmentFavorisBinding? = null
 
     private val presentateur: ContratFavoris.Presentateur =
-        PrésentateurFavoris(this,FabriqueDépendances.sourceDonnees
-        )
+        PrésentateurFavoris(this, FabriqueDépendances.modèleFavoris)
 
     private val adaptateur = AdaptateurArticlesFavoris(presentateur)
 
@@ -186,7 +185,7 @@ class FragmentFavoris :
 
             val prixPrecedent = article.prixPrecedent
             val afficherBaisse =
-                article.baisseDePrix && prixPrecedent != null
+                article.baisseDePrix
 
             liaisonCarte.ancienPrixArticle.visibility =
                 if (afficherBaisse) View.VISIBLE else View.GONE
@@ -195,7 +194,7 @@ class FragmentFavoris :
                 if (afficherBaisse) View.VISIBLE else View.GONE
 
             liaisonCarte.ancienPrixArticle.text =
-                if (article.baisseDePrix && prixPrecedent != null) {
+                if (afficherBaisse && prixPrecedent != null) {
                     contexte.getString(
                         R.string.format_prix_article,
                         formatNombre.format(prixPrecedent)

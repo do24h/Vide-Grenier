@@ -28,6 +28,7 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
         val presentateurCree = PrésentateurCatalogue(
             vue = this,
             sourceDonnees = FabriqueDépendances.sourceDonnees,
+            modèleFavoris = FabriqueDépendances.modèleFavoris,
             messageTriPrix = getString(R.string.catalogue_message_tri_prix),
             messageOrdreInitial = getString(R.string.catalogue_message_ordre_initial),
             messageAjoutPanier = getString(R.string.catalogue_message_ajout_panier)

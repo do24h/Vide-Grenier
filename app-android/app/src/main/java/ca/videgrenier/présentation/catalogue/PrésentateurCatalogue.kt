@@ -1,5 +1,6 @@
 package ca.videgrenier.présentation.catalogue
 
+import ca.videgrenier.modèle.ModèleFavoris
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -11,6 +12,7 @@ import kotlinx.coroutines.launch
 class PrésentateurCatalogue(
     private var vue: ContratCatalogue.Vue?,
     private val sourceDonnees: SourceDonnées,
+    private val modèleFavoris: ModèleFavoris,
     private val messageTriPrix: String,
     private val messageOrdreInitial: String,
     private val messageAjoutPanier: String
@@ -25,7 +27,7 @@ class PrésentateurCatalogue(
     override fun chargerArticles() {
         portee.launch {
             val articles = sourceDonnees.listerArticles(triParPrixActif)
-            val identifiantsFavoris = sourceDonnees.listerFavoris()
+            val identifiantsFavoris = modèleFavoris.listerFavoris()
                 .map { article -> article.identifiant }
                 .toSet()
             vue?.afficherArticles(articles, identifiantsFavoris)
@@ -49,7 +51,7 @@ class PrésentateurCatalogue(
     /** Ajoute ou retire un favori, puis actualise le catalogue. */
     override fun basculerFavori(identifiant: Long) {
         portee.launch {
-            sourceDonnees.basculerFavori(identifiant)
+            modèleFavoris.basculerFavori(identifiant)
             chargerArticles()
         }
     }
