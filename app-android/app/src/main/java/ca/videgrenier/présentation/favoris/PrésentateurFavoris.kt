@@ -1,45 +1,52 @@
 package ca.videgrenier.présentation.favoris
 
 import ca.videgrenier.modèle.ModèleFavoris
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
 class PrésentateurFavoris(
     private var vue: ContratFavoris.Vue?,
-    private val modèleFavoris: ModèleFavoris
+    private val modèleFavoris: ModèleFavoris,
+    private val répartiteurPrincipal: CoroutineDispatcher,
+    private val répartiteurArrièrePlan: CoroutineDispatcher
 ) : ContratFavoris.Presentateur {
 
-    private var portee =
-        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var portée  =
+        CoroutineScope(SupervisorJob() + répartiteurPrincipal)
         /**
-         * Associe la vue au Présentateur.
+         * Associe la vue et renouvelle la portée de ses tâches.
          */
         public override fun attacherVue(vue: ContratFavoris.Vue) {
-            portee.cancel()
-            portee = CoroutineScope(
-                SupervisorJob() + Dispatchers.Main.immediate
+            portée .cancel()
+            portée  = CoroutineScope(
+                SupervisorJob() + répartiteurPrincipal
             )
             this.vue = vue
         }
 
         /**
-         * Charge les favoris du modèle partagé et actualise la vue.
+         * Charge les favoris en arrière-plan et actualise la vue sur le fil principal
          */
         public override fun chargerFavoris() {
-            portee.launch {
-                val articlesFavoris = modèleFavoris.listerFavoris().map { article ->
-                    ArticleFavoriAffichage(
-                        identifiant = article.identifiant,
-                        titre = article.titre,
-                        prix = article.prix,
-                        taille = article.taille,
-                        quartier = article.quartier,
-                        prixPrecedent = article.prixPrecedent,
-                        baisseDePrix = modèleFavoris.aBaisseDePrix(article),
-                        photoUri = article.photoUri
-                    )
+            portée .launch {
+                val articlesFavoris = withContext(répartiteurArrièrePlan)
+                {
+                    modèleFavoris.listerFavoris().map { article ->
+                        ArticleFavoriAffichage(
+                            identifiant = article.identifiant,
+                            titre = article.titre,
+                            prix = article.prix,
+                            taille = article.taille,
+                            quartier = article.quartier,
+                            prixPrecedent = article.prixPrecedent,
+                            baisseDePrix = modèleFavoris.aBaisseDePrix(article),
+                            photoUri = article.photoUri
+                        )
+                    }
                 }
 
                 vue?.afficherFavoris(articlesFavoris)
@@ -51,16 +58,19 @@ class PrésentateurFavoris(
          * Demande à la vue d'ouvrir le détail de l'article sélectionné.
          */
         public override fun selectionnerArticle(identifiant: Long) {
-            vue?.ouvrirDetailArticle(identifiant)
+            portée.launch {
+                vue?.ouvrirDetailArticle(identifiant)
+            }
         }
 
         /**
          * Retire l'article des favoris s'il y figure et actualise la vue.
          */
         public override fun retirerFavori(identifiant: Long) {
-            portee.launch {
-                modèleFavoris.retirerFavori(identifiant)
-
+            portée .launch {
+                withContext(répartiteurArrièrePlan) {
+                    modèleFavoris.retirerFavori(identifiant)
+                }
                 chargerFavoris()
             }
         }
@@ -69,7 +79,7 @@ class PrésentateurFavoris(
          * Libère la référence à la vue lorsque son affichage est détruit.
          */
         public override fun detacherVue() {
-            portee.cancel()
+            portée .cancel()
             vue = null
         }
     }
