@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="titre_favoris">My favorites</string>
+    <string name="sous_titre_favoris">Items you like</string>
+    <string name="message_favoris_vides">You have no favorites yet.</string>
+    <string name="description_image_article">Item photo</string>
+    <string name="indication_baisse_prix">Simulated price drop</string>
+    <string name="description_retirer_favori">Remove from favorites</string>
+    <string name="format_taille_article">Size: %1$s</string>
+    <string name="format_prix_article">$%1$s</string>
+    <string name="description_photo_favori">Photo of %1$s</string>
+    <string name="description_retirer_article_favori">Remove %1$s from favorites</string>
+    <string name="description_profil">Profile</string>
+</resources>

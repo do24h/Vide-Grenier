@@ -15,7 +15,6 @@ import ca.videgrenier.R
 import ca.videgrenier.databinding.ElementFavoriBinding
 import ca.videgrenier.databinding.FragmentFavorisBinding
 import java.text.NumberFormat
-import java.util.Locale
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
 class FragmentFavoris :
@@ -163,7 +162,7 @@ class FragmentFavoris :
             }
 
             val formatNombre = NumberFormat.getNumberInstance(
-                Locale.CANADA_FRENCH
+                contexte.resources.configuration.locales[0]
             ).apply {
                 minimumFractionDigits = 2
                 maximumFractionDigits = 2
