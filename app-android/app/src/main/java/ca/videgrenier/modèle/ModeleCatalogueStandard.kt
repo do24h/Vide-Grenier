@@ -1,4 +1,5 @@
-package ca.videgrenier.modèle
+package ca.videgrenier.`modèle`
+
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 
 /**
@@ -11,12 +12,13 @@ class ModeleCatalogueStandard(
     private val ordreTailles = listOf("XS", "S", "M", "L", "XL")
 
     /**
-     * Retourne les articles classés par critère, puis triés par prix si un ordre est demandé.
+     * Retourne les articles classés par critère, puis triés par prix si un ordre est demandé,
+     * chacun avec son état de favori et de baisse de prix.
      */
     public override suspend fun listerArticles(
         critere: CritereClassement?,
         ordrePrix: OrdrePrix?
-    ): List<Article> {
+    ): List<ArticleCatalogue> {
         val articles = sourceDonnees.listerArticles(false)
 
         val comparateurCritere: Comparator<Article> = when (critere) {
@@ -36,7 +38,19 @@ class ModeleCatalogueStandard(
             null -> compareBy<Article> { 0 }
         }
 
-        return articles.sortedWith(comparateurCritere.then(comparateurPrix))
+        val identifiantsFavoris = sourceDonnees.listerFavoris()
+            .map { it.identifiant }
+            .toSet()
+
+        return articles
+            .sortedWith(comparateurCritere.then(comparateurPrix))
+            .map { article ->
+                ArticleCatalogue(
+                    article = article,
+                    estFavori = article.identifiant in identifiantsFavoris,
+                    aBaisseDePrix = aBaisseDePrix(article)
+                )
+            }
     }
 
     /**
@@ -44,4 +58,17 @@ class ModeleCatalogueStandard(
      */
     public override fun aBaisseDePrix(article: Article): Boolean =
         article.prixPrecedent != null && article.prixPrecedent > article.prix
+
+    /**
+     * Ajoute l'article aux favoris, ou l'en retire, et retourne son nouvel état.
+     */
+    public override suspend fun basculerFavori(identifiant: Long): Boolean =
+        sourceDonnees.basculerFavori(identifiant)
+
+    /**
+     * Ajoute l'article au panier.
+     */
+    public override suspend fun ajouterAuPanier(identifiant: Long) {
+        sourceDonnees.ajouterAuPanier(identifiant)
+    }
 }
