@@ -1,27 +1,30 @@
-package ca.videgrenier.présentateur.catalogue
+package ca.videgrenier.présentation.catalogue
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
-import ca.videgrenier.databinding.ItemArticleCatalogueBinding
+import ca.videgrenier.databinding.ElementArticleCatalogueBinding
 import ca.videgrenier.modèle.Article
 import java.util.Locale
 
-class CatalogueAdapter(
-    private val presentateur: CatalogueContract.Presenter
-) : RecyclerView.Adapter<CatalogueAdapter.ArticleViewHolder>() {
+class AdaptateurCatalogue(
+    private val presentateur: ContratCatalogue.Presentateur
+) : RecyclerView.Adapter<AdaptateurCatalogue.ArticleViewHolder>() {
 
     private var articles: List<Article> = emptyList()
     private var identifiantsFavoris: Set<Long> = emptySet()
 
-    class ArticleViewHolder(val liaison: ItemArticleCatalogueBinding) :
+    class ArticleViewHolder(val liaison: ElementArticleCatalogueBinding) :
         RecyclerView.ViewHolder(liaison.root)
 
     /**
      * Remplace les articles affichés et les favoris, puis actualise la grille.
      */
-    public fun remplacerArticles(nouveauxArticles: List<Article>, nouveauxIdentifiantsFavoris: Set<Long>) {
+    public fun remplacerArticles(
+        nouveauxArticles: List<Article>,
+        nouveauxIdentifiantsFavoris: Set<Long>
+    ) {
         articles = nouveauxArticles
         identifiantsFavoris = nouveauxIdentifiantsFavoris
         notifyDataSetChanged()
@@ -30,8 +33,11 @@ class CatalogueAdapter(
     /**
      * Crée la carte d'un article.
      */
-    public override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ArticleViewHolder {
-        val liaison = ItemArticleCatalogueBinding.inflate(
+    public override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): ArticleViewHolder {
+        val liaison = ElementArticleCatalogueBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
             false
@@ -47,22 +53,34 @@ class CatalogueAdapter(
     /**
      * Remplit la carte avec l'article et transmet les clics au Présentateur.
      */
-    public override fun onBindViewHolder(holder: ArticleViewHolder, position: Int) {
+    public override fun onBindViewHolder(
+        holder: ArticleViewHolder,
+        position: Int
+    ) {
         val article = articles[position]
         val contexte = holder.itemView.context
         val estFavori = article.identifiant in identifiantsFavoris
 
         with(holder.liaison) {
             titreArticle.text = article.titre
-            tailleArticle.text = contexte.getString(R.string.catalogue_taille, article.taille)
+
+            tailleArticle.text = contexte.getString(
+                R.string.catalogue_taille,
+                article.taille
+            )
+
             prixArticle.text = String.format(
                 Locale.CANADA_FRENCH,
                 contexte.getString(R.string.catalogue_prix),
                 article.prix
             )
+
             quartierArticle.text = article.quartier
-            photoArticle.contentDescription =
-                contexte.getString(R.string.catalogue_description_photo, article.titre)
+
+            photoArticle.contentDescription = contexte.getString(
+                R.string.catalogue_description_photo,
+                article.titre
+            )
 
             if (!article.photoUri.isNullOrBlank()) {
                 photoArticle.setImageURI(
@@ -73,14 +91,32 @@ class CatalogueAdapter(
             }
 
             boutonFavori.setImageResource(
-                if (estFavori) R.drawable.ic_heart_filled else R.drawable.ic_heart
+                if (estFavori) {
+                    R.drawable.ic_coeur_rempli
+                } else {
+                    R.drawable.ic_coeur
+                }
             )
+
             boutonFavori.contentDescription = contexte.getString(
-                if (estFavori) R.string.catalogue_retirer_favori else R.string.catalogue_ajouter_favori
+                if (estFavori) {
+                    R.string.catalogue_retirer_favori
+                } else {
+                    R.string.catalogue_ajouter_favori
+                }
             )
-            carteArticle.setOnClickListener { presentateur.choisirArticle(article.identifiant) }
-            boutonFavori.setOnClickListener { presentateur.basculerFavori(article.identifiant) }
-            boutonPanier.setOnClickListener { presentateur.ajouterAuPanier(article.identifiant) }
+
+            carteArticle.setOnClickListener {
+                presentateur.choisirArticle(article.identifiant)
+            }
+
+            boutonFavori.setOnClickListener {
+                presentateur.basculerFavori(article.identifiant)
+            }
+
+            boutonPanier.setOnClickListener {
+                presentateur.ajouterAuPanier(article.identifiant)
+            }
         }
     }
 }

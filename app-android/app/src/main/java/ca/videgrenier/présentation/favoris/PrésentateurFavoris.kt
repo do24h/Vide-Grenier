@@ -1,14 +1,14 @@
-package ca.videgrenier.présentateur.favoris
+package ca.videgrenier.présentation.favoris
 
-import ca.videgrenier.sourceDeDonnées.SourceDonnées
+import ca.videgrenier.modèle.ModèleFavoris
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-class PresentateurFavoris(
+class PrésentateurFavoris(
     private var vue: ContratFavoris.Vue?,
-    private val sourceDonnees: SourceDonnées
+    private val modèleFavoris: ModèleFavoris
 ) : ContratFavoris.Presentateur {
 
     private var portee =
@@ -29,7 +29,7 @@ class PresentateurFavoris(
          */
         public override fun chargerFavoris() {
             portee.launch {
-                val articlesFavoris = sourceDonnees.listerFavoris().map { article ->
+                val articlesFavoris = modèleFavoris.listerFavoris().map { article ->
                     ArticleFavoriAffichage(
                         identifiant = article.identifiant,
                         titre = article.titre,
@@ -37,7 +37,7 @@ class PresentateurFavoris(
                         taille = article.taille,
                         quartier = article.quartier,
                         prixPrecedent = article.prixPrecedent,
-                        baisseDePrix = article.aBaisseDePrix(),
+                        baisseDePrix = modèleFavoris.aBaisseDePrix(article),
                         photoUri = article.photoUri
                     )
                 }
@@ -59,9 +59,7 @@ class PresentateurFavoris(
          */
         public override fun retirerFavori(identifiant: Long) {
             portee.launch {
-                if (sourceDonnees.estFavori(identifiant)) {
-                    sourceDonnees.basculerFavori(identifiant)
-                }
+                modèleFavoris.retirerFavori(identifiant)
 
                 chargerFavoris()
             }

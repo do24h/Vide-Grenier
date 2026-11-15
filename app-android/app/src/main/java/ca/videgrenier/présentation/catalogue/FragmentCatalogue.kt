@@ -1,4 +1,4 @@
-package ca.videgrenier.présentateur.catalogue
+package ca.videgrenier.présentation.catalogue
 
 import android.os.Bundle
 import android.view.View
@@ -10,13 +10,13 @@ import androidx.recyclerview.widget.GridLayoutManager
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentCatalogueBinding
 import ca.videgrenier.modèle.Article
-import ca.videgrenier.sourceDeDonnées.FabriqueDependances
+import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
-class CatalogueFragment : Fragment(R.layout.fragment_catalogue), CatalogueContract.View {
+class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogue.Vue {
 
     private var liaison: FragmentCatalogueBinding? = null
-    private var presentateur: CatalogueContract.Presenter? = null
-    private var adaptateur: CatalogueAdapter? = null
+    private var presentateur: ContratCatalogue.Presentateur? = null
+    private var adaptateur: AdaptateurCatalogue? = null
 
     /**
      * Crée le Présentateur, prépare la grille de deux colonnes et charge les articles.
@@ -25,14 +25,15 @@ class CatalogueFragment : Fragment(R.layout.fragment_catalogue), CatalogueContra
         super.onViewCreated(view, savedInstanceState)
 
         val liaisonCreee = FragmentCatalogueBinding.bind(view)
-        val presentateurCree = CataloguePresenter(
+        val presentateurCree = PrésentateurCatalogue(
             vue = this,
-            sourceDonnees = FabriqueDependances.sourceDonnees,
+            sourceDonnees = FabriqueDépendances.sourceDonnees,
+            modèleFavoris = FabriqueDépendances.modèleFavoris,
             messageTriPrix = getString(R.string.catalogue_message_tri_prix),
             messageOrdreInitial = getString(R.string.catalogue_message_ordre_initial),
             messageAjoutPanier = getString(R.string.catalogue_message_ajout_panier)
         )
-        val adaptateurCree = CatalogueAdapter(presentateurCree)
+        val adaptateurCree = AdaptateurCatalogue(presentateurCree)
         val nombreColonnes = 2
 
         liaison = liaisonCreee

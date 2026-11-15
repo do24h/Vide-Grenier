@@ -1,5 +1,5 @@
 
-package ca.videgrenier.présentateur.publication
+package ca.videgrenier.présentation.publication
 
 import ca.videgrenier.modèle.OptionsPublication
 

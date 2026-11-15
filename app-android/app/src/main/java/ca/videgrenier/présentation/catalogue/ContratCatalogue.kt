@@ -1,13 +1,13 @@
-package ca.videgrenier.présentateur.catalogue
+package ca.videgrenier.présentation.catalogue
 
 import ca.videgrenier.modèle.Article
 
 /**
  * Contrat de l'écran Catalogue ce que la vue affiche et ce que l'utilisateur déclenche.
  */
-interface CatalogueContract {
+interface ContratCatalogue {
 
-    interface View {
+    interface Vue {
 
         /**
          * Affiche la grille d'articles et indique lesquels sont des favoris.
@@ -25,7 +25,7 @@ interface CatalogueContract {
         fun afficherMessage(message: String)
     }
 
-    interface Presenter {
+    interface Presentateur {
 
         /**
          * Charge les articles depuis le modèle partagé et les envoie à la vue.

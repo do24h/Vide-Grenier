@@ -1,5 +1,6 @@
-package ca.videgrenier.présentateur.détails
+package ca.videgrenier.présentation.détails
 
+import ca.videgrenier.modèle.ModèleFavoris
 import ca.videgrenier.modèle.Article
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import kotlinx.coroutines.CoroutineScope
@@ -10,8 +11,9 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 
-class DetailPresenter(
+class PrésentateurDétail(
     private val depot: SourceDonnées,
+    private val modèleFavoris: ModèleFavoris,
     private val messageArticleIntrouvable: String,
     private val messageAjoutPanier: String,
     private val formatAttributs: String,
@@ -21,14 +23,14 @@ class DetailPresenter(
     private val texteRetirerFavori: String,
     private val texteAjouterFavori: String,
     private val formatPrix: String
-) : DetailContract.Presenter {
+) : ContratDétail.Presentateur {
 
     private var portee =
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var vue: DetailContract.View? = null
+    private var vue: ContratDétail.Vue? = null
     private var identifiantArticle = 0L
     /** Associe la vue et renouvelle les tâches du Présentateur. */
-    override fun attacherVue(vue: DetailContract.View) {
+    override fun attacherVue(vue: ContratDétail.Vue) {
         portee.cancel()
         portee = CoroutineScope(
             SupervisorJob() + Dispatchers.Main.immediate
@@ -61,8 +63,8 @@ class DetailPresenter(
     /**
      * Transforme un article en textes prêts à afficher.
      */
-    suspend fun construireDetail(article: Article): ArticleDetail =
-        ArticleDetail(
+    suspend fun construireDetail(article: Article): ArticleDétail =
+        ArticleDétail(
             titre = article.titre,
             prix = formaterPrix(article.prix),
             attributs = String.format(
@@ -91,7 +93,7 @@ class DetailPresenter(
                 formatVendeur,
                 article.vendeur
             ),
-            libelleFavori = if (depot.estFavori(article.identifiant)) {
+            libelleFavori = if (modèleFavoris.estFavori(article.identifiant)) {
                 texteRetirerFavori
             } else {
                 texteAjouterFavori
@@ -115,7 +117,7 @@ class DetailPresenter(
     /** Ajoute ou retire un favori et actualise le détail. */
     override fun basculerFavori() {
         portee.launch {
-            depot.basculerFavori(identifiantArticle)
+            modèleFavoris.basculerFavori(identifiantArticle)
             afficherArticleCourant()
         }
     }

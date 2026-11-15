@@ -31,6 +31,6 @@
         app:itemHorizontalTranslationEnabled="false"
         app:itemActiveIndicatorStyle="@null"
         app:labelVisibilityMode="labeled"
-        app:menu="@menu/bottom_menu" />
+        app:menu="@menu/menu_navigation" />
 
 </LinearLayout>

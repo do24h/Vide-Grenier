@@ -1,12 +1,17 @@
 package ca.videgrenier.sourceDeDonnées
 
+import ca.videgrenier.modèle.ModèleFavorisStandard
+import ca.videgrenier.modèle.ModèleFavoris
 import android.content.Context
 import ca.videgrenier.R
 import ca.videgrenier.modèle.OptionsPublication
 
-object FabriqueDependances {
+object FabriqueDépendances {
 
     lateinit var sourceDonnees: SourceDonnées
+        private set
+
+    lateinit var modèleFavoris: ModèleFavoris
         private set
 
     /** Initialise une seule source partagée avec les textes des ressources. */
@@ -41,6 +46,7 @@ object FabriqueDependances {
                 R.string.publication_vendeur_actuel
             )
         )
+        modèleFavoris = ModèleFavorisStandard(sourceDonnees)
     }
 
 }

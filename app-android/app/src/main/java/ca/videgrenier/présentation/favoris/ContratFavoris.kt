@@ -1,4 +1,4 @@
-package ca.videgrenier.présentateur.favoris
+package ca.videgrenier.présentation.favoris
 data class ArticleFavoriAffichage(
     val identifiant: Long,
     val titre: String,

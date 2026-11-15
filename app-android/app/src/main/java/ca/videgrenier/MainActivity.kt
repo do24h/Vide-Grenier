@@ -10,14 +10,14 @@ import androidx.navigation.fragment.NavHostFragment
 import ca.videgrenier.databinding.ActivityMainBinding
 import androidx.navigation.NavController
 import androidx.navigation.navOptions
-import ca.videgrenier.sourceDeDonnées.FabriqueDependances
+import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
 class MainActivity : AppCompatActivity() {
     /**
      * Initialise l'hébergement des Fragments et la navigation du bas.
      */
     public override fun onCreate(savedInstanceState: Bundle?) {
-        FabriqueDependances.initialiser(applicationContext)
+        FabriqueDépendances.initialiser(applicationContext)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 

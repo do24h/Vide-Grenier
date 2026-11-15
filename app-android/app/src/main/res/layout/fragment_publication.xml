@@ -15,7 +15,6 @@
         android:paddingHorizontal="12dp"
         android:paddingBottom="16dp">
 
-
         <LinearLayout
             android:id="@+id/entete_publication"
             android:layout_width="match_parent"
@@ -36,14 +35,13 @@
                 android:layout_height="40dp"
                 android:contentDescription="@string/description_profil"
                 android:scaleType="fitCenter"
-                app:srcCompat="@drawable/ic_profile"
+                app:srcCompat="@drawable/ic_profil"
                 app:tint="?attr/colorOnSurface" />
 
         </LinearLayout>
 
-
         <TextView
-            android:id="@+id/heading"
+            android:id="@+id/titrePage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -52,16 +50,14 @@
             android:textColor="?attr/colorOnSurface"
             android:textSize="20sp" />
 
-
         <TextView
-            android:id="@+id/photosLabel"
+            android:id="@+id/libellePhotos"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/publication_photos"
             android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
             android:textStyle="bold" />
-
 
         <FrameLayout
             android:id="@+id/photos"
@@ -72,9 +68,9 @@
             android:clickable="true"
             android:focusable="true"
             android:contentDescription="@string/publication_description_ajouter_photos">
-            
+
             <LinearLayout
-                android:id="@+id/photoPlaceholder"
+                android:id="@+id/emplacementPhoto"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
@@ -96,9 +92,8 @@
 
             </LinearLayout>
 
-
             <ImageView
-                android:id="@+id/photoPreview"
+                android:id="@+id/apercuPhoto"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_margin="4dp"
@@ -109,9 +104,8 @@
 
         </FrameLayout>
 
-
         <TextView
-            android:id="@+id/photoStatus"
+            android:id="@+id/etatPhotos"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -119,7 +113,6 @@
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:visibility="gone" />
-
 
         <HorizontalScrollView
             android:layout_width="match_parent"
@@ -135,9 +128,8 @@
 
         </HorizontalScrollView>
 
-
         <TextView
-            android:id="@+id/articleLabel"
+            android:id="@+id/libelleArticle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
@@ -147,12 +139,11 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="6dp"
-            android:labelFor="@id/title"
+            android:labelFor="@id/titre"
             android:text="@string/publication_titre"
             android:textColor="?attr/colorOnSurface"
             android:textSize="16sp" />
@@ -170,14 +161,13 @@
             app:boxCornerRadiusBottomEnd="8dp">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/title"
+                android:id="@+id/titre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
                 android:inputType="textCapSentences" />
 
         </com.google.android.material.textfield.TextInputLayout>
-
 
         <TextView
             android:layout_width="match_parent"
@@ -211,9 +201,8 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
-
         <TextView
-            android:id="@+id/detailsLabel"
+            android:id="@+id/libelleDetails"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
@@ -223,7 +212,6 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
-
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -231,7 +219,7 @@
             android:background="@drawable/bordure_champ_publication">
 
             <Spinner
-                android:id="@+id/category"
+                android:id="@+id/categorie"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@android:color/transparent"
@@ -262,7 +250,6 @@
 
         </FrameLayout>
 
-
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -270,7 +257,7 @@
             android:background="@drawable/bordure_champ_publication">
 
             <Spinner
-                android:id="@+id/size"
+                android:id="@+id/taille"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@android:color/transparent"
@@ -301,7 +288,6 @@
 
         </FrameLayout>
 
-
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -309,7 +295,7 @@
             android:background="@drawable/bordure_champ_publication">
 
             <Spinner
-                android:id="@+id/condition"
+                android:id="@+id/etat"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@android:color/transparent"
@@ -340,7 +326,6 @@
 
         </FrameLayout>
 
-
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -348,7 +333,7 @@
             android:background="@drawable/bordure_champ_publication">
 
             <Spinner
-                android:id="@+id/gender"
+                android:id="@+id/genre"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@android:color/transparent"
@@ -379,7 +364,6 @@
 
         </FrameLayout>
 
-
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/champMarque"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -395,7 +379,7 @@
             app:boxCornerRadiusBottomEnd="8dp">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/brand"
+                android:id="@+id/marque"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
@@ -403,13 +387,12 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="6dp"
-            android:labelFor="@id/price"
+            android:labelFor="@id/prix"
             android:text="@string/publication_prix"
             android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
@@ -428,7 +411,7 @@
             app:boxCornerRadiusBottomEnd="8dp">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/price"
+                android:id="@+id/prix"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
@@ -436,9 +419,8 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
-
         <Button
-            android:id="@+id/publish"
+            android:id="@+id/boutonPublier"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
