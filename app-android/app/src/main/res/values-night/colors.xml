@@ -15,4 +15,5 @@
     <color name="color_on_secondary">#2A2A35</color>
     <color name="color_on_background">@color/ink</color>
     <color name="color_on_surface">@color/ink</color>
+    <color name="fond_barre_navigation">@color/pastille</color>
 </resources>

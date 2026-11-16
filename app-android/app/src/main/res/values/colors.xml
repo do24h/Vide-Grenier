@@ -18,4 +18,5 @@
     <color name="color_on_secondary">#FF000000</color>
     <color name="color_on_background">@color/ink</color>
     <color name="color_on_surface">@color/ink</color>
+    <color name="fond_barre_navigation">#E6D8D5C7</color>
 </resources>
