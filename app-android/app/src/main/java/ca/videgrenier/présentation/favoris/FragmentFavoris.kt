@@ -25,8 +25,7 @@ class FragmentFavoris :
     private var liaison: FragmentFavorisBinding? = null
 
     private val presentateur: ContratFavoris.Presentateur =
-        PrésentateurFavoris(this, FabriqueDépendances.modèleFavoris)
-
+        FabriqueDépendances.créerPrésentateurFavoris(this)
     private val adaptateur = AdaptateurArticlesFavoris(presentateur)
 
     /**

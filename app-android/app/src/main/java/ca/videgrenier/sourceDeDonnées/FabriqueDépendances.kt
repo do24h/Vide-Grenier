@@ -5,6 +5,9 @@ import ca.videgrenier.modèle.ModèleFavoris
 import android.content.Context
 import ca.videgrenier.R
 import ca.videgrenier.modèle.OptionsPublication
+import ca.videgrenier.présentation.favoris.ContratFavoris
+import ca.videgrenier.présentation.favoris.PrésentateurFavoris
+import kotlinx.coroutines.Dispatchers
 
 object FabriqueDépendances {
 
@@ -48,5 +51,14 @@ object FabriqueDépendances {
         )
         modèleFavoris = ModèleFavorisStandard(sourceDonnees)
     }
-
+    /** Crée le Présentateur Favoris avec le modèle partagé et ses répartiteurs. */
+    fun créerPrésentateurFavoris(
+        vue: ContratFavoris.Vue
+    ): ContratFavoris.Presentateur =
+        PrésentateurFavoris(
+            vue = vue,
+            modèleFavoris = modèleFavoris,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
 }
