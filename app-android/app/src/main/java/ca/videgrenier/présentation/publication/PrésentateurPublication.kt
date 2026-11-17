@@ -1,7 +1,7 @@
 package ca.videgrenier.présentation.publication
 
-import ca.videgrenier.modèle.ModèlePublication
-import ca.videgrenier.modèle.RésultatSélectionPhoto
+import ca.videgrenier.présentation.modèle.ModèlePublication
+import ca.videgrenier.présentation.modèle.RésultatSélectionPhoto
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

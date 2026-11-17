@@ -1,7 +1,8 @@
 package ca.videgrenier.présentation.détails
 
-import ca.videgrenier.modèle.ModèleFavoris
-import ca.videgrenier.modèle.Article
+import ca.videgrenier.présentation.modèle.ModèleFavoris
+import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.présentation.modèle.ModèleArticleDétail
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,8 +64,8 @@ class PrésentateurDétail(
     /**
      * Transforme un article en textes prêts à afficher.
      */
-    suspend fun construireDetail(article: Article): ArticleDétail =
-        ArticleDétail(
+    suspend fun construireDetail(article: Article): ModèleArticleDétail =
+        ModèleArticleDétail(
             titre = article.titre,
             prix = formaterPrix(article.prix),
             attributs = String.format(

@@ -1,5 +1,6 @@
-package ca.videgrenier.`modèle`
+package ca.videgrenier.présentation.modèle
 
+import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 
 /**

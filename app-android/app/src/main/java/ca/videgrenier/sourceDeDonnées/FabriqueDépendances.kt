@@ -1,10 +1,10 @@
 package ca.videgrenier.sourceDeDonnées
 
-import ca.videgrenier.modèle.ModèleFavorisStandard
-import ca.videgrenier.modèle.ModèleFavoris
+import ca.videgrenier.présentation.modèle.ModèleFavorisStandard
+import ca.videgrenier.présentation.modèle.ModèleFavoris
 import android.content.Context
 import ca.videgrenier.R
-import ca.videgrenier.modèle.OptionsPublication
+import ca.videgrenier.domaine.entité.OptionsPublication
 import ca.videgrenier.présentation.favoris.ContratFavoris
 import ca.videgrenier.présentation.favoris.PrésentateurFavoris
 import kotlinx.coroutines.Dispatchers

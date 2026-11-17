@@ -1,6 +1,6 @@
 package ca.videgrenier.présentation.favoris
 
-import ca.videgrenier.modèle.ModèleFavoris
+import ca.videgrenier.présentation.modèle.ModèleFavoris
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob

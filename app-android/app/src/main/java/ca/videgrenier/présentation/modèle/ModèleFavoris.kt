@@ -1,4 +1,6 @@
-package ca.videgrenier.modèle
+package ca.videgrenier.présentation.modèle
+
+import ca.videgrenier.domaine.entité.Article
 
 interface ModèleFavoris {
     /** Indique si l’article figure dans les favoris. */

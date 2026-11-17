@@ -5,7 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
 import ca.videgrenier.databinding.ElementArticleCatalogueBinding
-import ca.videgrenier.modèle.Article
+import ca.videgrenier.domaine.entité.Article
 import java.util.Locale
 
 class AdaptateurCatalogue(
