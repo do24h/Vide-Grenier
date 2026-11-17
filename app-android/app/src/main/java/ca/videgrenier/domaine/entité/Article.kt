@@ -1,4 +1,4 @@
-package ca.videgrenier.modèle
+package ca.videgrenier.domaine.entité
 
 /**
  * Article mis en vente dans l'application.

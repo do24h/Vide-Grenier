@@ -1,8 +1,8 @@
 package ca.videgrenier.sourceDeDonnées
 
-import ca.videgrenier.modèle.Article
-import ca.videgrenier.modèle.OptionsPublication
-import ca.videgrenier.modèle.Publication
+import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.domaine.entité.OptionsPublication
+import ca.videgrenier.domaine.entité.Publication
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

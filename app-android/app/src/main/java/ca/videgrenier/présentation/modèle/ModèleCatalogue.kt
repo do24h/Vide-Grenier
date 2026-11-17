@@ -1,4 +1,6 @@
-package ca.videgrenier.`modèle`
+package ca.videgrenier.présentation.modèle
+
+import ca.videgrenier.domaine.entité.Article
 
 /**
  * Critère servant à classer les articles du catalogue.

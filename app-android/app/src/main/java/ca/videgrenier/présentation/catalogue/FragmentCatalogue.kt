@@ -9,7 +9,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentCatalogueBinding
-import ca.videgrenier.modèle.Article
+import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
 class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogue.Vue {

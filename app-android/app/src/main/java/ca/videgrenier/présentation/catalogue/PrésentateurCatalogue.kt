@@ -1,6 +1,6 @@
 package ca.videgrenier.présentation.catalogue
 
-import ca.videgrenier.modèle.ModèleFavoris
+import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

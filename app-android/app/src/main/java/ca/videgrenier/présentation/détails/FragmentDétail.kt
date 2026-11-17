@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
+import ca.videgrenier.présentation.modèle.ModèleArticleDétail
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
 /**
@@ -76,7 +77,7 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
     override fun obtenirIdentifiantArticleDemande(): Long =
         requireArguments().getLong(CLE_IDENTIFIANT_ARTICLE)
 
-    override fun afficherArticle(article: ArticleDétail) {
+    override fun afficherArticle(article: ModèleArticleDétail) {
         liaison?.apply {
             titre.text = article.titre
             prix.text = article.prix

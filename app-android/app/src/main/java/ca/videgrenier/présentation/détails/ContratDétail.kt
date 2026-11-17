@@ -1,5 +1,7 @@
 package ca.videgrenier.présentation.détails
 
+import ca.videgrenier.présentation.modèle.ModèleArticleDétail
+
 /**
  * Contrat de l'écran de détail d'un article : ce que la vue affiche et ce que le présentateur déclenche.
  */
@@ -18,7 +20,7 @@ interface ContratDétail {
         /**
          * Affiche les informations de l'article.
          */
-        fun afficherArticle(article: ArticleDétail)
+        fun afficherArticle(article: ModèleArticleDétail)
 
         /**
          * Affiche un message court à l'utilisateur.
