@@ -11,4 +11,12 @@
     <string name="description_photo_favori">Foto de %1$s</string>
     <string name="description_retirer_article_favori">Quitar %1$s de favoritos</string>
     <string name="description_profil">Perfil</string>
+
+    <string name="app_name">Vide Grenier</string>
+    <string name="nav_catalog">Ropa</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_publish">Vender</string>
+    <string name="nav_cart">Carrito</string>
+    <string name="nav_search">Buscar</string>
+    <string name="feature_next_sprint">Previsto para un próximo sprint</string>
 </resources>
