@@ -1,5 +1,7 @@
 package ca.videgrenier.présentation.catalogue
 
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -82,12 +84,22 @@ class AdaptateurCatalogue(
                 article.titre
             )
 
+            photoArticle.setImageDrawable(null)
+
             if (!article.photoUri.isNullOrBlank()) {
-                photoArticle.setImageURI(
-                    android.net.Uri.parse(article.photoUri)
-                )
-            } else {
-                photoArticle.setImageDrawable(null)
+                try {
+                    val image = contexte.contentResolver
+                        .openInputStream(Uri.parse(article.photoUri))
+                        ?.use { flux ->
+                            BitmapFactory.decodeStream(flux)
+                        }
+
+                    if (image != null) {
+                        photoArticle.setImageBitmap(image)
+                    }
+                } catch (exception: Exception) {
+                    photoArticle.setImageDrawable(null)
+                }
             }
 
             boutonFavori.setImageResource(
