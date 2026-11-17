@@ -96,17 +96,17 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
      */
     fun afficherPhoto(photoUri: String?) {
         val imagePhoto = liaison?.photo ?: return
-        imagePhoto.setImageResource(R.drawable.photo_tshirt)
+        imagePhoto.setImageResource(R.drawable.photo_chemise)
         if (photoUri.isNullOrBlank()) {
             return
         }
         try {
             imagePhoto.setImageURI(Uri.parse(photoUri))
             if (imagePhoto.drawable == null) {
-                imagePhoto.setImageResource(R.drawable.photo_tshirt)
+                imagePhoto.setImageResource(R.drawable.photo_chemise)
             }
         } catch (exception: Exception) {
-            imagePhoto.setImageResource(R.drawable.photo_tshirt)
+            imagePhoto.setImageResource(R.drawable.photo_chemise)
         }
     }
 
