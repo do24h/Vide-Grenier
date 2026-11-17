@@ -1,4 +1,3 @@
-
 package ca.videgrenier.présentation.publication
 
 import ca.videgrenier.modèle.OptionsPublication
@@ -24,6 +23,12 @@ interface ContratPublication {
 
         /** Affiche un message lorsque la limite de photos est atteinte. */
         fun afficherLimitePhotos()
+
+        /** Affiche un message lorsqu'une photo est déjà sélectionnée. */
+        fun afficherPhotoDoublon()
+
+        /** Affiche un message lorsqu'une photo est invalide. */
+        fun afficherPhotoInvalide()
 
         /** Demande le retour au catalogue. */
         fun retournerAuCatalogue()

@@ -1,29 +1,27 @@
 package ca.videgrenier.présentation.publication
 
-import ca.videgrenier.sourceDeDonnées.SourceDonnées
+import ca.videgrenier.modèle.ModèlePublication
+import ca.videgrenier.modèle.RésultatSélectionPhoto
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import ca.videgrenier.modèle.Publication
 
 class PresentateurPublication(
     private var vue: ContratPublication.Vue?,
-    private val sourceDonnees: SourceDonnées
+    private val modèlePublication: ModèlePublication
 ) : ContratPublication.Presentateur {
 
     private val portee =
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val photosSelectionnees = mutableListOf<String>()
-    private val nombreMaximumPhotos = 5
 
     /**
      * Initialise les options du formulaire.
      */
     override fun demarrer() {
         portee.launch {
-            val options = sourceDonnees.obtenirOptionsPublication()
+            val options = modèlePublication.obtenirOptionsPublication()
             vue?.afficherOptions(options)
         }
     }
@@ -32,61 +30,63 @@ class PresentateurPublication(
      * Vérifie si de nouvelles photos peuvent être ajoutées.
      */
     override fun demanderAjoutPhotos() {
-        if (photosSelectionnees.size >= nombreMaximumPhotos) {
-            vue?.afficherLimitePhotos()
-        } else {
+        if (modèlePublication.peutAjouterPhotos()) {
             vue?.ouvrirSelecteurPhotos()
+        } else {
+            vue?.afficherLimitePhotos()
         }
     }
 
     /**
-     * Conserve une photo sélectionnée.
+     * Transmet la sélection d'une photo au modèle.
      */
     override fun selectionnerPhoto(nomPhoto: String) {
-        if (
-            nomPhoto !in photosSelectionnees &&
-            photosSelectionnees.size < nombreMaximumPhotos
-        ) {
-            photosSelectionnees.add(nomPhoto)
-            vue?.afficherPhotoSelectionnee(nomPhoto)
+        when (modèlePublication.selectionnerPhoto(nomPhoto)) {
+            RésultatSélectionPhoto.ACCEPTEE ->
+                vue?.afficherPhotoSelectionnee(nomPhoto)
+
+            RésultatSélectionPhoto.DOUBLON ->
+                vue?.afficherPhotoDoublon()
+
+            RésultatSélectionPhoto.LIMITE_ATTEINTE ->
+                vue?.afficherLimitePhotos()
+
+            RésultatSélectionPhoto.INVALIDE ->
+                vue?.afficherPhotoInvalide()
         }
     }
 
     /**
-     * Enregistre plusieurs photos sélectionnées.
+     * Transmet la sélection de plusieurs photos au modèle.
      */
     fun selectionnerPhotos(photos: List<String>) {
-        val nombreAvant = photosSelectionnees.size
+        val resultats = modèlePublication.selectionnerPhotos(photos)
 
-        photos.forEach { photo ->
-            if (
-                photo !in photosSelectionnees &&
-                photosSelectionnees.size < nombreMaximumPhotos
-            ) {
-                photosSelectionnees.add(photo)
-            }
-        }
-
-        if (photosSelectionnees.size - nombreAvant < photos.size) {
+        if (RésultatSélectionPhoto.LIMITE_ATTEINTE in resultats) {
             vue?.afficherLimitePhotos()
+        } else if (RésultatSélectionPhoto.DOUBLON in resultats) {
+            vue?.afficherPhotoDoublon()
+        } else if (RésultatSélectionPhoto.INVALIDE in resultats) {
+            vue?.afficherPhotoInvalide()
         }
     }
 
     /**
-     * Supprime une photo sélectionnée.
+     * Demande au modèle de supprimer une photo sélectionnée.
      */
     fun supprimerPhoto(photo: String) {
-        photosSelectionnees.remove(photo)
+        modèlePublication.supprimerPhoto(photo)
     }
 
     /**
-     * Retourne les photos sélectionnées.
+     * Retourne les photos sélectionnées dans le modèle.
      */
-    fun obtenirPhotosSelectionnees(): List<String> =
-        photosSelectionnees.toList()
+    fun obtenirPhotosSelectionnees(): List<String> {
+        return modèlePublication.obtenirPhotosSelectionnees()
+    }
 
     /**
-     * Valide les informations et publie l'article.
+     * Demande au modèle de valider et de publier l'article.
      */
     override fun publier(
         titre: String,
@@ -100,59 +100,31 @@ class PresentateurPublication(
     ) {
         vue?.effacerErreurs()
 
-        var formulaireValide = true
+        val erreurs = modèlePublication.validerPublication(
+            titre,
+            description,
+            prix
+        )
 
-        if (titre.isBlank()) {
-            vue?.afficherErreur(
-                "titre",
-                "publication_erreur_titre"
-            )
-            formulaireValide = false
-        }
-
-        if (description.isBlank()) {
-            vue?.afficherErreur(
-                "description",
-                "publication_erreur_description"
-            )
-            formulaireValide = false
-        }
-
-        val prixNumerique =
-            prix.replace(',', '.').toDoubleOrNull()
-
-        if (
-            prix.isBlank() ||
-            prixNumerique == null ||
-            !prixNumerique.isFinite() ||
-            prixNumerique <= 0
-        ) {
-            vue?.afficherErreur(
-                "prix",
-                "publication_erreur_prix"
-            )
-            formulaireValide = false
-        }
-
-        if (!formulaireValide) {
+        if (erreurs.isNotEmpty()) {
+            erreurs.forEach { (champ, message) ->
+                vue?.afficherErreur(champ, message)
+            }
             return
         }
 
-        val publication = Publication(
-            titre = titre.trim(),
-            description = description.trim(),
-            prix = prixNumerique!!,
-            categorie = categorie,
-            taille = taille,
-            etat = etat,
-            marque = marque.trim(),
-            genre = genre,
-            photoUri = photosSelectionnees.firstOrNull(),
-            photosUri = photosSelectionnees.toList()
-        )
-
         portee.launch {
-            sourceDonnees.publierArticle(publication)
+            modèlePublication.publierArticle(
+                titre = titre,
+                description = description,
+                prix = prix,
+                categorie = categorie,
+                taille = taille,
+                etat = etat,
+                marque = marque,
+                genre = genre
+            )
+
             vue?.retournerAuCatalogue()
         }
     }

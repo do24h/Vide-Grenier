@@ -1,5 +1,6 @@
 package ca.videgrenier.présentation.publication
 
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
@@ -19,6 +20,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
+import ca.videgrenier.modèle.ModèlePublicationStandard
 import ca.videgrenier.modèle.OptionsPublication
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.textfield.TextInputLayout
@@ -27,6 +29,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     ContratPublication.Vue {
 
     private lateinit var presentateur: PresentateurPublication
+    private lateinit var couleurNormaleEtatPhotos: ColorStateList
 
     private val choisirPhotos = registerForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(5)
@@ -43,10 +46,19 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        presentateur = PresentateurPublication(
-            this,
+        couleurNormaleEtatPhotos = view
+            .findViewById<TextView>(R.id.etatPhotos)
+            .textColors
+
+        val modèlePublication = ModèlePublicationStandard(
             FabriqueDépendances.sourceDonnees
         )
+
+        presentateur = PresentateurPublication(
+            this,
+            modèlePublication
+        )
+
         presentateur.demarrer()
 
         view.findViewById<View>(R.id.photos).setOnClickListener {
@@ -114,6 +126,28 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     }
 
     /**
+     * Affiche un message lorsqu'une photo est déjà sélectionnée.
+     */
+    override fun afficherPhotoDoublon() {
+        Toast.makeText(
+            requireContext(),
+            getString(R.string.publication_photo_doublon),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    /**
+     * Affiche un message lorsqu'une photo est invalide.
+     */
+    override fun afficherPhotoInvalide() {
+        Toast.makeText(
+            requireContext(),
+            getString(R.string.publication_photo_invalide),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    /**
      * Initialise les listes déroulantes.
      */
     override fun afficherOptions(options: OptionsPublication) {
@@ -170,6 +204,9 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             "publication_erreur_prix" ->
                 getString(R.string.publication_erreur_prix)
 
+            "publication_erreur_photos" ->
+                getString(R.string.publication_erreur_photos)
+
             else -> return
         }
 
@@ -185,6 +222,19 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             "prix" -> requireView()
                 .findViewById<TextInputLayout>(R.id.champPrix)
                 .error = messageAffiche
+
+            "photos" -> {
+                val etatPhotos = requireView()
+                    .findViewById<TextView>(R.id.etatPhotos)
+
+                val couleurErreur = requireView()
+                    .findViewById<TextInputLayout>(R.id.champTitre)
+                    .errorCurrentTextColors
+
+                etatPhotos.setTextColor(couleurErreur)
+                etatPhotos.text = messageAffiche
+                etatPhotos.visibility = View.VISIBLE
+            }
         }
     }
 
@@ -200,6 +250,8 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
 
         requireView()
             .findViewById<TextInputLayout>(R.id.champPrix).error = null
+
+        actualiserPhotos()
     }
 
     /**
@@ -233,6 +285,8 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
         val etatPhotos =
             vue.findViewById<TextView>(R.id.etatPhotos)
 
+        etatPhotos.setTextColor(couleurNormaleEtatPhotos)
+
         val conteneur =
             vue.findViewById<LinearLayout>(R.id.photosVignettes)
 
@@ -242,6 +296,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             apercuPhoto.setImageDrawable(null)
             apercuPhoto.visibility = View.GONE
             emplacementPhoto.visibility = View.VISIBLE
+            etatPhotos.text = ""
             etatPhotos.visibility = View.GONE
             return
         }
