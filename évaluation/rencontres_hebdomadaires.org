@@ -35,37 +35,39 @@
 
 * Semaine 10
 
-- Date:
-- Heure de début:
-- Heure de fin:
+- Date: 6 nov. 2026
+- Heure de début: 18h15
+- Heure de fin: 19h15
 - Présences :
-  1. 
-  2. 
+  1. Doha Hajji
+  2. Noémie Gil
   3. 
   4. 
 
 - Avancements de la semaine :
-  -
+  - Organisation du sprint 3
+  - Création des tickets 
     
 - Problèmes envisagés
-  - 
+  - Trouver le temps pour implémenter le reste des vues de l'application
 
 * Semaine 11
 
-- Date:
-- Heure de début:
-- Heure de fin:
+- Date: 15 novembre 2026
+- Heure de début: 14h10
+- Heure de fin: 14h50
 - Présences :
-  1. 
-  2. 
-  3. 
-  4. 
+  1. Doha Hajji
+  2. Noémie Gil
+  3. Lady-Stephania Valdiviezo-Huamani
+  4. Rose Alexandra Cirius
 
 - Avancements de la semaine :
-  -
+  - Tâches du sprint 3 avancer, création des tickets pour les autres vues de l'application. 
+  Ces tickets non pas de sprint et se font au fur et a mesure qu'on trouve du temps entre les sprints.
     
 - Problèmes envisagés
-  - 
+  - Le choix entre fichier et Room pour la base de données locale.
 
 * Semaine 12
 
