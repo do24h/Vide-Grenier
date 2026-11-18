@@ -3,7 +3,10 @@ package ca.videgrenier.sourceDeDonnées
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.OptionsPublication
 import ca.videgrenier.domaine.entité.Publication
-
+/**
+ * Source des données de l'application : articles, favoris, panier et publication.
+ * Les Présentateurs et les modèles ne connaissent que cette interface.
+ */
 interface SourceDonnées  {
 
     /** Retourne les articles, triés par prix si demandé. */
@@ -26,6 +29,9 @@ interface SourceDonnées  {
 
     /** Retourne les articles du panier. */
     suspend fun listerPanier(): List<Article>
+
+    /** Retire un article du panier s'il y figure. */
+    suspend fun retirerDuPanier(identifiant: Long)
 
     /** Retourne les choix disponibles pour la publication. */
     suspend fun obtenirOptionsPublication(): OptionsPublication

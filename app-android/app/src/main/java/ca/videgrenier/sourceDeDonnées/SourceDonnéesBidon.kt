@@ -159,6 +159,17 @@ class SourceDonnéesBidon(
         }
     }
 
+    /** Retire un article du panier s'il y figure. */
+    public override suspend fun retirerDuPanier(
+        identifiant: Long
+    ) {
+        delay(200)
+
+        verrou.withLock {
+            identifiantsPanier.remove(identifiant)
+        }
+    }
+
     /** Retourne les articles du panier. */
     public override suspend fun listerPanier(): List<Article> {
         delay(200)
