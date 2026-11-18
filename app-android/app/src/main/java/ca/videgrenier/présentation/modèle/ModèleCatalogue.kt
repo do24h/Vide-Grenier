@@ -33,7 +33,7 @@ data class ArticleCatalogue(
  * Règles du catalogue : lister, classer, trier les prix, détecter les baisses de prix
  * et gérer les favoris et le panier depuis le catalogue.
  */
-interface ModeleCatalogue {
+interface ModèleCatalogue {
 
     /**
      * Retourne les articles classés par critère, puis triés par prix si un ordre est demandé,
@@ -48,11 +48,6 @@ interface ModeleCatalogue {
      * Indique si le prix de l'article a baissé par rapport à son prix précédent.
      */
     fun aBaisseDePrix(article: Article): Boolean
-
-    /**
-     * Ajoute l'article aux favoris, ou l'en retire, et retourne son nouvel état.
-     */
-    suspend fun basculerFavori(identifiant: Long): Boolean
 
     /**
      * Ajoute l'article au panier.

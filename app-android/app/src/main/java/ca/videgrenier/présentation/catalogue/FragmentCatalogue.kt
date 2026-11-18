@@ -9,7 +9,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentCatalogueBinding
-import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.présentation.modèle.ArticleCatalogue
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
 class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogue.Vue {
@@ -25,14 +25,13 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
         super.onViewCreated(view, savedInstanceState)
 
         val liaisonCreee = FragmentCatalogueBinding.bind(view)
-        val presentateurCree = PrésentateurCatalogue(
+        val presentateurCree = FabriqueDépendances.créerPrésentateurCatalogue(
             vue = this,
-            sourceDonnees = FabriqueDépendances.sourceDonnees,
-            modèleFavoris = FabriqueDépendances.modèleFavoris,
             messageTriPrix = getString(R.string.catalogue_message_tri_prix),
             messageOrdreInitial = getString(R.string.catalogue_message_ordre_initial),
             messageAjoutPanier = getString(R.string.catalogue_message_ajout_panier)
         )
+
         val adaptateurCree = AdaptateurCatalogue(presentateurCree)
         val nombreColonnes = 2
 
@@ -48,10 +47,10 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
     }
 
     /**
-     * Affiche la grille d'articles et marque les favoris.
+     * Affiche la grille d'articles avec leur état de favori.
      */
-    public override fun afficherArticles(articles: List<Article>, identifiantsFavoris: Set<Long>) {
-        adaptateur?.remplacerArticles(articles, identifiantsFavoris)
+    public override fun afficherArticles(articles: List<ArticleCatalogue>) {
+        adaptateur?.remplacerArticles(articles)
     }
 
     /**

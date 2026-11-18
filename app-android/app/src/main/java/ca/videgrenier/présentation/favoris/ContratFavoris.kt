@@ -12,6 +12,10 @@ data class ArticleFavoriAffichage(
 interface ContratFavoris {
     interface Vue {
 
+        /** Signale qu’une opération sur les favoris a échoué. */
+        fun afficherErreurFavoris()
+
+
         /**
          * Affiche les favoris, leurs prix et les baisses de prix simulées.
          */

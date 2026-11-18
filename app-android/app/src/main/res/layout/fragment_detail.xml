@@ -79,7 +79,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/dm_sans_bold"
+                    app:fontFamily="@font/dm_sans_bold" />
 
                 <TextView
                     android:id="@+id/prix"
@@ -87,7 +88,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/dm_sans_bold"
+                    app:fontFamily="@font/dm_sans_bold" />
 
             </LinearLayout>
 
@@ -120,6 +122,8 @@
                 android:text="@string/detail_bouton_acheter"
                 android:textAllCaps="false"
                 android:textSize="16sp"
+                android:fontFamily="@font/dm_sans_bold"
+                app:fontFamily="@font/dm_sans_bold"
                 app:cornerRadius="18dp" />
 
             <LinearLayout
@@ -159,7 +163,8 @@
                 android:layout_marginTop="28dp"
                 android:text="@string/detail_titre_description"
                 android:textSize="16sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/dm_sans_bold"
+                app:fontFamily="@font/dm_sans_bold" />
 
             <TextView
                 android:id="@+id/description"
@@ -181,7 +186,8 @@
                 android:layout_marginTop="24dp"
                 android:text="@string/detail_titre_mesures"
                 android:textSize="16sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/dm_sans_bold"
+                app:fontFamily="@font/dm_sans_bold" />
 
             <TextView
                 android:id="@+id/dimensions"
@@ -203,7 +209,8 @@
                 android:layout_marginTop="24dp"
                 android:text="@string/detail_titre_remise"
                 android:textSize="16sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/dm_sans_bold"
+                app:fontFamily="@font/dm_sans_bold" />
 
             <TextView
                 android:id="@+id/livraison"
@@ -260,6 +267,8 @@
                         android:layout_marginStart="8dp"
                         android:text="@string/detail_bouton_contacter"
                         android:textAllCaps="false"
+                        android:fontFamily="@font/dm_sans_bold"
+                        app:fontFamily="@font/dm_sans_bold"
                         app:cornerRadius="20dp" />
 
                 </LinearLayout>
