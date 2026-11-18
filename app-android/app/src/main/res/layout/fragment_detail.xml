@@ -29,7 +29,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:contentDescription="@string/catalogue_profil"
-            android:src="@drawable/ic_profil" />
+            android:src="@drawable/icone_profil" />
     </LinearLayout>
 
     <ScrollView
@@ -62,7 +62,7 @@
                     android:layout_height="300dp"
                     android:contentDescription="@string/detail_description_photo"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/photo_tshirt" />
+                    android:src="@drawable/photo_chemise" />
 
             </com.google.android.material.card.MaterialCardView>
 
@@ -79,7 +79,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/dm_sans_bold"
+                    app:fontFamily="@font/dm_sans_bold" />
 
                 <TextView
                     android:id="@+id/prix"
@@ -87,7 +88,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/dm_sans_bold"
+                    app:fontFamily="@font/dm_sans_bold" />
 
             </LinearLayout>
 
@@ -120,6 +122,8 @@
                 android:text="@string/detail_bouton_acheter"
                 android:textAllCaps="false"
                 android:textSize="16sp"
+                android:fontFamily="@font/dm_sans_bold"
+                app:fontFamily="@font/dm_sans_bold"
                 app:cornerRadius="18dp" />
 
             <LinearLayout
@@ -146,7 +150,7 @@
                     android:layout_marginStart="12dp"
                     android:minWidth="56dp"
                     app:cornerRadius="18dp"
-                    app:icon="@drawable/ic_options"
+                    app:icon="@drawable/icone_options"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp" />
 
@@ -159,7 +163,8 @@
                 android:layout_marginTop="28dp"
                 android:text="@string/detail_titre_description"
                 android:textSize="16sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/dm_sans_bold"
+                app:fontFamily="@font/dm_sans_bold" />
 
             <TextView
                 android:id="@+id/description"
@@ -181,7 +186,8 @@
                 android:layout_marginTop="24dp"
                 android:text="@string/detail_titre_mesures"
                 android:textSize="16sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/dm_sans_bold"
+                app:fontFamily="@font/dm_sans_bold" />
 
             <TextView
                 android:id="@+id/dimensions"
@@ -203,7 +209,8 @@
                 android:layout_marginTop="24dp"
                 android:text="@string/detail_titre_remise"
                 android:textSize="16sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/dm_sans_bold"
+                app:fontFamily="@font/dm_sans_bold" />
 
             <TextView
                 android:id="@+id/livraison"
@@ -240,7 +247,7 @@
                         android:layout_height="40dp"
                         android:contentDescription="@string/detail_description_avatar_vendeur"
                         android:scaleType="fitCenter"
-                        app:srcCompat="@drawable/ic_profil"
+                        app:srcCompat="@drawable/icone_profil"
                         app:tint="?attr/colorOnSurface" />
 
                     <TextView
@@ -260,6 +267,8 @@
                         android:layout_marginStart="8dp"
                         android:text="@string/detail_bouton_contacter"
                         android:textAllCaps="false"
+                        android:fontFamily="@font/dm_sans_bold"
+                        app:fontFamily="@font/dm_sans_bold"
                         app:cornerRadius="20dp" />
 
                 </LinearLayout>

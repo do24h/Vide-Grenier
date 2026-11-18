@@ -2,26 +2,33 @@ package ca.videgrenier.présentation.publication
 
 import ca.videgrenier.présentation.modèle.ModèlePublication
 import ca.videgrenier.présentation.modèle.RésultatSélectionPhoto
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class PresentateurPublication(
     private var vue: ContratPublication.Vue?,
-    private val modèlePublication: ModèlePublication
+    private val modèlePublication: ModèlePublication,
+    private val répartiteurPrincipal: CoroutineDispatcher,
+    private val répartiteurArrièrePlan: CoroutineDispatcher
 ) : ContratPublication.Presentateur {
 
     private val portee =
-        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        CoroutineScope(SupervisorJob() + répartiteurPrincipal)
+
+    private var publicationEnCours = false
 
     /**
      * Initialise les options du formulaire.
      */
     override fun demarrer() {
         portee.launch {
-            val options = modèlePublication.obtenirOptionsPublication()
+            val options = withContext(répartiteurArrièrePlan) {
+                modèlePublication.obtenirOptionsPublication()
+            }
             vue?.afficherOptions(options)
         }
     }
@@ -30,6 +37,10 @@ class PresentateurPublication(
      * Vérifie si de nouvelles photos peuvent être ajoutées.
      */
     override fun demanderAjoutPhotos() {
+        if (publicationEnCours) {
+            return
+        }
+
         if (modèlePublication.peutAjouterPhotos()) {
             vue?.ouvrirSelecteurPhotos()
         } else {
@@ -41,6 +52,10 @@ class PresentateurPublication(
      * Transmet la sélection d'une photo au modèle.
      */
     override fun selectionnerPhoto(nomPhoto: String) {
+        if (publicationEnCours) {
+            return
+        }
+
         when (modèlePublication.selectionnerPhoto(nomPhoto)) {
             RésultatSélectionPhoto.ACCEPTEE ->
                 vue?.afficherPhotoSelectionnee(nomPhoto)
@@ -59,7 +74,11 @@ class PresentateurPublication(
     /**
      * Transmet la sélection de plusieurs photos au modèle.
      */
-    fun selectionnerPhotos(photos: List<String>) {
+    override fun selectionnerPhotos(photos: List<String>) {
+        if (publicationEnCours) {
+            return
+        }
+
         val resultats = modèlePublication.selectionnerPhotos(photos)
 
         if (RésultatSélectionPhoto.LIMITE_ATTEINTE in resultats) {
@@ -74,14 +93,18 @@ class PresentateurPublication(
     /**
      * Demande au modèle de supprimer une photo sélectionnée.
      */
-    fun supprimerPhoto(photo: String) {
+    override fun supprimerPhoto(photo: String) {
+        if (publicationEnCours) {
+            return
+        }
+
         modèlePublication.supprimerPhoto(photo)
     }
 
     /**
      * Retourne les photos sélectionnées dans le modèle.
      */
-    fun obtenirPhotosSelectionnees(): List<String> {
+    override fun obtenirPhotosSelectionnees(): List<String> {
         return modèlePublication.obtenirPhotosSelectionnees()
     }
 
@@ -98,6 +121,10 @@ class PresentateurPublication(
         marque: String,
         genre: String
     ) {
+        if (publicationEnCours || vue == null) {
+            return
+        }
+
         vue?.effacerErreurs()
 
         val erreurs = modèlePublication.validerPublication(
@@ -113,19 +140,27 @@ class PresentateurPublication(
             return
         }
 
-        portee.launch {
-            modèlePublication.publierArticle(
-                titre = titre,
-                description = description,
-                prix = prix,
-                categorie = categorie,
-                taille = taille,
-                etat = etat,
-                marque = marque,
-                genre = genre
-            )
+        publicationEnCours = true
 
-            vue?.retournerAuCatalogue()
+        portee.launch {
+            try {
+                withContext(répartiteurArrièrePlan) {
+                    modèlePublication.publierArticle(
+                        titre = titre,
+                        description = description,
+                        prix = prix,
+                        categorie = categorie,
+                        taille = taille,
+                        etat = etat,
+                        marque = marque,
+                        genre = genre
+                    )
+                }
+
+                vue?.retournerAuCatalogue()
+            } finally {
+                publicationEnCours = false
+            }
         }
     }
 

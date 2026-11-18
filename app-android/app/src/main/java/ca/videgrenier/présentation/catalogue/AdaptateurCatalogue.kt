@@ -10,12 +10,11 @@ import java.util.Locale
 
 class AdaptateurCatalogue(
     private val presentateur: ContratCatalogue.Presentateur
-) : RecyclerView.Adapter<AdaptateurCatalogue.ArticleViewHolder>() {
+) : RecyclerView.Adapter<AdaptateurCatalogue.SupportArticle>() {
 
     private var articles: List<ArticleCatalogue> = emptyList()
-    private var identifiantsFavoris: Set<Long> = emptySet()
 
-    class ArticleViewHolder(val liaison: ElementArticleCatalogueBinding) :
+    class SupportArticle(val liaison: ElementArticleCatalogueBinding) :
         RecyclerView.ViewHolder(liaison.root)
 
     /**
@@ -32,13 +31,13 @@ class AdaptateurCatalogue(
     public override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
-    ): ArticleViewHolder {
+    ): SupportArticle {
         val liaison = ElementArticleCatalogueBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
             false
         )
-        return ArticleViewHolder(liaison)
+        return SupportArticle(liaison)
     }
 
     /**
@@ -50,7 +49,7 @@ class AdaptateurCatalogue(
      * Remplit la carte avec l'article et transmet les clics au Présentateur.
      */
     public override fun onBindViewHolder(
-        holder: ArticleViewHolder,
+        holder: SupportArticle,
         position: Int
     ) {
         val articleCatalogue = articles[position]
@@ -89,9 +88,9 @@ class AdaptateurCatalogue(
 
             boutonFavori.setImageResource(
                 if (estFavori) {
-                    R.drawable.ic_coeur_rempli
+                    R.drawable.icone_coeur_rempli
                 } else {
-                    R.drawable.ic_coeur
+                    R.drawable.icone_coeur
                 }
             )
 

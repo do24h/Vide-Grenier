@@ -1,6 +1,8 @@
 package ca.videgrenier.présentation.favoris
 
+import android.graphics.BitmapFactory
 import android.graphics.Paint
+import com.google.android.material.snackbar.Snackbar
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -97,6 +99,12 @@ class FragmentFavoris :
         super.onDestroyView()
     }
 
+    /** Affiche le message d’erreur des favoris dans les ressources. */
+    override fun afficherErreurFavoris() {
+        val racine = liaison?.root ?: return
+        Snackbar.make(racine, R.string.erreur_operation_favoris, Snackbar.LENGTH_LONG).show()
+    }
+
     private class AdaptateurArticlesFavoris(
         private val presentateur: ContratFavoris.Presentateur
     ) : RecyclerView.Adapter<AdaptateurArticlesFavoris.SupportFavori>() {
@@ -146,17 +154,23 @@ class FragmentFavoris :
             val contexte = liaisonCarte.root.context
             val photoUri = article.photoUri
 
-            liaisonCarte.imageArticle.setImageResource(R.drawable.photo_tshirt)
+            liaisonCarte.imageArticle.setImageResource(R.drawable.photo_chemise)
 
             if (!photoUri.isNullOrBlank()) {
                 try {
-                    liaisonCarte.imageArticle.setImageURI(Uri.parse(photoUri))
+                    val image = contexte.contentResolver
+                        .openInputStream(Uri.parse(photoUri))
+                        ?.use { flux ->
+                            BitmapFactory.decodeStream(flux)
+                        }
 
-                    if (liaisonCarte.imageArticle.drawable == null) {
-                        liaisonCarte.imageArticle.setImageResource(R.drawable.photo_tshirt)
+                    if (image != null) {
+                        liaisonCarte.imageArticle.setImageBitmap(image)
                     }
                 } catch (exception: Exception) {
-                    liaisonCarte.imageArticle.setImageResource(R.drawable.photo_tshirt)
+                    liaisonCarte.imageArticle.setImageResource(
+                        R.drawable.photo_chemise
+                    )
                 }
             }
 

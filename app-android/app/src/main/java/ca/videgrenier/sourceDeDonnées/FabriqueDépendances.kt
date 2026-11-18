@@ -12,8 +12,13 @@ import ca.videgrenier.présentation.catalogue.ContratCatalogue
 import ca.videgrenier.présentation.catalogue.PrésentateurCatalogue
 import ca.videgrenier.présentation.modèle.ModèleCatalogue
 import ca.videgrenier.présentation.modèle.ModèleCatalogueStandard
+import ca.videgrenier.présentation.modèle.ModèlePublicationStandard
+import ca.videgrenier.présentation.publication.ContratPublication
+import ca.videgrenier.présentation.publication.PresentateurPublication
 
 object FabriqueDépendances {
+
+    private const val UTILISER_SOURCE_LOCALE = true
 
     lateinit var sourceDonnees: SourceDonnées
         private set
@@ -25,7 +30,7 @@ object FabriqueDépendances {
         private set
 
     /** Initialise une seule source partagée avec les textes des ressources. */
-    fun initialiser(contexte: Context) {
+    public fun initialiser(contexte: Context) {
         if (::sourceDonnees.isInitialized) {
             return
         }
@@ -47,20 +52,35 @@ object FabriqueDépendances {
             ).toList()
         )
 
-        sourceDonnees = SourceDonnéesBidon(
-            optionsPublication = optionsPublication,
-            marqueParDefaut = contexte.getString(
-                R.string.publication_marque_par_defaut
-            ),
-            nomVendeur = contexte.getString(
-                R.string.publication_vendeur_actuel
-            )
+        val marqueParDefaut = contexte.getString(
+            R.string.publication_marque_par_defaut
         )
+
+        val nomVendeur = contexte.getString(
+            R.string.publication_vendeur_actuel
+        )
+
+        sourceDonnees = if (UTILISER_SOURCE_LOCALE) {
+            SourceDonnéesLocale(
+                contexte = contexte.applicationContext,
+                optionsPublication = optionsPublication,
+                marqueParDefaut = marqueParDefaut,
+                nomVendeur = nomVendeur
+            )
+        } else {
+            SourceDonnéesBidon(
+                optionsPublication = optionsPublication,
+                marqueParDefaut = marqueParDefaut,
+                nomVendeur = nomVendeur
+            )
+        }
+
         modèleFavoris = ModèleFavorisStandard(sourceDonnees)
         modèleCatalogue = ModèleCatalogueStandard(sourceDonnees)
     }
+
     /** Crée le Présentateur Favoris avec le modèle partagé et ses répartiteurs. */
-    fun créerPrésentateurFavoris(
+    public fun créerPrésentateurFavoris(
         vue: ContratFavoris.Vue
     ): ContratFavoris.Presentateur =
         PrésentateurFavoris(
@@ -86,5 +106,16 @@ object FabriqueDépendances {
             messageTriPrix = messageTriPrix,
             messageOrdreInitial = messageOrdreInitial,
             messageAjoutPanier = messageAjoutPanier
+        )
+
+    /** Crée le Présentateur Publication avec son modèle et ses répartiteurs. */
+    fun créerPrésentateurPublication(
+        vue: ContratPublication.Vue
+    ): ContratPublication.Presentateur =
+        PresentateurPublication(
+            vue = vue,
+            modèlePublication = ModèlePublicationStandard(sourceDonnees),
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
         )
 }
