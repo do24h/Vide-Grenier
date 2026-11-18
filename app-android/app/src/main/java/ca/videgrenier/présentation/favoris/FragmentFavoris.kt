@@ -1,5 +1,6 @@
 package ca.videgrenier.présentation.favoris
 
+import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
@@ -150,13 +151,19 @@ class FragmentFavoris :
 
             if (!photoUri.isNullOrBlank()) {
                 try {
-                    liaisonCarte.imageArticle.setImageURI(Uri.parse(photoUri))
+                    val image = contexte.contentResolver
+                        .openInputStream(Uri.parse(photoUri))
+                        ?.use { flux ->
+                            BitmapFactory.decodeStream(flux)
+                        }
 
-                    if (liaisonCarte.imageArticle.drawable == null) {
-                        liaisonCarte.imageArticle.setImageResource(R.drawable.photo_chemise)
+                    if (image != null) {
+                        liaisonCarte.imageArticle.setImageBitmap(image)
                     }
                 } catch (exception: Exception) {
-                    liaisonCarte.imageArticle.setImageResource(R.drawable.photo_chemise)
+                    liaisonCarte.imageArticle.setImageResource(
+                        R.drawable.photo_chemise
+                    )
                 }
             }
 

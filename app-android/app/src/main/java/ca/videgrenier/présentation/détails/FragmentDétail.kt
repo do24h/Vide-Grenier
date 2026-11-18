@@ -2,6 +2,7 @@ package ca.videgrenier.présentation.détails
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -97,20 +98,27 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
      */
     fun afficherPhoto(photoUri: String?) {
         val imagePhoto = liaison?.photo ?: return
+
         imagePhoto.setImageResource(R.drawable.photo_chemise)
+
         if (photoUri.isNullOrBlank()) {
             return
         }
+
         try {
-            imagePhoto.setImageURI(Uri.parse(photoUri))
-            if (imagePhoto.drawable == null) {
-                imagePhoto.setImageResource(R.drawable.photo_chemise)
+            val image = requireContext().contentResolver
+                .openInputStream(Uri.parse(photoUri))
+                ?.use { flux ->
+                    BitmapFactory.decodeStream(flux)
+                }
+
+            if (image != null) {
+                imagePhoto.setImageBitmap(image)
             }
         } catch (exception: Exception) {
             imagePhoto.setImageResource(R.drawable.photo_chemise)
         }
     }
-
     override fun afficherMessage(message: String) {
         Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
     }
