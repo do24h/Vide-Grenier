@@ -2,9 +2,9 @@ package ca.videgrenier.sourceDeDonnées
 
 import android.content.Context
 import android.util.AtomicFile
-import ca.videgrenier.modèle.Article
-import ca.videgrenier.modèle.OptionsPublication
-import ca.videgrenier.modèle.Publication
+import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.domaine.entité.OptionsPublication
+import ca.videgrenier.domaine.entité.Publication
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -185,6 +185,26 @@ class SourceDonnéesLocale(
                 lireIdentifiants(données, "panier")
 
             identifiantsPanier.add(identifiant)
+
+            données.put(
+                "panier",
+                JSONArray(identifiantsPanier.toList())
+            )
+
+            enregistrerDonnées(données)
+        }
+    }
+
+    /** Retire un article du panier et enregistre les modifications. */
+    public override suspend fun retirerDuPanier(
+        identifiant: Long
+    ): Unit = withContext(Dispatchers.IO) {
+        verrou.withLock {
+            val données = lireDonnées()
+            val identifiantsPanier =
+                lireIdentifiants(données, "panier")
+
+            identifiantsPanier.remove(identifiant)
 
             données.put(
                 "panier",

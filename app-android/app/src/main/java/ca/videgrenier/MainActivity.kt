@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.fragment.NavHostFragment
-import ca.videgrenier.databinding.ActivityMainBinding
+import ca.videgrenier.databinding.ActiviteMainBinding
 import androidx.navigation.NavController
 import androidx.navigation.navOptions
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
@@ -23,7 +23,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val binding = ActivityMainBinding.inflate(layoutInflater)
+        val binding = ActiviteMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         ajusterDéfilementSousNavigation(binding)
@@ -103,7 +103,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Réserve la hauteur mesurée de la barre à la fin des contenus défilants. */
-    public fun ajusterDéfilementSousNavigation(liaison: ActivityMainBinding) {
+    public fun ajusterDéfilementSousNavigation(liaison: ActiviteMainBinding) {
         val margesIntérieuresInitiales = WeakHashMap<View, Int>()
         val identifiantsContenus = intArrayOf(
             R.id.listeArticles,

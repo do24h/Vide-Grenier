@@ -37,7 +37,7 @@
                 android:layout_height="40dp"
                 android:contentDescription="@string/description_profil"
                 android:scaleType="fitCenter"
-                app:srcCompat="@drawable/ic_profil"
+                app:srcCompat="@drawable/icone_profil"
                 app:tint="?attr/colorOnSurface" />
 
         </LinearLayout>
@@ -81,7 +81,7 @@
                 <ImageView
                     android:layout_width="32dp"
                     android:layout_height="32dp"
-                    android:src="@drawable/ic_ajouter_photo"
+                    android:src="@drawable/icone_ajouter_photo"
                     android:contentDescription="@null" />
 
                 <TextView
@@ -247,7 +247,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="end|center_vertical"
                 android:layout_marginEnd="12dp"
-                android:src="@drawable/ic_ajouter_detail"
+                android:src="@drawable/icone_ajouter_detail"
                 android:contentDescription="@null" />
 
         </FrameLayout>
@@ -285,7 +285,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="end|center_vertical"
                 android:layout_marginEnd="12dp"
-                android:src="@drawable/ic_ajouter_detail"
+                android:src="@drawable/icone_ajouter_detail"
                 android:contentDescription="@null" />
 
         </FrameLayout>
@@ -323,7 +323,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="end|center_vertical"
                 android:layout_marginEnd="12dp"
-                android:src="@drawable/ic_ajouter_detail"
+                android:src="@drawable/icone_ajouter_detail"
                 android:contentDescription="@null" />
 
         </FrameLayout>
@@ -361,7 +361,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="end|center_vertical"
                 android:layout_marginEnd="12dp"
-                android:src="@drawable/ic_ajouter_detail"
+                android:src="@drawable/icone_ajouter_detail"
                 android:contentDescription="@null" />
 
         </FrameLayout>

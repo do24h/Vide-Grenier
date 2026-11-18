@@ -7,20 +7,21 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
 import ca.videgrenier.databinding.ElementArticleCatalogueBinding
-import ca.videgrenier.modèle.Article
+import ca.videgrenier.domaine.entité.Article
 import java.util.Locale
 
 class AdaptateurCatalogue(
     private val presentateur: ContratCatalogue.Presentateur
-) : RecyclerView.Adapter<AdaptateurCatalogue.ArticleViewHolder>() {
+) : RecyclerView.Adapter<AdaptateurCatalogue.SupportArticle>() {
 
     private var articles: List<Article> = emptyList()
     private var identifiantsFavoris: Set<Long> = emptySet()
 
-    class ArticleViewHolder(val liaison: ElementArticleCatalogueBinding) :
+    class SupportArticle(val liaison: ElementArticleCatalogueBinding) :
         RecyclerView.ViewHolder(liaison.root)
 
     /**
+     *
      * Remplace les articles affichés et les favoris, puis actualise la grille.
      */
     public fun remplacerArticles(
@@ -38,13 +39,13 @@ class AdaptateurCatalogue(
     public override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
-    ): ArticleViewHolder {
+    ): SupportArticle {
         val liaison = ElementArticleCatalogueBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
             false
         )
-        return ArticleViewHolder(liaison)
+        return SupportArticle(liaison)
     }
 
     /**
@@ -56,7 +57,7 @@ class AdaptateurCatalogue(
      * Remplit la carte avec l'article et transmet les clics au Présentateur.
      */
     public override fun onBindViewHolder(
-        holder: ArticleViewHolder,
+        holder: SupportArticle,
         position: Int
     ) {
         val article = articles[position]
@@ -104,9 +105,9 @@ class AdaptateurCatalogue(
 
             boutonFavori.setImageResource(
                 if (estFavori) {
-                    R.drawable.ic_coeur_rempli
+                    R.drawable.icone_coeur_rempli
                 } else {
-                    R.drawable.ic_coeur
+                    R.drawable.icone_coeur
                 }
             )
 

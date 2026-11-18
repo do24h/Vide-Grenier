@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
+import ca.videgrenier.présentation.modèle.ModèleArticleDétail
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
 /**
@@ -77,7 +78,7 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
     override fun obtenirIdentifiantArticleDemande(): Long =
         requireArguments().getLong(CLE_IDENTIFIANT_ARTICLE)
 
-    override fun afficherArticle(article: ArticleDétail) {
+    override fun afficherArticle(article: ModèleArticleDétail) {
         liaison?.apply {
             titre.text = article.titre
             prix.text = article.prix
@@ -98,7 +99,7 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
     fun afficherPhoto(photoUri: String?) {
         val imagePhoto = liaison?.photo ?: return
 
-        imagePhoto.setImageResource(R.drawable.photo_tshirt)
+        imagePhoto.setImageResource(R.drawable.photo_chemise)
 
         if (photoUri.isNullOrBlank()) {
             return
@@ -115,10 +116,9 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
                 imagePhoto.setImageBitmap(image)
             }
         } catch (exception: Exception) {
-            imagePhoto.setImageResource(R.drawable.photo_tshirt)
+            imagePhoto.setImageResource(R.drawable.photo_chemise)
         }
     }
-
     override fun afficherMessage(message: String) {
         Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
     }

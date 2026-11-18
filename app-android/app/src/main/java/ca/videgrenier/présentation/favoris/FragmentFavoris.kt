@@ -147,7 +147,7 @@ class FragmentFavoris :
             val contexte = liaisonCarte.root.context
             val photoUri = article.photoUri
 
-            liaisonCarte.imageArticle.setImageResource(R.drawable.photo_tshirt)
+            liaisonCarte.imageArticle.setImageResource(R.drawable.photo_chemise)
 
             if (!photoUri.isNullOrBlank()) {
                 try {
@@ -162,7 +162,7 @@ class FragmentFavoris :
                     }
                 } catch (exception: Exception) {
                     liaisonCarte.imageArticle.setImageResource(
-                        R.drawable.photo_tshirt
+                        R.drawable.photo_chemise
                     )
                 }
             }

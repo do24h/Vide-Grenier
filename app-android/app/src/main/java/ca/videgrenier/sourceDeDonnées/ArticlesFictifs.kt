@@ -1,6 +1,6 @@
 package ca.videgrenier.sourceDeDonnées
 
-import ca.videgrenier.modèle.Article
+import ca.videgrenier.domaine.entité.Article
 
 /**
  * Crée les articles fictifs du catalogue initial.

@@ -29,7 +29,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:contentDescription="@string/catalogue_profil"
-            android:src="@drawable/ic_profil" />
+            android:src="@drawable/icone_profil" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
@@ -50,7 +50,7 @@
         android:textColor="?attr/colorOnSurface"
         android:textSize="12sp"
         app:cornerRadius="16dp"
-        app:icon="@drawable/ic_filtre"
+        app:icon="@drawable/icone_filtre"
         app:iconGravity="textEnd"
         app:iconSize="16dp"
         app:iconTint="?attr/colorOnSurface"

@@ -1,6 +1,6 @@
 package ca.videgrenier.présentation.catalogue
 
-import ca.videgrenier.modèle.Article
+import ca.videgrenier.domaine.entité.Article
 
 /**
  * Contrat de l'écran Catalogue ce que la vue affiche et ce que l'utilisateur déclenche.
