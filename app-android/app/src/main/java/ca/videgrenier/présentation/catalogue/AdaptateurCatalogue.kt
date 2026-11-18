@@ -1,35 +1,27 @@
 package ca.videgrenier.présentation.catalogue
 
-import android.graphics.BitmapFactory
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
 import ca.videgrenier.databinding.ElementArticleCatalogueBinding
-import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.présentation.modèle.ArticleCatalogue
 import java.util.Locale
 
 class AdaptateurCatalogue(
     private val presentateur: ContratCatalogue.Presentateur
 ) : RecyclerView.Adapter<AdaptateurCatalogue.SupportArticle>() {
 
-    private var articles: List<Article> = emptyList()
-    private var identifiantsFavoris: Set<Long> = emptySet()
+    private var articles: List<ArticleCatalogue> = emptyList()
 
     class SupportArticle(val liaison: ElementArticleCatalogueBinding) :
         RecyclerView.ViewHolder(liaison.root)
 
     /**
-     *
-     * Remplace les articles affichés et les favoris, puis actualise la grille.
+     * Remplace les articles affichés, puis actualise la grille.
      */
-    public fun remplacerArticles(
-        nouveauxArticles: List<Article>,
-        nouveauxIdentifiantsFavoris: Set<Long>
-    ) {
+    public fun remplacerArticles(nouveauxArticles: List<ArticleCatalogue>) {
         articles = nouveauxArticles
-        identifiantsFavoris = nouveauxIdentifiantsFavoris
         notifyDataSetChanged()
     }
 
@@ -60,9 +52,10 @@ class AdaptateurCatalogue(
         holder: SupportArticle,
         position: Int
     ) {
-        val article = articles[position]
+        val articleCatalogue = articles[position]
+        val article = articleCatalogue.article
         val contexte = holder.itemView.context
-        val estFavori = article.identifiant in identifiantsFavoris
+        val estFavori = articleCatalogue.estFavori
 
         with(holder.liaison) {
             titreArticle.text = article.titre
@@ -85,22 +78,12 @@ class AdaptateurCatalogue(
                 article.titre
             )
 
-            photoArticle.setImageDrawable(null)
-
             if (!article.photoUri.isNullOrBlank()) {
-                try {
-                    val image = contexte.contentResolver
-                        .openInputStream(Uri.parse(article.photoUri))
-                        ?.use { flux ->
-                            BitmapFactory.decodeStream(flux)
-                        }
-
-                    if (image != null) {
-                        photoArticle.setImageBitmap(image)
-                    }
-                } catch (exception: Exception) {
-                    photoArticle.setImageDrawable(null)
-                }
+                photoArticle.setImageURI(
+                    android.net.Uri.parse(article.photoUri)
+                )
+            } else {
+                photoArticle.setImageDrawable(null)
             }
 
             boutonFavori.setImageResource(

@@ -8,6 +8,10 @@ import ca.videgrenier.domaine.entité.OptionsPublication
 import ca.videgrenier.présentation.favoris.ContratFavoris
 import ca.videgrenier.présentation.favoris.PrésentateurFavoris
 import kotlinx.coroutines.Dispatchers
+import ca.videgrenier.présentation.catalogue.ContratCatalogue
+import ca.videgrenier.présentation.catalogue.PrésentateurCatalogue
+import ca.videgrenier.présentation.modèle.ModèleCatalogue
+import ca.videgrenier.présentation.modèle.ModèleCatalogueStandard
 import ca.videgrenier.présentation.modèle.ModèlePublicationStandard
 import ca.videgrenier.présentation.publication.ContratPublication
 import ca.videgrenier.présentation.publication.PresentateurPublication
@@ -20,6 +24,9 @@ object FabriqueDépendances {
         private set
 
     lateinit var modèleFavoris: ModèleFavoris
+        private set
+
+    lateinit var modèleCatalogue: ModèleCatalogue
         private set
 
     /** Initialise une seule source partagée avec les textes des ressources. */
@@ -69,6 +76,7 @@ object FabriqueDépendances {
         }
 
         modèleFavoris = ModèleFavorisStandard(sourceDonnees)
+        modèleCatalogue = ModèleCatalogueStandard(sourceDonnees)
     }
 
     /** Crée le Présentateur Favoris avec le modèle partagé et ses répartiteurs. */
@@ -80,6 +88,24 @@ object FabriqueDépendances {
             modèleFavoris = modèleFavoris,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
+        )
+
+    /** Crée le Présentateur Catalogue avec les modèles partagés et ses répartiteurs. */
+    fun créerPrésentateurCatalogue(
+        vue: ContratCatalogue.Vue,
+        messageTriPrix: String,
+        messageOrdreInitial: String,
+        messageAjoutPanier: String
+    ): ContratCatalogue.Presentateur =
+        PrésentateurCatalogue(
+            vue = vue,
+            modèleCatalogue = modèleCatalogue,
+            modèleFavoris = modèleFavoris,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO,
+            messageTriPrix = messageTriPrix,
+            messageOrdreInitial = messageOrdreInitial,
+            messageAjoutPanier = messageAjoutPanier
         )
 
     /** Crée le Présentateur Publication avec son modèle et ses répartiteurs. */
