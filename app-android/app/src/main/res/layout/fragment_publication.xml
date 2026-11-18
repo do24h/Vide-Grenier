@@ -59,7 +59,8 @@
             android:text="@string/publication_photos"
             android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/dm_sans_bold"
+            app:fontFamily="@font/dm_sans_bold" />
 
         <FrameLayout
             android:id="@+id/photos"
@@ -139,7 +140,8 @@
             android:text="@string/publication_presentation_article"
             android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/dm_sans_bold"
+            app:fontFamily="@font/dm_sans_bold" />
 
         <TextView
             android:layout_width="match_parent"
@@ -212,7 +214,8 @@
             android:text="@string/publication_details_article"
             android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/dm_sans_bold"
+            app:fontFamily="@font/dm_sans_bold" />
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -398,7 +401,8 @@
             android:text="@string/publication_prix"
             android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/dm_sans_bold"
+            app:fontFamily="@font/dm_sans_bold" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/champPrix"
@@ -428,7 +432,9 @@
             android:minHeight="48dp"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="24dp"
-            android:text="@string/publication_bouton_publier" />
+            android:text="@string/publication_bouton_publier"
+            android:fontFamily="@font/dm_sans_bold"
+            app:fontFamily="@font/dm_sans_bold" />
 
     </LinearLayout>
 
