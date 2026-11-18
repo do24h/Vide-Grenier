@@ -45,6 +45,15 @@ interface ContratPublication {
         /** Vérifie si de nouvelles photos peuvent être ajoutées. */
         fun demanderAjoutPhotos()
 
+        /** Transmet la sélection de plusieurs photos au modèle. */
+        fun selectionnerPhotos(photos: List<String>)
+
+        /** Demande au modèle de supprimer une photo sélectionnée. */
+        fun supprimerPhoto(photo: String)
+
+        /** Retourne les photos sélectionnées dans le modèle. */
+        fun obtenirPhotosSelectionnees(): List<String>
+
         /** Valide les données et publie l'article. */
         fun publier(
             titre: String,
