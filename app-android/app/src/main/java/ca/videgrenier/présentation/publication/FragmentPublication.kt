@@ -20,7 +20,6 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
-import ca.videgrenier.présentation.modèle.ModèlePublicationStandard
 import ca.videgrenier.domaine.entité.OptionsPublication
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.textfield.TextInputLayout
@@ -29,7 +28,7 @@ import android.content.Intent
 class FragmentPublication : Fragment(R.layout.fragment_publication),
     ContratPublication.Vue {
 
-    private lateinit var presentateur: PresentateurPublication
+    private lateinit var presentateur: ContratPublication.Presentateur
     private lateinit var couleurNormaleEtatPhotos: ColorStateList
 
     private val choisirPhotos = registerForActivityResult(
@@ -69,14 +68,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             .findViewById<TextView>(R.id.etatPhotos)
             .textColors
 
-        val modèlePublication = ModèlePublicationStandard(
-            FabriqueDépendances.sourceDonnees
-        )
-
-        presentateur = PresentateurPublication(
-            this,
-            modèlePublication
-        )
+        presentateur = FabriqueDépendances.créerPrésentateurPublication(this)
 
         presentateur.demarrer()
 

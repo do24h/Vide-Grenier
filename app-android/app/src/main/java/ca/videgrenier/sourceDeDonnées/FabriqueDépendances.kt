@@ -8,6 +8,9 @@ import ca.videgrenier.domaine.entité.OptionsPublication
 import ca.videgrenier.présentation.favoris.ContratFavoris
 import ca.videgrenier.présentation.favoris.PrésentateurFavoris
 import kotlinx.coroutines.Dispatchers
+import ca.videgrenier.présentation.modèle.ModèlePublicationStandard
+import ca.videgrenier.présentation.publication.ContratPublication
+import ca.videgrenier.présentation.publication.PresentateurPublication
 
 object FabriqueDépendances {
 
@@ -75,6 +78,17 @@ object FabriqueDépendances {
         PrésentateurFavoris(
             vue = vue,
             modèleFavoris = modèleFavoris,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+
+    /** Crée le Présentateur Publication avec son modèle et ses répartiteurs. */
+    fun créerPrésentateurPublication(
+        vue: ContratPublication.Vue
+    ): ContratPublication.Presentateur =
+        PresentateurPublication(
+            vue = vue,
+            modèlePublication = ModèlePublicationStandard(sourceDonnees),
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
