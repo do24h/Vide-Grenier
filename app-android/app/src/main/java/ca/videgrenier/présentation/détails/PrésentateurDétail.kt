@@ -1,9 +1,9 @@
 package ca.videgrenier.présentation.détails
 
-import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.présentation.modèle.ModèleArticleDétail
-import ca.videgrenier.sourceDeDonnées.SourceDonnées
+import ca.videgrenier.présentation.modèle.ModeleDetail
+import ca.videgrenier.présentation.modèle.ResultatArticle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -11,10 +11,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-
+/**
+ * Présentateur de l'écran de détail : fait le lien entre la vue et le modèle.
+ */
 class PrésentateurDétail(
-    private val depot: SourceDonnées,
-    private val modèleFavoris: ModèleFavoris,
+    private val modele: ModeleDetail,
     private val messageArticleIntrouvable: String,
     private val messageAjoutPanier: String,
     private val formatAttributs: String,
@@ -30,6 +31,7 @@ class PrésentateurDétail(
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var vue: ContratDétail.Vue? = null
     private var identifiantArticle = 0L
+
     /** Associe la vue et renouvelle les tâches du Présentateur. */
     override fun attacherVue(vue: ContratDétail.Vue) {
         portee.cancel()
@@ -38,6 +40,7 @@ class PrésentateurDétail(
         )
         this.vue = vue
     }
+
     /** Récupère l'identifiant demandé et charge l'article. */
     override fun demarrer() {
         val vueActuelle = vue ?: return
@@ -50,14 +53,16 @@ class PrésentateurDétail(
      */
     fun afficherArticleCourant() {
         portee.launch {
-            val article = depot.trouverArticleParIdentifiant(identifiantArticle)
-            if (article == null) {
-                vue?.afficherMessage(messageArticleIntrouvable)
-                vue?.fermerEcran()
-                return@launch
+            when (val resultat = modele.obtenirArticle(identifiantArticle)) {
+                is ResultatArticle.Trouve -> {
+                    vue?.afficherArticle(construireDetail(resultat.article))
+                }
+
+                ResultatArticle.Introuvable -> {
+                    vue?.afficherMessage(messageArticleIntrouvable)
+                    vue?.fermerEcran()
+                }
             }
-            val detail = construireDetail(article)
-            vue?.afficherArticle(detail)
         }
     }
 
@@ -94,7 +99,7 @@ class PrésentateurDétail(
                 formatVendeur,
                 article.vendeur
             ),
-            libelleFavori = if (modèleFavoris.estFavori(article.identifiant)) {
+            libelleFavori = if (modele.estFavori(article.identifiant)) {
                 texteRetirerFavori
             } else {
                 texteAjouterFavori
@@ -111,26 +116,34 @@ class PrésentateurDétail(
     /** Ajoute l'article courant au panier et confirme son ajout. */
     override fun acheter() {
         portee.launch {
-            depot.ajouterAuPanier(identifiantArticle)
+            modele.ajouterAuPanier(identifiantArticle)
             vue?.afficherMessage(messageAjoutPanier)
         }
     }
+
     /** Ajoute ou retire un favori et actualise le détail. */
     override fun basculerFavori() {
         portee.launch {
-            modèleFavoris.basculerFavori(identifiantArticle)
+            modele.basculerFavori(identifiantArticle)
             afficherArticleCourant()
         }
     }
+
     /**
      * Demande à la vue d'ouvrir le courriel du vendeur. Ne fait rien si l'article n'existe pas.
      */
     override fun contacterVendeur() {
         portee.launch {
-            val article = depot.trouverArticleParIdentifiant(identifiantArticle) ?: return@launch
-            vue?.ouvrirCourrielVendeur(article.courrielVendeur, article.titre)
+            val resultat = modele.obtenirArticle(identifiantArticle)
+            if (resultat is ResultatArticle.Trouve) {
+                vue?.ouvrirCourrielVendeur(
+                    resultat.article.courrielVendeur,
+                    resultat.article.titre
+                )
+            }
         }
     }
+
     /** Annule les tâches et libère la référence à la vue. */
     override fun detacherVue() {
         portee.cancel()
