@@ -5,28 +5,24 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
 import ca.videgrenier.databinding.ElementArticleCatalogueBinding
-import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.présentation.modèle.ArticleCatalogue
 import java.util.Locale
 
 class AdaptateurCatalogue(
     private val presentateur: ContratCatalogue.Presentateur
 ) : RecyclerView.Adapter<AdaptateurCatalogue.ArticleViewHolder>() {
 
-    private var articles: List<Article> = emptyList()
+    private var articles: List<ArticleCatalogue> = emptyList()
     private var identifiantsFavoris: Set<Long> = emptySet()
 
     class ArticleViewHolder(val liaison: ElementArticleCatalogueBinding) :
         RecyclerView.ViewHolder(liaison.root)
 
     /**
-     * Remplace les articles affichés et les favoris, puis actualise la grille.
+     * Remplace les articles affichés, puis actualise la grille.
      */
-    public fun remplacerArticles(
-        nouveauxArticles: List<Article>,
-        nouveauxIdentifiantsFavoris: Set<Long>
-    ) {
+    public fun remplacerArticles(nouveauxArticles: List<ArticleCatalogue>) {
         articles = nouveauxArticles
-        identifiantsFavoris = nouveauxIdentifiantsFavoris
         notifyDataSetChanged()
     }
 
@@ -57,9 +53,10 @@ class AdaptateurCatalogue(
         holder: ArticleViewHolder,
         position: Int
     ) {
-        val article = articles[position]
+        val articleCatalogue = articles[position]
+        val article = articleCatalogue.article
         val contexte = holder.itemView.context
-        val estFavori = article.identifiant in identifiantsFavoris
+        val estFavori = articleCatalogue.estFavori
 
         with(holder.liaison) {
             titreArticle.text = article.titre

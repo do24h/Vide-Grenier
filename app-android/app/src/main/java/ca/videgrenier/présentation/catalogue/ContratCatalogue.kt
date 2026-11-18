@@ -1,6 +1,6 @@
 package ca.videgrenier.présentation.catalogue
 
-import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.présentation.modèle.ArticleCatalogue
 
 /**
  * Contrat de l'écran Catalogue ce que la vue affiche et ce que l'utilisateur déclenche.
@@ -12,7 +12,7 @@ interface ContratCatalogue {
         /**
          * Affiche la grille d'articles et indique lesquels sont des favoris.
          */
-        fun afficherArticles(articles: List<Article>, identifiantsFavoris: Set<Long>)
+        fun afficherArticles(articles: List<ArticleCatalogue>)
 
         /**
          * Ouvre l'écran de détail de l'article choisi.

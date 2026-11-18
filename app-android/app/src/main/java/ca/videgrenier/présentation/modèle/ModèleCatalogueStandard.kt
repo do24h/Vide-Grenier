@@ -6,9 +6,9 @@ import ca.videgrenier.sourceDeDonnées.SourceDonnées
 /**
  * Applique les règles du catalogue aux articles fournis par la source de données.
  */
-class ModeleCatalogueStandard(
+class ModèleCatalogueStandard(
     private val sourceDonnees: SourceDonnées
-) : ModeleCatalogue {
+) : ModèleCatalogue {
 
     private val ordreTailles = listOf("XS", "S", "M", "L", "XL")
 
@@ -59,12 +59,6 @@ class ModeleCatalogueStandard(
      */
     public override fun aBaisseDePrix(article: Article): Boolean =
         article.prixPrecedent != null && article.prixPrecedent > article.prix
-
-    /**
-     * Ajoute l'article aux favoris, ou l'en retire, et retourne son nouvel état.
-     */
-    public override suspend fun basculerFavori(identifiant: Long): Boolean =
-        sourceDonnees.basculerFavori(identifiant)
 
     /**
      * Ajoute l'article au panier.
