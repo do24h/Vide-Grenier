@@ -1,6 +1,7 @@
 package ca.videgrenier.présentation.favoris
 
 import android.graphics.Paint
+import com.google.android.material.snackbar.Snackbar
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -95,6 +96,12 @@ class FragmentFavoris :
         liaison?.listeFavoris?.adapter = null
         liaison = null
         super.onDestroyView()
+    }
+
+    /** Affiche le message d’erreur des favoris dans les ressources. */
+    override fun afficherErreurFavoris() {
+        val racine = liaison?.root ?: return
+        Snackbar.make(racine, R.string.erreur_operation_favoris, Snackbar.LENGTH_LONG).show()
     }
 
     private class AdaptateurArticlesFavoris(
