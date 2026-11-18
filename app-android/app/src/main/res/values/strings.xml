@@ -69,9 +69,6 @@
     <string name="publication_photo_doublon">Cette photo a déjà été sélectionnée.</string>
     <string name="publication_photo_invalide">Cette photo est invalide.</string>
 
-    <string name="catalogue_message_tri_prix">Prix croissants</string>
-    <string name="catalogue_message_ordre_initial">Ordre par défaut</string>
-    <string name="catalogue_message_ajout_panier">Article ajouté au panier simulé</string>
     <string name="detail_article_introuvable">Article introuvable</string>
     <string name="detail_confirmation_panier">Article ajouté au panier. Achat simulé, aucun paiement.</string>
     <string name="detail_format_attributs">Taille : %1$s  •  État : %2$s\nGenre : %3$s  •  Marque : %4$s</string>

@@ -11,6 +11,9 @@ import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentCatalogueBinding
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
+import android.content.res.ColorStateList
+import android.graphics.Color
+import com.google.android.material.color.MaterialColors
 
 class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogue.Vue {
 
@@ -25,12 +28,7 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
         super.onViewCreated(view, savedInstanceState)
 
         val liaisonCreee = FragmentCatalogueBinding.bind(view)
-        val presentateurCree = FabriqueDépendances.créerPrésentateurCatalogue(
-            vue = this,
-            messageTriPrix = getString(R.string.catalogue_message_tri_prix),
-            messageOrdreInitial = getString(R.string.catalogue_message_ordre_initial),
-            messageAjoutPanier = getString(R.string.catalogue_message_ajout_panier)
-        )
+        val presentateurCree = FabriqueDépendances.créerPrésentateurCatalogue(this)
 
         val adaptateurCree = AdaptateurCatalogue(presentateurCree)
         val nombreColonnes = 2
@@ -62,10 +60,23 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
     }
 
     /**
-     * Affiche un message court à l'utilisateur.
+     * Remplit le bouton de tri avec la couleur principale quand le tri par prix est actif.
      */
-    public override fun afficherMessage(message: String) {
-        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+    public override fun afficherTriParPrix(actif: Boolean) {
+        val bouton = liaison?.boutonTri ?: return
+        val couleurFond = if (actif) {
+            MaterialColors.getColor(bouton, androidx.appcompat.R.attr.colorPrimary)
+        } else {
+            Color.TRANSPARENT
+        }
+        val couleurTexte = MaterialColors.getColor(
+            bouton,
+            if (actif) com.google.android.material.R.attr.colorOnPrimary
+            else com.google.android.material.R.attr.colorOnSurface
+        )
+        bouton.backgroundTintList = ColorStateList.valueOf(couleurFond)
+        bouton.setTextColor(couleurTexte)
+        bouton.iconTint = ColorStateList.valueOf(couleurTexte)
     }
 
     /**

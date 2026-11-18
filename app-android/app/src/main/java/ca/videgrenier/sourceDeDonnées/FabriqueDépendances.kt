@@ -15,6 +15,8 @@ import ca.videgrenier.présentation.modèle.ModèleCatalogueStandard
 import ca.videgrenier.présentation.modèle.ModèlePublicationStandard
 import ca.videgrenier.présentation.publication.ContratPublication
 import ca.videgrenier.présentation.publication.PresentateurPublication
+import ca.videgrenier.présentation.modèle.ModèlePanier
+import ca.videgrenier.présentation.modèle.ModelePanierStandard
 
 object FabriqueDépendances {
 
@@ -27,6 +29,9 @@ object FabriqueDépendances {
         private set
 
     lateinit var modèleCatalogue: ModèleCatalogue
+        private set
+
+    lateinit var modèlePanier: ModèlePanier
         private set
 
     /** Initialise une seule source partagée avec les textes des ressources. */
@@ -77,6 +82,7 @@ object FabriqueDépendances {
 
         modèleFavoris = ModèleFavorisStandard(sourceDonnees)
         modèleCatalogue = ModèleCatalogueStandard(sourceDonnees)
+        modèlePanier = ModelePanierStandard(sourceDonnees)
     }
 
     /** Crée le Présentateur Favoris avec le modèle partagé et ses répartiteurs. */
@@ -91,21 +97,17 @@ object FabriqueDépendances {
         )
 
     /** Crée le Présentateur Catalogue avec les modèles partagés et ses répartiteurs. */
-    fun créerPrésentateurCatalogue(
-        vue: ContratCatalogue.Vue,
-        messageTriPrix: String,
-        messageOrdreInitial: String,
-        messageAjoutPanier: String
+    /** Crée le Présentateur Catalogue avec les modèles partagés et ses répartiteurs. */
+    public fun créerPrésentateurCatalogue(
+        vue: ContratCatalogue.Vue
     ): ContratCatalogue.Presentateur =
         PrésentateurCatalogue(
             vue = vue,
             modèleCatalogue = modèleCatalogue,
             modèleFavoris = modèleFavoris,
+            modèlePanier = modèlePanier,
             répartiteurPrincipal = Dispatchers.Main.immediate,
-            répartiteurArrièrePlan = Dispatchers.IO,
-            messageTriPrix = messageTriPrix,
-            messageOrdreInitial = messageOrdreInitial,
-            messageAjoutPanier = messageAjoutPanier
+            répartiteurArrièrePlan = Dispatchers.IO
         )
 
     /** Crée le Présentateur Publication avec son modèle et ses répartiteurs. */
