@@ -2,6 +2,7 @@ package ca.videgrenier.présentation.catalogue
 
 import ca.videgrenier.présentation.modèle.ModèleCatalogue
 import ca.videgrenier.présentation.modèle.ModèleFavoris
+import ca.videgrenier.présentation.modèle.ModèlePanier
 import ca.videgrenier.présentation.modèle.OrdrePrix
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -14,11 +15,9 @@ class PrésentateurCatalogue(
     private var vue: ContratCatalogue.Vue?,
     private val modèleCatalogue: ModèleCatalogue,
     private val modèleFavoris: ModèleFavoris,
+    private val modèlePanier: ModèlePanier,
     private val répartiteurPrincipal: CoroutineDispatcher,
-    private val répartiteurArrièrePlan: CoroutineDispatcher,
-    private val messageTriPrix: String,
-    private val messageOrdreInitial: String,
-    private val messageAjoutPanier: String
+    private val répartiteurArrièrePlan: CoroutineDispatcher
 ) : ContratCatalogue.Presentateur {
 
     private val portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
@@ -36,12 +35,11 @@ class PrésentateurCatalogue(
         }
     }
 
-    /** Active ou désactive le tri par prix croissant et indique le tri choisi. */
+    /** Active ou désactive le tri par prix croissant et l'indique à la vue. */
     public override fun basculerTriParPrix() {
         triParPrixActif = !triParPrixActif
+        vue?.afficherTriParPrix(triParPrixActif)
         chargerArticles()
-        val message = if (triParPrixActif) messageTriPrix else messageOrdreInitial
-        vue?.afficherMessage(message)
     }
 
     /** Demande à la vue d'ouvrir le détail de l'article choisi. */
@@ -59,13 +57,13 @@ class PrésentateurCatalogue(
         }
     }
 
-    /** Ajoute l'article au panier en arrière-plan, puis confirme l'ajout. */
+    /** Ajoute l'article au panier en arrière-plan, puis actualise le catalogue. */
     public override fun ajouterAuPanier(identifiant: Long) {
         portée.launch {
             withContext(répartiteurArrièrePlan) {
-                modèleCatalogue.ajouterAuPanier(identifiant)
+                modèlePanier.ajouterAuPanier(identifiant)
             }
-            vue?.afficherMessage(messageAjoutPanier)
+            chargerArticles()
         }
     }
 

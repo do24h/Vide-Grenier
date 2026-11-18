@@ -21,12 +21,13 @@ enum class OrdrePrix {
 }
 
 /**
- * Article du catalogue avec l'état prêt à afficher.
+ * Article du catalogue avec l'état prêt à afficher : favori, baisse de prix et présence dans le panier.
  */
 data class ArticleCatalogue(
     val article: Article,
     val estFavori: Boolean,
-    val aBaisseDePrix: Boolean
+    val aBaisseDePrix: Boolean,
+    val estDansPanier: Boolean
 )
 
 /**
@@ -49,8 +50,4 @@ interface ModèleCatalogue {
      */
     fun aBaisseDePrix(article: Article): Boolean
 
-    /**
-     * Ajoute l'article au panier.
-     */
-    suspend fun ajouterAuPanier(identifiant: Long)
 }

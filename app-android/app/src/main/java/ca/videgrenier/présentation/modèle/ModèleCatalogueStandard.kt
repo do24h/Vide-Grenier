@@ -43,13 +43,18 @@ class ModèleCatalogueStandard(
             .map { it.identifiant }
             .toSet()
 
+        val identifiantsPanier = sourceDonnees.listerPanier()
+            .map { it.identifiant }
+            .toSet()
+
         return articles
             .sortedWith(comparateurCritere.then(comparateurPrix))
             .map { article ->
                 ArticleCatalogue(
                     article = article,
                     estFavori = article.identifiant in identifiantsFavoris,
-                    aBaisseDePrix = aBaisseDePrix(article)
+                    aBaisseDePrix = aBaisseDePrix(article),
+                    estDansPanier = article.identifiant in identifiantsPanier
                 )
             }
     }
@@ -60,10 +65,4 @@ class ModèleCatalogueStandard(
     public override fun aBaisseDePrix(article: Article): Boolean =
         article.prixPrecedent != null && article.prixPrecedent > article.prix
 
-    /**
-     * Ajoute l'article au panier.
-     */
-    public override suspend fun ajouterAuPanier(identifiant: Long) {
-        sourceDonnees.ajouterAuPanier(identifiant)
-    }
 }

@@ -102,6 +102,15 @@ class AdaptateurCatalogue(
                 }
             )
 
+            boutonPanier.text = contexte.getString(
+                if (articleCatalogue.estDansPanier) {
+                    R.string.catalogue_bouton_panier_ajoute
+                } else {
+                    R.string.catalogue_bouton_panier
+                }
+            )
+            boutonPanier.isEnabled = !articleCatalogue.estDansPanier
+
             carteArticle.setOnClickListener {
                 presentateur.choisirArticle(article.identifiant)
             }

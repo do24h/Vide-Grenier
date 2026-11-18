@@ -20,9 +20,9 @@ interface ContratCatalogue {
         fun ouvrirDetailArticle(identifiant: Long)
 
         /**
-         * Affiche un message court de confirmation ou d'information.
+         * Indique si le tri par prix croissant est actif.
          */
-        fun afficherMessage(message: String)
+        fun afficherTriParPrix(actif: Boolean)
     }
 
     interface Presentateur {
