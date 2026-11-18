@@ -110,4 +110,5 @@
 
     <string name="publication_marque_par_defaut">Sans marque</string>
     <string name="publication_vendeur_actuel">Vous</string>
+    <string name="erreur_operation_favoris">Une erreur est survenue avec les favoris.</string>
 </resources>

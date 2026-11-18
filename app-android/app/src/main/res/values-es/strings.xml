@@ -19,4 +19,5 @@
     <string name="nav_cart">Carrito</string>
     <string name="nav_search">Buscar</string>
     <string name="feature_next_sprint">Previsto para un próximo sprint</string>
+    <string name="erreur_operation_favoris">Ocurrió un error con tus favoritos.</string>
 </resources>
