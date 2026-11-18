@@ -23,7 +23,7 @@
             android:layout_height="160dp"
             android:contentDescription="@string/description_image_article"
             android:scaleType="centerCrop"
-            android:src="@drawable/photo_tshirt"
+            android:src="@drawable/photo_chemise"
             app:shapeAppearanceOverlay="@style/Forme.PhotoArticle"/>
 
         <TextView
@@ -84,7 +84,7 @@
             android:layout_gravity="end"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/description_retirer_favori"
-            android:src="@drawable/ic_favori"
+            android:src="@drawable/icone_favori"
             app:tint="?attr/colorSecondary" />
 
     </LinearLayout>

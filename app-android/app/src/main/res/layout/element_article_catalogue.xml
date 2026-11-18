@@ -23,7 +23,7 @@
             android:layout_height="174dp"
             android:contentDescription="@string/catalogue_photo_generique"
             android:scaleType="centerCrop"
-            android:src="@drawable/photo_tshirt"
+            android:src="@drawable/photo_chemise"
             app:shapeAppearanceOverlay="@style/Forme.PhotoArticle" />
         <LinearLayout
             android:layout_width="match_parent"
@@ -105,7 +105,7 @@
                 android:contentDescription="@string/catalogue_ajouter_favori"
                 android:padding="8dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_coeur"
+                android:src="@drawable/icone_coeur"
                 app:tint="?attr/colorSecondary" />
         </LinearLayout>
     </LinearLayout>
