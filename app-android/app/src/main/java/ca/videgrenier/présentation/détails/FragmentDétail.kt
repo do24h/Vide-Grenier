@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
+import ca.videgrenier.présentation.modèle.ModeleDetailStandard
 import ca.videgrenier.présentation.modèle.ModèleArticleDétail
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
@@ -21,8 +22,7 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
     private var liaison: FragmentDetailBinding? = null
     private val presentateur: ContratDétail.Presentateur by lazy {
         PrésentateurDétail(
-            depot = FabriqueDépendances.sourceDonnees,
-            modèleFavoris = FabriqueDépendances.modèleFavoris,
+            modele = ModeleDetailStandard(FabriqueDépendances.sourceDonnees),
             messageArticleIntrouvable = getString(
                 R.string.detail_article_introuvable
             ),
@@ -74,9 +74,15 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
         presentateur.demarrer()
     }
 
+    /**
+     * Retourne l'identifiant de l'article reçu en argument de l'écran.
+     */
     override fun obtenirIdentifiantArticleDemande(): Long =
         requireArguments().getLong(CLE_IDENTIFIANT_ARTICLE)
 
+    /**
+     * Affiche les informations de l'article et sa photo.
+     */
     override fun afficherArticle(article: ModèleArticleDétail) {
         liaison?.apply {
             titre.text = article.titre
@@ -111,10 +117,16 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
         }
     }
 
+    /**
+     * Affiche un message court à l'utilisateur.
+     */
     override fun afficherMessage(message: String) {
         Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
     }
 
+    /**
+     * Ouvre l'application de courriel avec un message adressé au vendeur.
+     */
     override fun ouvrirCourrielVendeur(courriel: String, titreArticle: String) {
         val intention = Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.parse("mailto:")
@@ -123,11 +135,14 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
         }
         try {
             startActivity(intention)
-        } catch (e: ActivityNotFoundException) {
+        } catch (exception: ActivityNotFoundException) {
             afficherMessage(getString(R.string.detail_courriel_aucune_application))
         }
     }
 
+    /**
+     * Ferme l'écran et revient à l'écran précédent.
+     */
     override fun fermerEcran() {
         findNavController().popBackStack()
     }
