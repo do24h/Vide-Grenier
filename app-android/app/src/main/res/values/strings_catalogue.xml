@@ -8,8 +8,17 @@
     <string name="catalogue_description_photo">Photo de l’article %1$s</string>
     <string name="catalogue_taille">Taille : %1$s</string>
     <string name="catalogue_prix">%1$s $</string>
-    <string name="catalogue_titre">Vide Grenier</string>
+    <string name="catalogue_titre" translatable="false">Vide Grenier</string>
     <string name="catalogue_profil">Profil</string>
     <string name="catalogue_bouton_panier_ajoute">Ajouté</string>
     <string name="catalogue_baisse_prix">Prix en baisse</string>
+    <string name="catalogue_classer_par">Classer par</string>
+    <string name="catalogue_option_categorie">Catégorie</string>
+    <string name="catalogue_option_taille">Taille</string>
+    <string name="catalogue_option_marque">Marque</string>
+    <string name="catalogue_option_genre">Genre</string>
+    <string name="catalogue_trier_prix">Trier les prix</string>
+    <string name="catalogue_prix_croissant">Prix croissant</string>
+    <string name="catalogue_prix_decroissant">Prix décroissant</string>
+    <string name="catalogue_reinitialiser">Réinitialiser</string>
 </resources>
