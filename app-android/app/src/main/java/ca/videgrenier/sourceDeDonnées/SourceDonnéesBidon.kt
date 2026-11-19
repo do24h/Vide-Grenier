@@ -6,6 +6,8 @@ import ca.videgrenier.domaine.entité.Publication
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import ca.videgrenier.domaine.entité.Portefeuille
+import ca.videgrenier.domaine.entité.Utilisateur
 
 class SourceDonnéesBidon(
     private val optionsPublication: OptionsPublication,
@@ -20,6 +22,20 @@ class SourceDonnéesBidon(
     private val identifiantsFavoris = mutableSetOf<Long>()
 
     private val identifiantsPanier = mutableSetOf<Long>()
+
+
+    private val utilisateurs = listOf(
+        Utilisateur(
+            identifiant = 1,
+            prenom = nomVendeur,
+            photo = null,
+            modeVacances = false
+        )
+    )
+
+    private val portefeuilles = mutableListOf(
+        Portefeuille(utilisateurId = 1, solde = 48.0)
+    )
 
     /** Retourne les articles, triés par prix si demandé. */
     public override suspend fun listerArticles(
@@ -160,6 +176,21 @@ class SourceDonnéesBidon(
             )
 
             articles.add(0, nouvelArticle)
+        }
+
+
+        /** Retourne l'utilisateur correspondant (GET /utilisateurs/{utilisateurId}). */
+        public override suspend fun obtenirUtilisateur(identifiant: Long): Utilisateur {
+            delay(200)
+            return utilisateurs.first { utilisateur -> utilisateur.identifiant == identifiant }
+        }
+
+        /** Retourne le portefeuille de l'utilisateur (GET /utilisateurs/{utilisateurId}/portefeuille). */
+        public override suspend fun obtenirPortefeuille(utilisateurId: Long): Portefeuille {
+            delay(200)
+            return verrou.withLock {
+                portefeuilles.first { portefeuille -> portefeuille.utilisateurId == utilisateurId }
+            }
         }
     }
 }

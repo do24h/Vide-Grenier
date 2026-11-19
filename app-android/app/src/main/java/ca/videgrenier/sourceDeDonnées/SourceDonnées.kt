@@ -3,6 +3,8 @@ package ca.videgrenier.sourceDeDonnées
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.OptionsPublication
 import ca.videgrenier.domaine.entité.Publication
+import ca.videgrenier.domaine.entité.Portefeuille
+import ca.videgrenier.domaine.entité.Utilisateur
 /**
  * Source des données de l'application : articles, favoris, panier et publication.
  * Les Présentateurs et les modèles ne connaissent que cette interface.
@@ -38,4 +40,11 @@ interface SourceDonnées  {
 
     /** Ajoute l'article publié au catalogue. */
     suspend fun publierArticle(publication: Publication)
+
+
+    /** Retourne l'utilisateur correspondant (GET /utilisateurs/{utilisateurId}). */
+    suspend fun obtenirUtilisateur(identifiant: Long): Utilisateur
+
+    /** Retourne le portefeuille de l'utilisateur (GET /utilisateurs/{utilisateurId}/portefeuille). */
+    suspend fun obtenirPortefeuille(utilisateurId: Long): Portefeuille
 }

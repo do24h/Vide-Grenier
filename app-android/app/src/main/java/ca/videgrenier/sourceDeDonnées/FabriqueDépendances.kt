@@ -17,10 +17,15 @@ import ca.videgrenier.présentation.publication.ContratPublication
 import ca.videgrenier.présentation.publication.PresentateurPublication
 import ca.videgrenier.présentation.modèle.ModèlePanier
 import ca.videgrenier.présentation.modèle.ModelePanierStandard
+import ca.videgrenier.présentation.modèle.ModèleProfil
+import ca.videgrenier.présentation.modèle.ModèleProfilStandard
 
 object FabriqueDépendances {
 
     private const val UTILISER_SOURCE_LOCALE = true
+
+
+    private const val identifiantUtilisateurConnecté = 1L
 
     lateinit var sourceDonnees: SourceDonnées
         private set
@@ -32,6 +37,10 @@ object FabriqueDépendances {
         private set
 
     lateinit var modèlePanier: ModèlePanier
+        private set
+
+
+    lateinit var modèleProfil: ModèleProfil
         private set
 
     /** Initialise une seule source partagée avec les textes des ressources. */
@@ -83,6 +92,7 @@ object FabriqueDépendances {
         modèleFavoris = ModèleFavorisStandard(sourceDonnees)
         modèleCatalogue = ModèleCatalogueStandard(sourceDonnees)
         modèlePanier = ModelePanierStandard(sourceDonnees)
+        modèleProfil = ModèleProfilStandard(sourceDonnees, identifiantUtilisateurConnecté)
     }
 
     /** Crée le Présentateur Favoris avec le modèle partagé et ses répartiteurs. */
