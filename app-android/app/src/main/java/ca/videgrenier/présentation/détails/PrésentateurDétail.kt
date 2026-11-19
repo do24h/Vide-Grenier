@@ -1,8 +1,8 @@
 package ca.videgrenier.présentation.détails
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.présentation.modèle.ModèleArticleDétail
-import ca.videgrenier.présentation.modèle.ModeleDetail
+import ca.videgrenier.domaine.entité.ModèleArticleDétail
+import ca.videgrenier.présentation.modèle.ModèleDetail
 import ca.videgrenier.présentation.modèle.ResultatArticle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +15,8 @@ import java.util.Locale
  * Présentateur de l'écran de détail : fait le lien entre la vue et le modèle.
  */
 class PrésentateurDétail(
-    private val modele: ModeleDetail,
+    private val modele: ModèleDetail,
+    private val titresArticlesFictifs: List<String>,
     private val messageArticleIntrouvable: String,
     private val messageAjoutPanier: String,
     private val formatAttributs: String,
@@ -27,32 +28,34 @@ class PrésentateurDétail(
     private val formatPrix: String
 ) : ContratDétail.Presentateur {
 
-    private var portee =
+    private var portée =
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var vue: ContratDétail.Vue? = null
     private var identifiantArticle = 0L
 
-    /** Associe la vue et renouvelle les tâches du Présentateur. */
-    override fun attacherVue(vue: ContratDétail.Vue) {
-        portee.cancel()
-        portee = CoroutineScope(
-            SupervisorJob() + Dispatchers.Main.immediate
-        )
+    /**
+     * Associe la vue au présentateur et renouvelle les tâches.
+     */
+    public override fun attacherVue(vue: ContratDétail.Vue) {
+        portée.cancel()
+        portée = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         this.vue = vue
     }
 
-    /** Récupère l'identifiant demandé et charge l'article. */
-    override fun demarrer() {
+    /**
+     * Récupère l'identifiant demandé et charge l'article.
+     */
+    public override fun demarrer() {
         val vueActuelle = vue ?: return
         identifiantArticle = vueActuelle.obtenirIdentifiantArticleDemande()
         afficherArticleCourant()
     }
 
     /**
-     * Charge l'article courant et l'affiche. Si l'article n'existe pas, affiche un message et ferme l'écran.
+     * Charge l'article courant et demande à la vue de l'afficher.
      */
-    fun afficherArticleCourant() {
-        portee.launch {
+    public fun afficherArticleCourant() {
+        portée.launch {
             when (val resultat = modele.obtenirArticle(identifiantArticle)) {
                 is ResultatArticle.Trouve -> {
                     vue?.afficherArticle(construireDetail(resultat.article))
@@ -67,14 +70,16 @@ class PrésentateurDétail(
     }
 
     /**
-     * Transforme un article en textes prêts à afficher.
+     * Transforme un article en informations prêtes à afficher.
      */
-    suspend fun construireDetail(article: Article): ModèleArticleDétail =
+    public suspend fun construireDetail(
+        article: Article
+    ): ModèleArticleDétail =
         ModèleArticleDétail(
-            titre = article.titre,
+            titre = obtenirTitreAffiché(article),
             prix = formaterPrix(article.prix),
             attributs = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatAttributs,
                 article.taille,
                 article.etat,
@@ -83,19 +88,19 @@ class PrésentateurDétail(
             ),
             description = article.description,
             dimensions = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatDimensions,
                 article.largeurCm,
                 article.longueurCm
             ),
             livraison = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatLivraison,
                 article.quartier,
                 formaterPrix(article.prixLivraison)
             ),
             vendeur = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatVendeur,
                 article.vendeur
             ),
@@ -108,45 +113,65 @@ class PrésentateurDétail(
         )
 
     /**
-     * Formate un montant en dollars canadiens, par exemple « 12,00 $ ».
+     * Retourne le titre traduit pour un article fictif ou son titre d'origine.
      */
-    fun formaterPrix(montant: Double): String =
-        String.format(Locale.CANADA_FRENCH, formatPrix, montant)
+    public fun obtenirTitreAffiché(article: Article): String {
+        val indice = article.identifiant - 1L
 
-    /** Ajoute l'article courant au panier et confirme son ajout. */
-    override fun acheter() {
-        portee.launch {
+        return if (indice >= 0L && indice < titresArticlesFictifs.size) {
+            titresArticlesFictifs[indice.toInt()]
+        } else {
+            article.titre
+        }
+    }
+
+    /**
+     * Formate un prix selon la langue du téléphone.
+     */
+    public fun formaterPrix(montant: Double): String =
+        String.format(Locale.getDefault(), formatPrix, montant)
+
+    /**
+     * Ajoute l'article courant au panier et confirme son ajout.
+     */
+    public override fun acheter() {
+        portée.launch {
             modele.ajouterAuPanier(identifiantArticle)
             vue?.afficherMessage(messageAjoutPanier)
         }
     }
 
-    /** Ajoute ou retire un favori et actualise le détail. */
-    override fun basculerFavori() {
-        portee.launch {
+    /**
+     * Ajoute ou retire un favori, puis actualise le détail.
+     */
+    public override fun basculerFavori() {
+        portée.launch {
             modele.basculerFavori(identifiantArticle)
             afficherArticleCourant()
         }
     }
 
     /**
-     * Demande à la vue d'ouvrir le courriel du vendeur. Ne fait rien si l'article n'existe pas.
+     * Demande à la vue d'écrire au vendeur de l'article.
      */
-    override fun contacterVendeur() {
-        portee.launch {
+    public override fun contacterVendeur() {
+        portée.launch {
             val resultat = modele.obtenirArticle(identifiantArticle)
+
             if (resultat is ResultatArticle.Trouve) {
                 vue?.ouvrirCourrielVendeur(
                     resultat.article.courrielVendeur,
-                    resultat.article.titre
+                    obtenirTitreAffiché(resultat.article)
                 )
             }
         }
     }
 
-    /** Annule les tâches et libère la référence à la vue. */
-    override fun detacherVue() {
-        portee.cancel()
+    /**
+     * Annule les tâches en cours et libère la référence à la vue.
+     */
+    public override fun detacherVue() {
+        portée.cancel()
         vue = null
     }
 }

@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Vide Grenier</string>
+    <string name="nav_catalog">Clothes</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_publish">Sell</string>
+    <string name="nav_cart">Cart</string>
+    <string name="nav_search">Search</string>
+    <string name="feature_next_sprint">Planned for a future sprint</string>
+
     <string name="titre_favoris">My favorites</string>
     <string name="sous_titre_favoris">Items you like</string>
-    <string name="message_favoris_vides">You have no favorites yet.</string>
+    <string name="message_favoris_vides">You have no favorite items yet.</string>
     <string name="description_image_article">Item photo</string>
     <string name="indication_baisse_prix">Simulated price drop</string>
     <string name="description_retirer_favori">Remove from favorites</string>
@@ -12,12 +20,92 @@
     <string name="description_retirer_article_favori">Remove %1$s from favorites</string>
     <string name="description_profil">Profile</string>
 
-    <string name="app_name">Vide Grenier</string>
-    <string name="nav_catalog">Clothes</string>
-    <string name="nav_favorites">Favorites</string>
-    <string name="nav_publish">Sell</string>
-    <string name="nav_cart">Cart</string>
-    <string name="nav_search">Search</string>
-    <string name="feature_next_sprint">Planned for a future sprint</string>
+    <string name="detail_description_photo">Item photo</string>
+    <string name="detail_mis_en_ligne">Posted 2 days ago</string>
+    <string name="detail_bouton_acheter">Buy</string>
+    <string name="detail_titre_description">Description</string>
+    <string name="detail_titre_mesures">Measurements</string>
+    <string name="detail_titre_remise">Pickup and delivery</string>
+    <string name="detail_bouton_contacter">Contact</string>
+    <string name="detail_courriel_sujet">Question about: %1$s</string>
+    <string name="detail_description_avatar_vendeur">Seller avatar</string>
+    <string name="detail_courriel_aucune_application">No email app is installed.</string>
+    <string name="detail_article_introuvable">Item not found</string>
+    <string name="detail_confirmation_panier">Item added to cart. Simulated purchase, no payment.</string>
+    <string name="detail_format_attributs">Size: %1$s  •  Condition: %2$s\nGender: %3$s  •  Brand: %4$s</string>
+    <string name="detail_format_dimensions">Width: %1$d cm  •  Length: %2$d cm</string>
+    <string name="detail_format_livraison">Pickup: %1$s, Montréal\nDelivery: %2$s (simulated)</string>
+    <string name="detail_format_vendeur">%1$s · 4.8 / 5 (12 reviews)</string>
+    <string name="detail_retirer_favori">Remove from favorites</string>
+    <string name="detail_ajouter_favori">Add to favorites</string>
+    <string name="detail_format_prix">$%1$.2f</string>
+
+    <string name="titre_nouvelle_publication">New listing</string>
+    <string name="publication_photos">Photos</string>
+    <string name="publication_ajouter_photos">Add photos</string>
+    <string name="publication_description_ajouter_photos">Select a photo for the item</string>
+    <string name="publication_aucune_photo">No photo selected</string>
+    <string name="publication_photo_selectionnee">Selected photo: %1$s</string>
+    <string name="publication_presentation_article">Item details</string>
+    <string name="publication_titre">Title</string>
+    <string name="publication_description">Description</string>
+    <string name="publication_prix">Price</string>
+    <string name="publication_details_article">Item information</string>
+    <string name="publication_categorie">Category</string>
+    <string name="publication_taille">Size</string>
+    <string name="publication_etat">Condition</string>
+    <string name="publication_marque">Brand</string>
+    <string name="publication_genre">Gender</string>
+    <string name="publication_bouton_publier">Post item</string>
+    <string name="publication_erreur_titre">A title is required.</string>
+    <string name="publication_erreur_description">A description is required.</string>
+    <string name="publication_erreur_prix">Enter a valid positive price.</string>
+    <string name="publication_erreur_photos">Add at least one photo.</string>
+    <string name="publication_max_photos">You can add up to 5 photos.</string>
+    <string name="publication_limite_photos">Maximum 5 photos, without duplicates.</string>
+    <string name="publication_nombre_photos">%1$d/5 photos selected</string>
+    <string name="publication_description_photo_numero">Photo %1$d</string>
+    <string name="publication_supprimer_photo_numero">Delete photo %1$d</string>
+    <string name="publication_symbole_supprimer">×</string>
+    <string name="publication_photo_doublon">This photo has already been selected.</string>
+    <string name="publication_photo_invalide">This photo is invalid.</string>
+
+    <string name="publication_marque_par_defaut">No brand</string>
+    <string name="publication_vendeur_actuel">You</string>
     <string name="erreur_operation_favoris">Something went wrong with your favorites.</string>
+
+    <string-array name="articles_fictifs_titres">
+        <item>Ribbed T-shirt</item>
+        <item>Terracotta T-shirt</item>
+        <item>Seasonal top</item>
+        <item>Casual T-shirt</item>
+        <item>Lightweight top</item>
+        <item>Classic T-shirt</item>
+    </string-array>
+    <string-array name="publication_categories">
+        <item>Tops</item>
+        <item>Pants</item>
+        <item>Dresses</item>
+        <item>Accessories</item>
+    </string-array>
+    <string-array name="publication_tailles">
+        <item>XS</item>
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
+    <string-array name="publication_etats">
+        <item>New</item>
+        <item>Very good</item>
+        <item>Good</item>
+    </string-array>
+    <string-array name="publication_genres">
+        <item>Women</item>
+        <item>Men</item>
+        <item>Unisex</item>
+    </string-array>
+
+    <string name="catalogue_titre">Vide Grenier</string>
+    <string name="catalogue_profil">Profile</string>
 </resources>
