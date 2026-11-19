@@ -19,6 +19,8 @@ import ca.videgrenier.présentation.modèle.ModèlePanier
 import ca.videgrenier.présentation.modèle.ModelePanierStandard
 import ca.videgrenier.présentation.modèle.ModèleProfil
 import ca.videgrenier.présentation.modèle.ModèleProfilStandard
+import ca.videgrenier.présentation.profil.ContratProfil
+import ca.videgrenier.présentation.profil.PrésentateurProfil
 
 object FabriqueDépendances {
 
@@ -127,6 +129,18 @@ object FabriqueDépendances {
         PresentateurPublication(
             vue = vue,
             modèlePublication = ModèlePublicationStandard(sourceDonnees),
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+
+
+    /** Crée le Présentateur Profil avec le modèle partagé et ses répartiteurs. */
+    public fun créerPrésentateurProfil(
+        vue: ContratProfil.Vue
+    ): ContratProfil.Presentateur =
+        PrésentateurProfil(
+            vue = vue,
+            modèleProfil = modèleProfil,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
