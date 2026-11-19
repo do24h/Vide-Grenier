@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
 import ca.videgrenier.databinding.ElementArticleCatalogueBinding
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
-import java.util.Locale
+import java.text.NumberFormat
 
 class AdaptateurCatalogue(
     private val presentateur: ContratCatalogue.Presentateur
@@ -65,10 +65,16 @@ class AdaptateurCatalogue(
                 article.taille
             )
 
-            prixArticle.text = String.format(
-                Locale.CANADA_FRENCH,
-                contexte.getString(R.string.catalogue_prix),
-                article.prix
+            val formatNombre = NumberFormat.getNumberInstance(
+                contexte.resources.configuration.locales[0]
+            ).apply {
+                minimumFractionDigits = 2
+                maximumFractionDigits = 2
+            }
+
+            prixArticle.text = contexte.getString(
+                R.string.catalogue_prix,
+                formatNombre.format(article.prix)
             )
 
             quartierArticle.text = article.quartier

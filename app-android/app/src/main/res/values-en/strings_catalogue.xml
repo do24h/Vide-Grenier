@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalogue_bouton_tri">Filter &amp; sort</string>
+    <string name="catalogue_bouton_panier">Add to cart</string>
+    <string name="catalogue_ajouter_favori">Add to favorites</string>
+    <string name="catalogue_retirer_favori">Remove from favorites</string>
+    <string name="catalogue_photo_generique">Item photo</string>
+    <string name="catalogue_description_photo">Photo of %1$s</string>
+    <string name="catalogue_taille">Size: %1$s</string>
+    <string name="catalogue_prix">$%1$s</string>
+    <string name="catalogue_profil">Profile</string>
+    <string name="catalogue_bouton_panier_ajoute">Added</string>
+</resources>
