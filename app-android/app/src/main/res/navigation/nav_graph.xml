@@ -51,4 +51,9 @@
             app:destination="@id/detailFragment" />
     </fragment>
 
+    <fragment
+        android:id="@+id/profilFragment"
+        android:name="ca.videgrenier.présentation.profil.FragmentProfil"
+        android:label="@string/profil_titre" />
+
 </navigation>

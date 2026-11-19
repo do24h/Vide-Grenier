@@ -9,6 +9,9 @@ import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentProfilBinding
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
 
 /**
  * Écran Profil : affiche ce que le Présentateur demande et lui transmet les choix de l'utilisateur.
@@ -112,10 +115,19 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
     public override fun ouvrirModeVacances() = Unit
 
     /**
-     * Ouvrira les paramètres ; la destination est ajoutée par la tâche de navigation.
+     * Ouvre le réglage de langue de l'application dans Android, ou le réglage de langue du téléphone avant Android 13.
      */
-    public override fun ouvrirParametres() = Unit
-
+    public override fun ouvrirParametres() {
+        val intention = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Intent(
+                Settings.ACTION_APP_LOCALE_SETTINGS,
+                Uri.fromParts("package", requireContext().packageName, null)
+            )
+        } else {
+            Intent(Settings.ACTION_LOCALE_SETTINGS)
+        }
+        startActivity(intention)
+    }
     /**
      * Libère le Présentateur et la liaison avec la vue.
      */
