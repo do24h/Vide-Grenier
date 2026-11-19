@@ -10,19 +10,36 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
-import ca.videgrenier.présentation.modèle.ModeleDetailStandard
 import ca.videgrenier.présentation.modèle.ModèleArticleDétail
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
 /**
  * Écran de détail d'un article : affiche ce que le présentateur demande et lui transmet les actions de l'utilisateur.
  */
-class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
+class FragmentDétail :
+    Fragment(R.layout.fragment_detail),
+    ContratDétail.Vue {
 
     private var liaison: FragmentDetailBinding? = null
-    private val presentateur: ContratDétail.Presentateur by lazy {
-        PrésentateurDétail(
-            modele = ModeleDetailStandard(FabriqueDépendances.sourceDonnees),
+    private var presentateur: ContratDétail.Presentateur? = null
+
+    companion object {
+
+        /**
+         * Clé de l'argument qui transporte l'identifiant de l'article à afficher.
+         */
+        const val CLE_IDENTIFIANT_ARTICLE = "articleId"
+    }
+
+    /**
+     * Crée le présentateur, branche les boutons et démarre le chargement de l'article.
+     */
+    public override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val liaisonCreee = FragmentDetailBinding.bind(view)
+        val presentateurCree = FabriqueDépendances.créerPrésentateurDétail(
+            vue = this,
             messageArticleIntrouvable = getString(
                 R.string.detail_article_introuvable
             ),
@@ -51,39 +68,34 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
                 R.string.detail_format_prix
             )
         )
-    }
 
-    companion object {
-
-        /**
-         * Clé de l'argument qui transporte l'identifiant de l'article à afficher.
-         */
-        const val CLE_IDENTIFIANT_ARTICLE = "articleId"
-    }
-
-    /**
-     * Relie la vue au présentateur, branche les boutons et démarre le chargement de l'article.
-     */
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val liaisonCreee = FragmentDetailBinding.bind(view)
         liaison = liaisonCreee
-        presentateur.attacherVue(this)
-        liaisonCreee.boutonAcheter.setOnClickListener { presentateur.acheter() }
-        liaisonCreee.boutonFavori.setOnClickListener { presentateur.basculerFavori() }
-        liaisonCreee.boutonContacter.setOnClickListener { presentateur.contacterVendeur() }
-        presentateur.demarrer()
+        presentateur = presentateurCree
+        presentateurCree.attacherVue(this)
+
+        liaisonCreee.boutonAcheter.setOnClickListener {
+            presentateurCree.acheter()
+        }
+        liaisonCreee.boutonFavori.setOnClickListener {
+            presentateurCree.basculerFavori()
+        }
+        liaisonCreee.boutonContacter.setOnClickListener {
+            presentateurCree.contacterVendeur()
+        }
+
+        presentateurCree.demarrer()
     }
 
     /**
      * Retourne l'identifiant de l'article reçu en argument de l'écran.
      */
-    override fun obtenirIdentifiantArticleDemande(): Long =
+    public override fun obtenirIdentifiantArticleDemande(): Long =
         requireArguments().getLong(CLE_IDENTIFIANT_ARTICLE)
 
     /**
      * Affiche les informations de l'article et sa photo.
      */
-    override fun afficherArticle(article: ModèleArticleDétail) {
+    public override fun afficherArticle(article: ModèleArticleDétail) {
         liaison?.apply {
             titre.text = article.titre
             prix.text = article.prix
@@ -99,14 +111,16 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
     }
 
     /**
-     * Affiche la photo de l'article, ou l'illustration par défaut si elle est absente ou illisible.
+     * Affiche la photo, ou l'illustration par défaut si elle est absente ou illisible.
      */
-    fun afficherPhoto(photoUri: String?) {
+    public fun afficherPhoto(photoUri: String?) {
         val imagePhoto = liaison?.photo ?: return
         imagePhoto.setImageResource(R.drawable.photo_chemise)
+
         if (photoUri.isNullOrBlank()) {
             return
         }
+
         try {
             imagePhoto.setImageURI(Uri.parse(photoUri))
             if (imagePhoto.drawable == null) {
@@ -120,38 +134,48 @@ class FragmentDétail : Fragment(R.layout.fragment_detail), ContratDétail.Vue {
     /**
      * Affiche un message court à l'utilisateur.
      */
-    override fun afficherMessage(message: String) {
+    public override fun afficherMessage(message: String) {
         Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
     }
 
     /**
      * Ouvre l'application de courriel avec un message adressé au vendeur.
      */
-    override fun ouvrirCourrielVendeur(courriel: String, titreArticle: String) {
+    public override fun ouvrirCourrielVendeur(
+        courriel: String,
+        titreArticle: String
+    ) {
         val intention = Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.parse("mailto:")
             putExtra(Intent.EXTRA_EMAIL, arrayOf(courriel))
-            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.detail_courriel_sujet, titreArticle))
+            putExtra(
+                Intent.EXTRA_SUBJECT,
+                getString(R.string.detail_courriel_sujet, titreArticle)
+            )
         }
+
         try {
             startActivity(intention)
         } catch (exception: ActivityNotFoundException) {
-            afficherMessage(getString(R.string.detail_courriel_aucune_application))
+            afficherMessage(
+                getString(R.string.detail_courriel_aucune_application)
+            )
         }
     }
 
     /**
      * Ferme l'écran et revient à l'écran précédent.
      */
-    override fun fermerEcran() {
+    public override fun fermerEcran() {
         findNavController().popBackStack()
     }
 
     /**
-     * Libère la liaison avec la vue pour éviter une fuite de mémoire, après avoir détaché le présentateur.
+     * Détache le présentateur et libère la liaison avec la vue.
      */
-    override fun onDestroyView() {
-        presentateur.detacherVue()
+    public override fun onDestroyView() {
+        presentateur?.detacherVue()
+        presentateur = null
         liaison = null
         super.onDestroyView()
     }

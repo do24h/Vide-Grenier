@@ -21,7 +21,7 @@ sealed class ResultatArticle {
 /**
  * Règles de l'écran de détail : obtenir un article.
  */
-interface ModeleDetail {
+interface ModèleDetail {
 
     /**
      * Retourne l'article correspondant à l'identifiant, ou [ResultatArticle.Introuvable] s'il n'existe pas.
