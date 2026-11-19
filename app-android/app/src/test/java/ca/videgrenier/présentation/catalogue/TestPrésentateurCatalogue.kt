@@ -1,0 +1,303 @@
+package ca.videgrenier.présentation.catalogue
+
+import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.présentation.modèle.ArticleCatalogue
+import ca.videgrenier.présentation.modèle.CritereClassement
+import ca.videgrenier.présentation.modèle.ModèleCatalogue
+import ca.videgrenier.présentation.modèle.ModèleFavoris
+import ca.videgrenier.présentation.modèle.ModèlePanier
+import ca.videgrenier.présentation.modèle.OrdrePrix
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.coroutines.ContinuationInterceptor
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TestPrésentateurCatalogue {
+
+    /** Crée un article de démonstration avec les valeurs utiles aux tests. */
+    fun créerArticle(identifiant: Long, titre: String, prix: Double): ArticleCatalogue =
+        ArticleCatalogue(
+            article = Article(
+                identifiant = identifiant,
+                titre = titre,
+                prix = prix,
+                taille = "M",
+                categorie = "Hauts",
+                etat = "Bon",
+                marque = "Simons",
+                genre = "Femme",
+                description = "Description",
+                vendeur = "Camille",
+                quartier = "Rosemont",
+                largeurCm = 40,
+                longueurCm = 60,
+                prixLivraison = 5.0
+            ),
+            estFavori = false,
+            aBaisseDePrix = false,
+            estDansPanier = false
+        )
+
+    /** Vérifie que la vue affiche les articles fournis par le modèle. */
+    @Test
+    fun `étant donné des articles lorsque le catalogue se charge alors la vue les affiche`() = runTest {
+        val articles = listOf(créerArticle(1L, "Veste", 30.0), créerArticle(2L, "Robe", 25.0))
+        val environnement = EnvironnementCatalogue(this, articles)
+
+        environnement.présentateur.chargerArticles()
+        advanceUntilIdle()
+
+        assertEquals(listOf(articles), environnement.vue.listesAffichées)
+        assertEquals(listOf(false), environnement.vue.étatsClassement)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que la vue reçoit une liste vide quand le modèle n'a aucun article. */
+    @Test
+    fun `étant donné aucun article lorsque le catalogue se charge alors la vue reçoit une liste vide`() = runTest {
+        val environnement = EnvironnementCatalogue(this, emptyList())
+
+        environnement.présentateur.chargerArticles()
+        advanceUntilIdle()
+
+        assertEquals(listOf(emptyList<ArticleCatalogue>()), environnement.vue.listesAffichées)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que le modèle est appelé sur le répartiteur d'arrière-plan et la vue seulement après. */
+    @Test
+    fun `étant donné un chargement lorsque les tâches ne sont pas exécutées alors rien n'est affiché et le modèle tourne en arrière-plan`() = runTest {
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle(1L, "Veste", 30.0)))
+
+        environnement.présentateur.chargerArticles()
+
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(environnement.répartiteurArrièrePlan),
+            environnement.modèleCatalogue.répartiteursUtilisés
+        )
+        assertEquals(1, environnement.vue.listesAffichées.size)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que le critère choisi est transmis au modèle et que le classement est indiqué comme actif. */
+    @Test
+    fun `étant donné le catalogue lorsque l'on classe par taille alors le modèle reçoit le critère et le classement est actif`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+
+        environnement.présentateur.classerPar(CritereClassement.TAILLE)
+        advanceUntilIdle()
+
+        assertEquals(listOf<CritereClassement?>(CritereClassement.TAILLE), environnement.modèleCatalogue.critèresReçus)
+        assertEquals(listOf<OrdrePrix?>(null), environnement.modèleCatalogue.ordresReçus)
+        assertEquals(listOf(true), environnement.vue.étatsClassement)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que trier les prix garde le critère de classement déjà choisi. */
+    @Test
+    fun `étant donné un classement par marque lorsque l'on trie les prix alors le critère est conservé`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+
+        environnement.présentateur.classerPar(CritereClassement.MARQUE)
+        advanceUntilIdle()
+        environnement.présentateur.trierPrix(OrdrePrix.DECROISSANT)
+        advanceUntilIdle()
+
+        assertEquals(CritereClassement.MARQUE, environnement.modèleCatalogue.critèresReçus.last())
+        assertEquals(OrdrePrix.DECROISSANT, environnement.modèleCatalogue.ordresReçus.last())
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que la réinitialisation retire le classement et le tri des prix. */
+    @Test
+    fun `étant donné un classement et un tri lorsque l'on réinitialise alors le modèle ne reçoit plus rien et le classement est inactif`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+
+        environnement.présentateur.classerPar(CritereClassement.GENRE)
+        environnement.présentateur.trierPrix(OrdrePrix.CROISSANT)
+        advanceUntilIdle()
+        environnement.présentateur.reinitialiserClassement()
+        advanceUntilIdle()
+
+        assertEquals(null, environnement.modèleCatalogue.critèresReçus.last())
+        assertEquals(null, environnement.modèleCatalogue.ordresReçus.last())
+        assertEquals(false, environnement.vue.étatsClassement.last())
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que le choix d'un article ouvre son détail. */
+    @Test
+    fun `étant donné un article lorsque l'on le choisit alors la vue ouvre son détail`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+
+        environnement.présentateur.choisirArticle(7L)
+
+        assertEquals(listOf(7L), environnement.vue.détailsOuverts)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que le favori est basculé par le modèle des favoris, puis que le catalogue est rechargé. */
+    @Test
+    fun `étant donné un article lorsque l'on bascule son favori alors le modèle des favoris le reçoit et la grille est rechargée`() = runTest {
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle(3L, "Jupe", 18.0)))
+
+        environnement.présentateur.basculerFavori(3L)
+        advanceUntilIdle()
+
+        assertEquals(listOf(3L), environnement.modèleFavoris.favorisBasculés)
+        assertEquals(1, environnement.vue.listesAffichées.size)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que l'ajout au panier passe par le modèle du panier et garde le classement choisi. */
+    @Test
+    fun `étant donné un classement lorsque l'on ajoute au panier alors le modèle du panier le reçoit et le classement est conservé`() = runTest {
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle(4L, "Chemise", 22.0)))
+
+        environnement.présentateur.classerPar(CritereClassement.CATEGORIE)
+        advanceUntilIdle()
+        environnement.présentateur.ajouterAuPanier(4L)
+        advanceUntilIdle()
+
+        assertEquals(listOf(4L), environnement.modèlePanier.articlesAjoutés)
+        assertEquals(CritereClassement.CATEGORIE, environnement.modèleCatalogue.critèresReçus.last())
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie qu'aucune tâche n'appelle la vue après son détachement. */
+    @Test
+    fun `étant donné un chargement en cours lorsque la vue est détachée alors la vue ne reçoit rien`() = runTest {
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle(1L, "Veste", 30.0)))
+
+        environnement.présentateur.chargerArticles()
+        environnement.présentateur.detacherVue()
+        advanceUntilIdle()
+
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        assertTrue(environnement.vue.étatsClassement.isEmpty())
+    }
+}
+
+/**
+ * Réunit le Présentateur, ses faux objets et deux répartiteurs de test qui partagent la même horloge.
+ */
+class EnvironnementCatalogue(portéeTest: TestScope, articles: List<ArticleCatalogue> = emptyList()) {
+    val répartiteurPrincipal = StandardTestDispatcher(portéeTest.testScheduler)
+    val répartiteurArrièrePlan = StandardTestDispatcher(portéeTest.testScheduler)
+    val vue = FausseVueCatalogue()
+    val modèleCatalogue = FauxModèleCatalogue(articles)
+    val modèleFavoris = FauxModèleFavoris()
+    val modèlePanier = FauxModèlePanier()
+    val présentateur = PrésentateurCatalogue(
+        vue = vue,
+        modèleCatalogue = modèleCatalogue,
+        modèleFavoris = modèleFavoris,
+        modèlePanier = modèlePanier,
+        répartiteurPrincipal = répartiteurPrincipal,
+        répartiteurArrièrePlan = répartiteurArrièrePlan
+    )
+}
+
+/**
+ * Fausse vue qui retient tous les appels reçus du Présentateur.
+ */
+class FausseVueCatalogue : ContratCatalogue.Vue {
+    val listesAffichées = mutableListOf<List<ArticleCatalogue>>()
+    val étatsClassement = mutableListOf<Boolean>()
+    val détailsOuverts = mutableListOf<Long>()
+
+    /** Retient la liste d'articles affichée. */
+    public override fun afficherArticles(articles: List<ArticleCatalogue>) {
+        listesAffichées.add(articles)
+    }
+
+    /** Retient l'identifiant de l'article dont le détail est ouvert. */
+    public override fun ouvrirDetailArticle(identifiant: Long) {
+        détailsOuverts.add(identifiant)
+    }
+
+    /** Retient si un classement est actif. */
+    public override fun afficherClassementActif(actif: Boolean) {
+        étatsClassement.add(actif)
+    }
+}
+
+/**
+ * Faux modèle du catalogue qui retourne des articles choisis et retient les critères et les répartiteurs reçus.
+ */
+class FauxModèleCatalogue(val articles: List<ArticleCatalogue>) : ModèleCatalogue {
+    val critèresReçus = mutableListOf<CritereClassement?>()
+    val ordresReçus = mutableListOf<OrdrePrix?>()
+    val répartiteursUtilisés = mutableListOf<ContinuationInterceptor?>()
+
+    /** Retient le critère, l'ordre et le répartiteur, puis retourne les articles prévus. */
+    public override suspend fun listerArticles(
+        critere: CritereClassement?,
+        ordrePrix: OrdrePrix?
+    ): List<ArticleCatalogue> {
+        critèresReçus.add(critere)
+        ordresReçus.add(ordrePrix)
+        répartiteursUtilisés.add(currentCoroutineContext()[ContinuationInterceptor])
+        return articles
+    }
+
+    /** Indique qu'aucun article n'a de baisse de prix. */
+    public override fun aBaisseDePrix(article: Article): Boolean = false
+}
+
+/**
+ * Faux modèle des favoris qui retient les articles basculés.
+ */
+class FauxModèleFavoris : ModèleFavoris {
+    val favorisBasculés = mutableListOf<Long>()
+
+    /** Indique qu'aucun article n'est favori. */
+    public override suspend fun estFavori(identifiant: Long): Boolean = false
+
+    /** Retient l'article basculé et indique qu'il est maintenant favori. */
+    public override suspend fun basculerFavori(identifiant: Long): Boolean {
+        favorisBasculés.add(identifiant)
+        return true
+    }
+
+    /** Retourne une liste de favoris vide. */
+    public override suspend fun listerFavoris(): List<Article> = emptyList()
+
+    /** Ne fait rien : le catalogue ne retire pas de favori directement. */
+    public override suspend fun retirerFavori(identifiant: Long) = Unit
+
+    /** Indique qu'aucun article n'a de baisse de prix. */
+    public override fun aBaisseDePrix(article: Article): Boolean = false
+}
+
+/**
+ * Faux modèle du panier qui retient les articles ajoutés.
+ */
+class FauxModèlePanier : ModèlePanier {
+    val articlesAjoutés = mutableListOf<Long>()
+
+    /** Retient l'article ajouté au panier. */
+    public override suspend fun ajouterAuPanier(identifiant: Long) {
+        articlesAjoutés.add(identifiant)
+    }
+
+    /** Ne fait rien : le catalogue ne retire pas d'article du panier. */
+    public override suspend fun retirerDuPanier(identifiant: Long) = Unit
+
+    /** Retourne un panier vide. */
+    public override suspend fun listerPanier(): List<Article> = emptyList()
+
+    /** Retourne un total nul. */
+    public override suspend fun calculerTotal(): Double = 0.0
+}
