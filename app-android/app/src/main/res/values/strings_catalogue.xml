@@ -11,4 +11,5 @@
     <string name="catalogue_titre">Vide Grenier</string>
     <string name="catalogue_profil">Profil</string>
     <string name="catalogue_bouton_panier_ajoute">Ajouté</string>
+    <string name="catalogue_baisse_prix">Prix en baisse</string>
 </resources>
