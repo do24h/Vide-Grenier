@@ -2,7 +2,6 @@ package ca.videgrenier.présentation.catalogue
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -14,6 +13,9 @@ import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import android.content.res.ColorStateList
 import android.graphics.Color
 import com.google.android.material.color.MaterialColors
+import android.widget.PopupMenu
+import ca.videgrenier.présentation.modèle.CritereClassement
+import ca.videgrenier.présentation.modèle.OrdrePrix
 
 class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogue.Vue {
 
@@ -39,9 +41,34 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
 
         liaisonCreee.listeArticles.layoutManager = GridLayoutManager(requireContext(), nombreColonnes)
         liaisonCreee.listeArticles.adapter = adaptateurCree
-        liaisonCreee.boutonTri.setOnClickListener { presentateurCree.basculerTriParPrix() }
+        liaisonCreee.boutonTri.setOnClickListener { ouvrirMenuClassement() }
 
         presentateurCree.chargerArticles()
+    }
+
+    /**
+     * Ouvre le menu déroulant du classement et transmet l'option choisie au Présentateur.
+     */
+    public fun ouvrirMenuClassement() {
+        val bouton = liaison?.boutonTri ?: return
+        val presentateurActuel = presentateur ?: return
+        PopupMenu(requireContext(), bouton).apply {
+            menuInflater.inflate(R.menu.menu_classement_catalogue, menu)
+            setOnMenuItemClickListener { option ->
+                when (option.itemId) {
+                    R.id.classerCategorie -> presentateurActuel.classerPar(CritereClassement.CATEGORIE)
+                    R.id.classerTaille -> presentateurActuel.classerPar(CritereClassement.TAILLE)
+                    R.id.classerMarque -> presentateurActuel.classerPar(CritereClassement.MARQUE)
+                    R.id.classerGenre -> presentateurActuel.classerPar(CritereClassement.GENRE)
+                    R.id.prixCroissant -> presentateurActuel.trierPrix(OrdrePrix.CROISSANT)
+                    R.id.prixDecroissant -> presentateurActuel.trierPrix(OrdrePrix.DECROISSANT)
+                    R.id.reinitialiserClassement -> presentateurActuel.reinitialiserClassement()
+                    else -> return@setOnMenuItemClickListener false
+                }
+                true
+            }
+            show()
+        }
     }
 
     /**
@@ -60,9 +87,9 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
     }
 
     /**
-     * Remplit le bouton de tri avec la couleur principale quand le tri par prix est actif.
+     * Remplit le bouton de classement avec la couleur principale quand un classement est actif
      */
-    public override fun afficherTriParPrix(actif: Boolean) {
+    public override fun afficherClassementActif(actif: Boolean) {
         val bouton = liaison?.boutonTri ?: return
         val couleurFond = if (actif) {
             MaterialColors.getColor(bouton, androidx.appcompat.R.attr.colorPrimary)
