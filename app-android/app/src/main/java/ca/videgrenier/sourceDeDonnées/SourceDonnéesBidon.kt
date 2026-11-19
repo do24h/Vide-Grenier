@@ -179,18 +179,20 @@ class SourceDonnéesBidon(
         }
 
 
-        /** Retourne l'utilisateur correspondant (GET /utilisateurs/{utilisateurId}). */
-        public override suspend fun obtenirUtilisateur(identifiant: Long): Utilisateur {
-            delay(200)
-            return utilisateurs.first { utilisateur -> utilisateur.identifiant == identifiant }
-        }
 
-        /** Retourne le portefeuille de l'utilisateur (GET /utilisateurs/{utilisateurId}/portefeuille). */
-        public override suspend fun obtenirPortefeuille(utilisateurId: Long): Portefeuille {
-            delay(200)
-            return verrou.withLock {
-                portefeuilles.first { portefeuille -> portefeuille.utilisateurId == utilisateurId }
-            }
+    }
+
+    /** Retourne l'utilisateur correspondant (GET /utilisateurs/{utilisateurId}). */
+    public override suspend fun obtenirUtilisateur(identifiant: Long): Utilisateur {
+        delay(200)
+        return utilisateurs.first { utilisateur -> utilisateur.identifiant == identifiant }
+    }
+
+    /** Retourne le portefeuille de l'utilisateur (GET /utilisateurs/{utilisateurId}/portefeuille). */
+    public override suspend fun obtenirPortefeuille(utilisateurId: Long): Portefeuille {
+        delay(200)
+        return verrou.withLock {
+            portefeuilles.first { portefeuille -> portefeuille.utilisateurId == utilisateurId }
         }
     }
 }
