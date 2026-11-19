@@ -7,6 +7,7 @@ import ca.videgrenier.R
 import ca.videgrenier.databinding.ElementArticleCatalogueBinding
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
 import java.text.NumberFormat
+import android.view.View
 
 class AdaptateurCatalogue(
     private val presentateur: ContratCatalogue.Presentateur
@@ -90,6 +91,12 @@ class AdaptateurCatalogue(
                 )
             } else {
                 photoArticle.setImageDrawable(null)
+            }
+
+            capsuleBaissePrix.visibility = if (articleCatalogue.aBaisseDePrix) {
+                View.VISIBLE
+            } else {
+                View.GONE
             }
 
             boutonFavori.setImageResource(

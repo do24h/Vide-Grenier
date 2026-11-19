@@ -10,4 +10,5 @@
     <string name="catalogue_prix">$%1$s</string>
     <string name="catalogue_profil">Profile</string>
     <string name="catalogue_bouton_panier_ajoute">Added</string>
+    <string name="catalogue_baisse_prix">Price drop</string>
 </resources>
