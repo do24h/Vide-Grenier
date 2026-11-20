@@ -84,7 +84,7 @@
             android:layout_gravity="end"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/description_retirer_favori"
-            android:src="@drawable/icone_favori"
+            android:src="@drawable/icone_coeur_rempli"
             app:tint="?attr/colorSecondary" />
 
     </LinearLayout>
