@@ -78,8 +78,8 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/dm_sans_bold"
                     android:textSize="22sp"
+                    android:fontFamily="@font/dm_sans_bold"
                     app:fontFamily="@font/dm_sans_bold" />
 
                 <TextView
@@ -87,8 +87,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:fontFamily="@font/dm_sans_bold"
                     android:textSize="22sp"
+                    android:fontFamily="@font/dm_sans_bold"
                     app:fontFamily="@font/dm_sans_bold" />
 
             </LinearLayout>
@@ -114,40 +114,45 @@
                 android:paddingBottom="18dp"
                 android:textSize="15sp" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/boutonAcheter"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="20dp"
+                android:text="@string/detail_bouton_acheter"
+                android:textAllCaps="false"
+                android:textSize="16sp"
+                android:fontFamily="@font/dm_sans_bold"
+                app:fontFamily="@font/dm_sans_bold"
+                app:cornerRadius="18dp" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/boutonAcheter"
+                    android:id="@+id/boutonFavori"
+                    style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="0dp"
                     android:layout_height="52dp"
                     android:layout_weight="1"
-                    android:text="@string/detail_bouton_acheter"
                     android:textAllCaps="false"
-                    android:textSize="16sp"
-                    android:fontFamily="@font/dm_sans_bold"
-                    app:fontFamily="@font/dm_sans_bold"
                     app:cornerRadius="18dp" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/boutonFavori"
+                    android:id="@+id/boutonOptions"
                     style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="52dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="52dp"
                     android:layout_marginStart="12dp"
-                    android:contentDescription="@string/detail_ajouter_favori"
-                    android:minWidth="52dp"
-                    android:textAllCaps="false"
+                    android:minWidth="56dp"
                     app:cornerRadius="18dp"
-                    app:icon="@drawable/icone_coeur"
+                    app:icon="@drawable/icone_options"
                     app:iconGravity="textStart"
-                    app:iconPadding="0dp"
-                    app:iconSize="24dp"
-                    app:iconTint="?attr/colorSecondary" />
+                    app:iconPadding="0dp" />
 
             </LinearLayout>
 
@@ -156,9 +161,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:fontFamily="@font/dm_sans_bold"
                 android:text="@string/detail_titre_description"
                 android:textSize="16sp"
+                android:fontFamily="@font/dm_sans_bold"
                 app:fontFamily="@font/dm_sans_bold" />
 
             <TextView
@@ -179,9 +184,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:fontFamily="@font/dm_sans_bold"
                 android:text="@string/detail_titre_mesures"
                 android:textSize="16sp"
+                android:fontFamily="@font/dm_sans_bold"
                 app:fontFamily="@font/dm_sans_bold" />
 
             <TextView
@@ -202,9 +207,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:fontFamily="@font/dm_sans_bold"
                 android:text="@string/detail_titre_remise"
                 android:textSize="16sp"
+                android:fontFamily="@font/dm_sans_bold"
                 app:fontFamily="@font/dm_sans_bold" />
 
             <TextView
@@ -260,11 +265,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:fontFamily="@font/dm_sans_bold"
                         android:text="@string/detail_bouton_contacter"
                         android:textAllCaps="false"
-                        app:cornerRadius="20dp"
-                        app:fontFamily="@font/dm_sans_bold" />
+                        android:fontFamily="@font/dm_sans_bold"
+                        app:fontFamily="@font/dm_sans_bold"
+                        app:cornerRadius="20dp" />
 
                 </LinearLayout>
 
