@@ -1,23 +1,30 @@
 package ca.videgrenier.présentation.détails
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.présentation.modèle.ModèleArticleDétail
-import ca.videgrenier.présentation.modèle.ModeleDetail
+import ca.videgrenier.domaine.entité.ModèleArticleDétail
+import ca.videgrenier.présentation.modèle.ModèleDetail
+import ca.videgrenier.présentation.modèle.ModèleFavoris
+import ca.videgrenier.présentation.modèle.ModèlePanier
 import ca.videgrenier.présentation.modèle.ResultatArticle
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**
- * Présentateur de l'écran de détail : fait le lien entre la vue et le modèle.
+ * Présentateur de l'écran de détail : fait le lien entre la vue et les modèles.
  */
 class PrésentateurDétail(
-    private val modele: ModeleDetail,
+    private var vue: ContratDétail.Vue?,
+    private val modeleDetail: ModèleDetail,
+    private val modèleFavoris: ModèleFavoris,
+    private val modèlePanier: ModèlePanier,
+    private val répartiteurPrincipal: CoroutineDispatcher,
+    private val répartiteurArrièrePlan: CoroutineDispatcher,
     private val messageArticleIntrouvable: String,
-    private val messageAjoutPanier: String,
     private val formatAttributs: String,
     private val formatDimensions: String,
     private val formatLivraison: String,
@@ -27,54 +34,80 @@ class PrésentateurDétail(
     private val formatPrix: String
 ) : ContratDétail.Presentateur {
 
-    private var portee =
-        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var vue: ContratDétail.Vue? = null
+    private var portée =
+        CoroutineScope(SupervisorJob() + répartiteurPrincipal)
+
     private var identifiantArticle = 0L
 
-    /** Associe la vue et renouvelle les tâches du Présentateur. */
-    override fun attacherVue(vue: ContratDétail.Vue) {
-        portee.cancel()
-        portee = CoroutineScope(
-            SupervisorJob() + Dispatchers.Main.immediate
-        )
+    /**
+     * Associe la vue au présentateur et renouvelle sa portée de tâches.
+     */
+    public override fun attacherVue(vue: ContratDétail.Vue) {
+        portée.cancel()
+        portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
         this.vue = vue
     }
 
-    /** Récupère l'identifiant demandé et charge l'article. */
-    override fun demarrer() {
+    /**
+     * Récupère l'identifiant demandé et charge l'article.
+     */
+    public override fun demarrer() {
         val vueActuelle = vue ?: return
         identifiantArticle = vueActuelle.obtenirIdentifiantArticleDemande()
         afficherArticleCourant()
     }
 
     /**
-     * Charge l'article courant et l'affiche. Si l'article n'existe pas, affiche un message et ferme l'écran.
+     * Lance le chargement et l'affichage de l'article courant.
      */
-    fun afficherArticleCourant() {
-        portee.launch {
-            when (val resultat = modele.obtenirArticle(identifiantArticle)) {
-                is ResultatArticle.Trouve -> {
-                    vue?.afficherArticle(construireDetail(resultat.article))
-                }
+    public fun afficherArticleCourant() {
+        portée.launch {
+            afficherArticleCourantEnCours()
+        }
+    }
 
-                ResultatArticle.Introuvable -> {
-                    vue?.afficherMessage(messageArticleIntrouvable)
-                    vue?.fermerEcran()
-                }
+    /**
+     * Charge l'article en arrière-plan, puis demande à la vue de l'afficher.
+     */
+    public suspend fun afficherArticleCourantEnCours() {
+        val resultat = withContext(répartiteurArrièrePlan) {
+            modeleDetail.obtenirArticle(identifiantArticle)
+        }
+
+        when (resultat) {
+            is ResultatArticle.Trouve -> {
+                val détail = construireDetail(resultat.article)
+                vue?.afficherArticle(détail)
+            }
+
+            ResultatArticle.Introuvable -> {
+                vue?.afficherMessage(messageArticleIntrouvable)
+                vue?.fermerEcran()
             }
         }
     }
 
     /**
-     * Transforme un article en textes prêts à afficher.
+     * Transforme un article en informations prêtes à afficher.
      */
-    suspend fun construireDetail(article: Article): ModèleArticleDétail =
-        ModèleArticleDétail(
+    public suspend fun construireDetail(
+        article: Article
+    ): ModèleArticleDétail {
+        val estFavori = withContext(répartiteurArrièrePlan) {
+            modèleFavoris.estFavori(article.identifiant)
+        }
+
+        val estDansPanier = withContext(répartiteurArrièrePlan) {
+            modèlePanier.listerPanier().any {
+                it.identifiant == article.identifiant
+            }
+        }
+
+        return ModèleArticleDétail(
             titre = article.titre,
             prix = formaterPrix(article.prix),
             attributs = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatAttributs,
                 article.taille,
                 article.etat,
@@ -83,58 +116,84 @@ class PrésentateurDétail(
             ),
             description = article.description,
             dimensions = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatDimensions,
                 article.largeurCm,
                 article.longueurCm
             ),
             livraison = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatLivraison,
                 article.quartier,
                 formaterPrix(article.prixLivraison)
             ),
             vendeur = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatVendeur,
                 article.vendeur
             ),
-            libelleFavori = if (modele.estFavori(article.identifiant)) {
+            estFavori = estFavori,
+            libelleFavori = if (estFavori) {
                 texteRetirerFavori
             } else {
                 texteAjouterFavori
             },
-            photoUri = article.photoUri
+            photoUri = article.photoUri,
+            estDansPanier = estDansPanier
         )
-
-    /**
-     * Formate un montant en dollars canadiens, par exemple « 12,00 $ ».
-     */
-    fun formaterPrix(montant: Double): String =
-        String.format(Locale.CANADA_FRENCH, formatPrix, montant)
-
-    /** Ajoute l'article courant au panier et confirme son ajout. */
-    override fun acheter() {
-        portee.launch {
-            modele.ajouterAuPanier(identifiantArticle)
-            vue?.afficherMessage(messageAjoutPanier)
-        }
-    }
-
-    /** Ajoute ou retire un favori et actualise le détail. */
-    override fun basculerFavori() {
-        portee.launch {
-            modele.basculerFavori(identifiantArticle)
-            afficherArticleCourant()
-        }
     }
 
     /**
-     * Demande à la vue d'ouvrir le courriel du vendeur. Ne fait rien si l'article n'existe pas.
+     * Formate un prix selon la langue du téléphone.
      */
-    override fun contacterVendeur() {
-        portee.launch {
-            val resultat = modele.obtenirArticle(identifiantArticle)
+    public fun formaterPrix(montant: Double): String =
+        String.format(Locale.getDefault(), formatPrix, montant)
+
+    /**
+     * Ajoute l'article courant au panier ou l'en retire, puis actualise l'écran.
+     */
+    public override fun basculerPanier() {
+        portée.launch {
+            val estDansPanier = withContext(répartiteurArrièrePlan) {
+                modèlePanier.listerPanier().any {
+                    it.identifiant == identifiantArticle
+                }
+            }
+
+            withContext(répartiteurArrièrePlan) {
+                if (estDansPanier) {
+                    modèlePanier.retirerDuPanier(identifiantArticle)
+                } else {
+                    modèlePanier.ajouterAuPanier(identifiantArticle)
+                }
+            }
+
+            afficherArticleCourantEnCours()
+        }
+    }
+
+    /**
+     * Ajoute ou retire le favori, puis recharge le détail.
+     */
+    public override fun basculerFavori() {
+        portée.launch {
+            withContext(répartiteurArrièrePlan) {
+                modèleFavoris.basculerFavori(identifiantArticle)
+            }
+
+            afficherArticleCourantEnCours()
+        }
+    }
+
+    /**
+     * Charge l'article en arrière-plan et demande à la vue d'ouvrir son courriel.
+     */
+    public override fun contacterVendeur() {
+        portée.launch {
+            val resultat = withContext(répartiteurArrièrePlan) {
+                modeleDetail.obtenirArticle(identifiantArticle)
+            }
+
             if (resultat is ResultatArticle.Trouve) {
                 vue?.ouvrirCourrielVendeur(
                     resultat.article.courrielVendeur,
@@ -144,9 +203,11 @@ class PrésentateurDétail(
         }
     }
 
-    /** Annule les tâches et libère la référence à la vue. */
-    override fun detacherVue() {
-        portee.cancel()
+    /**
+     * Annule les tâches en cours et libère la référence à la vue.
+     */
+    public override fun detacherVue() {
+        portée.cancel()
         vue = null
     }
 }

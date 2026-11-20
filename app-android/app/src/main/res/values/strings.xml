@@ -7,7 +7,6 @@
     <string name="nav_publish">Vendre</string>
     <string name="nav_cart">Panier</string>
     <string name="nav_search">Chercher</string>
-    <string name="feature_next_sprint">prévu pour un prochain sprint</string>
 
     <string name="titre_favoris">Mes favoris</string>
     <string name="sous_titre_favoris">Les articles que vous aimez</string>
@@ -23,7 +22,8 @@
 
     <string name="detail_description_photo">Photo de l\'article</string>
     <string name="detail_mis_en_ligne">Mis en ligne il y a 2 jours</string>
-    <string name="detail_bouton_acheter">Acheter</string>
+    <string name="detail_bouton_acheter">Ajouter au panier</string>
+    <string name="detail_bouton_retirer_panier">Retirer du panier</string>
     <string name="detail_titre_description">Description</string>
     <string name="detail_titre_mesures">Mesures</string>
     <string name="detail_titre_remise">Remise</string>
@@ -65,7 +65,7 @@
     <string name="publication_nombre_photos">%1$d/5 photos sélectionnées</string>
     <string name="publication_description_photo_numero">Photo %1$d</string>
     <string name="publication_supprimer_photo_numero">Supprimer la photo %1$d</string>
-    <string name="publication_symbole_supprimer">×</string>
+    <string name="publication_symbole_supprimer" translatable="false">×</string>
     <string name="publication_photo_doublon">Cette photo a déjà été sélectionnée.</string>
     <string name="publication_photo_invalide">Cette photo est invalide.</string>
 
@@ -78,6 +78,17 @@
     <string name="detail_retirer_favori">Retirer des favoris</string>
     <string name="detail_ajouter_favori">Ajouter aux favoris</string>
     <string name="detail_format_prix">%1$.2f $</string>
+
+
+    <string-array name="articles_fictifs_titres">
+        <item>T-shirt côtelé</item>
+        <item>T-shirt terracotta</item>
+        <item>Haut de saison</item>
+        <item>T-shirt décontracté</item>
+        <item>Haut léger</item>
+        <item>T-shirt classique</item>
+    </string-array>
+
     <string-array name="publication_categories">
         <item>Hauts</item>
         <item>Pantalons</item>

@@ -1,26 +1,30 @@
 package ca.videgrenier.sourceDeDonnées
 
-import ca.videgrenier.présentation.modèle.ModèleFavorisStandard
-import ca.videgrenier.présentation.modèle.ModèleFavoris
 import android.content.Context
 import ca.videgrenier.R
 import ca.videgrenier.domaine.entité.OptionsPublication
-import ca.videgrenier.présentation.favoris.ContratFavoris
-import ca.videgrenier.présentation.favoris.PrésentateurFavoris
-import kotlinx.coroutines.Dispatchers
 import ca.videgrenier.présentation.catalogue.ContratCatalogue
 import ca.videgrenier.présentation.catalogue.PrésentateurCatalogue
+import ca.videgrenier.présentation.détails.ContratDétail
+import ca.videgrenier.présentation.détails.PrésentateurDétail
+import ca.videgrenier.présentation.favoris.ContratFavoris
+import ca.videgrenier.présentation.favoris.PrésentateurFavoris
 import ca.videgrenier.présentation.modèle.ModèleCatalogue
 import ca.videgrenier.présentation.modèle.ModèleCatalogueStandard
+import ca.videgrenier.présentation.modèle.ModèleDetail
+import ca.videgrenier.présentation.modèle.ModèleDetailStandard
+import ca.videgrenier.présentation.modèle.ModèleFavoris
+import ca.videgrenier.présentation.modèle.ModèleFavorisStandard
+import ca.videgrenier.présentation.modèle.ModèlePanier
 import ca.videgrenier.présentation.modèle.ModèlePublicationStandard
+import ca.videgrenier.présentation.modèle.ModelePanierStandard
 import ca.videgrenier.présentation.publication.ContratPublication
 import ca.videgrenier.présentation.publication.PresentateurPublication
-import ca.videgrenier.présentation.modèle.ModèlePanier
-import ca.videgrenier.présentation.modèle.ModelePanierStandard
 import ca.videgrenier.présentation.modèle.ModèleProfil
 import ca.videgrenier.présentation.modèle.ModèleProfilStandard
 import ca.videgrenier.présentation.profil.ContratProfil
 import ca.videgrenier.présentation.profil.PrésentateurProfil
+import kotlinx.coroutines.Dispatchers
 
 object FabriqueDépendances {
 
@@ -41,11 +45,15 @@ object FabriqueDépendances {
     lateinit var modèlePanier: ModèlePanier
         private set
 
+    lateinit var modèleDetail: ModèleDetail
+        private set
 
     lateinit var modèleProfil: ModèleProfil
         private set
 
-    /** Initialise une seule source partagée avec les textes des ressources. */
+    /**
+     * Initialise une seule source partagée avec les textes des ressources.
+     */
     public fun initialiser(contexte: Context) {
         if (::sourceDonnees.isInitialized) {
             return
@@ -94,10 +102,13 @@ object FabriqueDépendances {
         modèleFavoris = ModèleFavorisStandard(sourceDonnees)
         modèleCatalogue = ModèleCatalogueStandard(sourceDonnees)
         modèlePanier = ModelePanierStandard(sourceDonnees)
+        modèleDetail = ModèleDetailStandard(sourceDonnees)
         modèleProfil = ModèleProfilStandard(sourceDonnees, identifiantUtilisateurConnecté)
     }
 
-    /** Crée le Présentateur Favoris avec le modèle partagé et ses répartiteurs. */
+    /**
+     * Crée le présentateur Favoris avec le modèle partagé et ses répartiteurs.
+     */
     public fun créerPrésentateurFavoris(
         vue: ContratFavoris.Vue
     ): ContratFavoris.Presentateur =
@@ -108,8 +119,9 @@ object FabriqueDépendances {
             répartiteurArrièrePlan = Dispatchers.IO
         )
 
-    /** Crée le Présentateur Catalogue avec les modèles partagés et ses répartiteurs. */
-    /** Crée le Présentateur Catalogue avec les modèles partagés et ses répartiteurs. */
+    /**
+     * Crée le présentateur Catalogue avec les modèles partagés et ses répartiteurs.
+     */
     public fun créerPrésentateurCatalogue(
         vue: ContratCatalogue.Vue
     ): ContratCatalogue.Presentateur =
@@ -122,8 +134,10 @@ object FabriqueDépendances {
             répartiteurArrièrePlan = Dispatchers.IO
         )
 
-    /** Crée le Présentateur Publication avec son modèle et ses répartiteurs. */
-    fun créerPrésentateurPublication(
+    /**
+     * Crée le présentateur Publication avec son modèle et ses répartiteurs.
+     */
+    public fun créerPrésentateurPublication(
         vue: ContratPublication.Vue
     ): ContratPublication.Presentateur =
         PresentateurPublication(
@@ -133,8 +147,40 @@ object FabriqueDépendances {
             répartiteurArrièrePlan = Dispatchers.IO
         )
 
+    /**
+     * Crée le présentateur Détail avec ses modèles et ses répartiteurs.
+     */
+    public fun créerPrésentateurDétail(
+        vue: ContratDétail.Vue,
+        messageArticleIntrouvable: String,
+        formatAttributs: String,
+        formatDimensions: String,
+        formatLivraison: String,
+        formatVendeur: String,
+        texteRetirerFavori: String,
+        texteAjouterFavori: String,
+        formatPrix: String
+    ): ContratDétail.Presentateur =
+        PrésentateurDétail(
+            vue = vue,
+            modeleDetail = modèleDetail,
+            modèleFavoris = modèleFavoris,
+            modèlePanier = modèlePanier,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO,
+            messageArticleIntrouvable = messageArticleIntrouvable,
+            formatAttributs = formatAttributs,
+            formatDimensions = formatDimensions,
+            formatLivraison = formatLivraison,
+            formatVendeur = formatVendeur,
+            texteRetirerFavori = texteRetirerFavori,
+            texteAjouterFavori = texteAjouterFavori,
+            formatPrix = formatPrix
+        )
 
-    /** Crée le Présentateur Profil avec le modèle partagé et ses répartiteurs. */
+    /**
+     * Crée le présentateur Profil avec le modèle partagé et ses répartiteurs.
+     */
     public fun créerPrésentateurProfil(
         vue: ContratProfil.Vue
     ): ContratProfil.Presentateur =
