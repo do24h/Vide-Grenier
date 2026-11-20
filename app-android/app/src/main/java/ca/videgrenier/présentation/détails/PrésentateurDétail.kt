@@ -127,6 +127,7 @@ class PrésentateurDétail(
                 formatVendeur,
                 article.vendeur
             ),
+            estFavori = estFavori,
             libelleFavori = if (estFavori) {
                 texteRetirerFavori
             } else {
