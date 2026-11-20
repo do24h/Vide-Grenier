@@ -24,6 +24,7 @@
     <string name="detail_mis_en_ligne">Mis en ligne il y a 2 jours</string>
     <string name="detail_bouton_acheter">Ajouter au panier</string>
     <string name="detail_bouton_retirer_panier">Retirer du panier</string>
+    <string name="detail_bouton_ajoute">Ajouté au panier</string>
     <string name="detail_titre_description">Description</string>
     <string name="detail_titre_mesures">Mesures</string>
     <string name="detail_titre_remise">Remise</string>
@@ -70,7 +71,6 @@
     <string name="publication_photo_invalide">Cette photo est invalide.</string>
 
     <string name="detail_article_introuvable">Article introuvable</string>
-    <string name="detail_confirmation_panier">Article ajouté au panier. Achat simulé, aucun paiement.</string>
     <string name="detail_format_attributs">Taille : %1$s  •  État : %2$s\nGenre : %3$s  •  Marque : %4$s</string>
     <string name="detail_format_dimensions">Largeur : %1$d cm  •  Longueur : %2$d cm</string>
     <string name="detail_format_livraison">En personne : %1$s, Montréal\nLivraison : %2$s (simulation)</string>
@@ -78,7 +78,6 @@
     <string name="detail_retirer_favori">Retirer des favoris</string>
     <string name="detail_ajouter_favori">Ajouter aux favoris</string>
     <string name="detail_format_prix">%1$.2f $</string>
-
 
     <string-array name="articles_fictifs_titres">
         <item>T-shirt côtelé</item>
@@ -119,4 +118,5 @@
     <string name="publication_marque_par_defaut">Sans marque</string>
     <string name="publication_vendeur_actuel">Vous</string>
     <string name="erreur_operation_favoris">Une erreur est survenue avec les favoris.</string>
+
 </resources>

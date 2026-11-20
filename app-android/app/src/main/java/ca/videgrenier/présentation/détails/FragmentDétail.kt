@@ -78,11 +78,9 @@ class FragmentDétail :
         liaisonCreee.boutonAcheter.setOnClickListener {
             presentateurCree.basculerPanier()
         }
-
         liaisonCreee.boutonFavori.setOnClickListener {
             presentateurCree.basculerFavori()
         }
-
         liaisonCreee.boutonContacter.setOnClickListener {
             presentateurCree.contacterVendeur()
         }

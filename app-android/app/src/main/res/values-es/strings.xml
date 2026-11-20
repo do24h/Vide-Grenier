@@ -27,6 +27,7 @@
     <string name="detail_mis_en_ligne">Publicado hace 2 días</string>
     <string name="detail_bouton_acheter">Añadir al carrito</string>
     <string name="detail_bouton_retirer_panier">Quitar del carrito</string>
+    <string name="detail_bouton_ajoute">Añadido al carrito</string>
     <string name="detail_titre_description">Descripción</string>
     <string name="detail_titre_mesures">Medidas</string>
     <string name="detail_titre_remise">Recogida y entrega</string>
@@ -35,7 +36,6 @@
     <string name="detail_description_avatar_vendeur">Avatar del vendedor</string>
     <string name="detail_courriel_aucune_application">No hay ninguna aplicación de correo instalada.</string>
     <string name="detail_article_introuvable">Artículo no encontrado</string>
-    <string name="detail_confirmation_panier">Artículo añadido al carrito. Compra simulada, sin pago.</string>
     <string name="detail_format_attributs">Talla: %1$s  •  Estado: %2$s\nGénero: %3$s  •  Marca: %4$s</string>
     <string name="detail_format_dimensions">Ancho: %1$d cm  •  Largo: %2$d cm</string>
     <string name="detail_format_livraison">Recogida: %1$s, Montréal\nEntrega: %2$s (simulada)</string>
