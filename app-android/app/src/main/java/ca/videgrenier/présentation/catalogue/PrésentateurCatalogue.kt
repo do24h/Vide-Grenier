@@ -10,6 +10,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ca.videgrenier.présentation.modèle.CritereClassement
 
 class PrésentateurCatalogue(
     private var vue: ContratCatalogue.Vue?,
@@ -22,23 +23,40 @@ class PrésentateurCatalogue(
 
     private val portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
-    private var triParPrixActif = false
+    private var critereActif: CritereClassement? = null
 
-    /** Charge les articles en arrière-plan, puis les affiche sur le fil principal. */
+    private var ordrePrixActif: OrdrePrix? = null
+
+    /** Charge les articles en arrière-plan selon le classement choisi, puis les affiche. */
     public override fun chargerArticles() {
         portée.launch {
-            val ordrePrix = if (triParPrixActif) OrdrePrix.CROISSANT else null
             val articles = withContext(répartiteurArrièrePlan) {
-                modèleCatalogue.listerArticles(ordrePrix = ordrePrix)
+                modèleCatalogue.listerArticles(
+                    critere = critereActif,
+                    ordrePrix = ordrePrixActif
+                )
             }
             vue?.afficherArticles(articles)
+            vue?.afficherClassementActif(critereActif != null || ordrePrixActif != null)
         }
     }
 
-    /** Active ou désactive le tri par prix croissant et l'indique à la vue. */
-    public override fun basculerTriParPrix() {
-        triParPrixActif = !triParPrixActif
-        vue?.afficherTriParPrix(triParPrixActif)
+    /** Retient le critère de classement choisi, puis recharge les articles. */
+    public override fun classerPar(critere: CritereClassement) {
+        critereActif = critere
+        chargerArticles()
+    }
+
+    /** Retient l'ordre des prix choisi, puis recharge les articles. */
+    public override fun trierPrix(ordre: OrdrePrix) {
+        ordrePrixActif = ordre
+        chargerArticles()
+    }
+
+    /** Oublie le classement et le tri des prix, puis recharge les articles. */
+    public override fun reinitialiserClassement() {
+        critereActif = null
+        ordrePrixActif = null
         chargerArticles()
     }
 

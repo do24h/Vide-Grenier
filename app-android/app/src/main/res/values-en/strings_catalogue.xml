@@ -10,4 +10,14 @@
     <string name="catalogue_prix">$%1$s</string>
     <string name="catalogue_profil">Profile</string>
     <string name="catalogue_bouton_panier_ajoute">Added</string>
+    <string name="catalogue_baisse_prix">Price drop</string>
+    <string name="catalogue_classer_par">Sort by</string>
+    <string name="catalogue_option_categorie">Category</string>
+    <string name="catalogue_option_taille">Size</string>
+    <string name="catalogue_option_marque">Brand</string>
+    <string name="catalogue_option_genre">Gender</string>
+    <string name="catalogue_trier_prix">Sort prices</string>
+    <string name="catalogue_prix_croissant">Price: low to high</string>
+    <string name="catalogue_prix_decroissant">Price: high to low</string>
+    <string name="catalogue_reinitialiser">Reset</string>
 </resources>

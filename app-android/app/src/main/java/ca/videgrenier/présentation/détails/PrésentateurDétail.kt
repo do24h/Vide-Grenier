@@ -3,20 +3,27 @@ package ca.videgrenier.présentation.détails
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.ModèleArticleDétail
 import ca.videgrenier.présentation.modèle.ModèleDetail
+import ca.videgrenier.présentation.modèle.ModèleFavoris
+import ca.videgrenier.présentation.modèle.ModèlePanier
 import ca.videgrenier.présentation.modèle.ResultatArticle
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**
- * Présentateur de l'écran de détail : fait le lien entre la vue et le modèle.
+ * Présentateur de l'écran de détail : fait le lien entre la vue et les modèles.
  */
 class PrésentateurDétail(
-    private val modele: ModèleDetail,
-    private val titresArticlesFictifs: List<String>,
+    private var vue: ContratDétail.Vue?,
+    private val modeleDetail: ModèleDetail,
+    private val modèleFavoris: ModèleFavoris,
+    private val modèlePanier: ModèlePanier,
+    private val répartiteurPrincipal: CoroutineDispatcher,
+    private val répartiteurArrièrePlan: CoroutineDispatcher,
     private val messageArticleIntrouvable: String,
     private val messageAjoutPanier: String,
     private val formatAttributs: String,
@@ -29,16 +36,16 @@ class PrésentateurDétail(
 ) : ContratDétail.Presentateur {
 
     private var portée =
-        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var vue: ContratDétail.Vue? = null
+        CoroutineScope(SupervisorJob() + répartiteurPrincipal)
+
     private var identifiantArticle = 0L
 
     /**
-     * Associe la vue au présentateur et renouvelle les tâches.
+     * Associe la vue au présentateur et renouvelle sa portée de tâches.
      */
     public override fun attacherVue(vue: ContratDétail.Vue) {
         portée.cancel()
-        portée = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
         this.vue = vue
     }
 
@@ -52,19 +59,31 @@ class PrésentateurDétail(
     }
 
     /**
-     * Charge l'article courant et demande à la vue de l'afficher.
+     * Lance le chargement et l'affichage de l'article courant.
      */
     public fun afficherArticleCourant() {
         portée.launch {
-            when (val resultat = modele.obtenirArticle(identifiantArticle)) {
-                is ResultatArticle.Trouve -> {
-                    vue?.afficherArticle(construireDetail(resultat.article))
-                }
+            afficherArticleCourantEnCours()
+        }
+    }
 
-                ResultatArticle.Introuvable -> {
-                    vue?.afficherMessage(messageArticleIntrouvable)
-                    vue?.fermerEcran()
-                }
+    /**
+     * Charge l'article en arrière-plan, puis demande à la vue de l'afficher.
+     */
+    public suspend fun afficherArticleCourantEnCours() {
+        val resultat = withContext(répartiteurArrièrePlan) {
+            modeleDetail.obtenirArticle(identifiantArticle)
+        }
+
+        when (resultat) {
+            is ResultatArticle.Trouve -> {
+                val détail = construireDetail(resultat.article)
+                vue?.afficherArticle(détail)
+            }
+
+            ResultatArticle.Introuvable -> {
+                vue?.afficherMessage(messageArticleIntrouvable)
+                vue?.fermerEcran()
             }
         }
     }
@@ -74,9 +93,13 @@ class PrésentateurDétail(
      */
     public suspend fun construireDetail(
         article: Article
-    ): ModèleArticleDétail =
-        ModèleArticleDétail(
-            titre = obtenirTitreAffiché(article),
+    ): ModèleArticleDétail {
+        val estFavori = withContext(répartiteurArrièrePlan) {
+            modèleFavoris.estFavori(article.identifiant)
+        }
+
+        return ModèleArticleDétail(
+            titre = article.titre,
             prix = formaterPrix(article.prix),
             attributs = String.format(
                 Locale.getDefault(),
@@ -104,25 +127,13 @@ class PrésentateurDétail(
                 formatVendeur,
                 article.vendeur
             ),
-            libelleFavori = if (modele.estFavori(article.identifiant)) {
+            libelleFavori = if (estFavori) {
                 texteRetirerFavori
             } else {
                 texteAjouterFavori
             },
             photoUri = article.photoUri
         )
-
-    /**
-     * Retourne le titre traduit pour un article fictif ou son titre d'origine.
-     */
-    public fun obtenirTitreAffiché(article: Article): String {
-        val indice = article.identifiant - 1L
-
-        return if (indice >= 0L && indice < titresArticlesFictifs.size) {
-            titresArticlesFictifs[indice.toInt()]
-        } else {
-            article.titre
-        }
     }
 
     /**
@@ -136,32 +147,40 @@ class PrésentateurDétail(
      */
     public override fun acheter() {
         portée.launch {
-            modele.ajouterAuPanier(identifiantArticle)
+            withContext(répartiteurArrièrePlan) {
+                modèlePanier.ajouterAuPanier(identifiantArticle)
+            }
+
             vue?.afficherMessage(messageAjoutPanier)
         }
     }
 
     /**
-     * Ajoute ou retire un favori, puis actualise le détail.
+     * Ajoute ou retire le favori, puis recharge le détail.
      */
     public override fun basculerFavori() {
         portée.launch {
-            modele.basculerFavori(identifiantArticle)
-            afficherArticleCourant()
+            withContext(répartiteurArrièrePlan) {
+                modèleFavoris.basculerFavori(identifiantArticle)
+            }
+
+            afficherArticleCourantEnCours()
         }
     }
 
     /**
-     * Demande à la vue d'écrire au vendeur de l'article.
+     * Charge l'article en arrière-plan et demande à la vue d'ouvrir son courriel.
      */
     public override fun contacterVendeur() {
         portée.launch {
-            val resultat = modele.obtenirArticle(identifiantArticle)
+            val resultat = withContext(répartiteurArrièrePlan) {
+                modeleDetail.obtenirArticle(identifiantArticle)
+            }
 
             if (resultat is ResultatArticle.Trouve) {
                 vue?.ouvrirCourrielVendeur(
                     resultat.article.courrielVendeur,
-                    obtenirTitreAffiché(resultat.article)
+                    resultat.article.titre
                 )
             }
         }

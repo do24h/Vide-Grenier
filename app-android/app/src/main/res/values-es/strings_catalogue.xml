@@ -10,4 +10,14 @@
     <string name="catalogue_prix">%1$s $</string>
     <string name="catalogue_profil">Perfil</string>
     <string name="catalogue_bouton_panier_ajoute">Añadido</string>
+    <string name="catalogue_baisse_prix">Precio rebajado</string>
+    <string name="catalogue_classer_par">Ordenar por</string>
+    <string name="catalogue_option_categorie">Categoría</string>
+    <string name="catalogue_option_taille">Talla</string>
+    <string name="catalogue_option_marque">Marca</string>
+    <string name="catalogue_option_genre">Género</string>
+    <string name="catalogue_trier_prix">Ordenar precios</string>
+    <string name="catalogue_prix_croissant">Precio ascendente</string>
+    <string name="catalogue_prix_decroissant">Precio descendente</string>
+    <string name="catalogue_reinitialiser">Restablecer</string>
 </resources>

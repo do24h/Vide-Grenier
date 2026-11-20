@@ -10,7 +10,6 @@ import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
 import ca.videgrenier.domaine.entité.ModèleArticleDétail
-import ca.videgrenier.présentation.modèle.ModèleDetailStandard
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.snackbar.Snackbar
 
@@ -22,44 +21,7 @@ class FragmentDétail :
     ContratDétail.Vue {
 
     private var liaison: FragmentDetailBinding? = null
-
-    private val presentateur: ContratDétail.Presentateur by lazy {
-        PrésentateurDétail(
-            modele = ModèleDetailStandard(
-                FabriqueDépendances.sourceDonnees
-            ),
-            titresArticlesFictifs = resources
-                .getStringArray(R.array.articles_fictifs_titres)
-                .toList(),
-            messageArticleIntrouvable = getString(
-                R.string.detail_article_introuvable
-            ),
-            messageAjoutPanier = getString(
-                R.string.detail_confirmation_panier
-            ),
-            formatAttributs = getString(
-                R.string.detail_format_attributs
-            ),
-            formatDimensions = getString(
-                R.string.detail_format_dimensions
-            ),
-            formatLivraison = getString(
-                R.string.detail_format_livraison
-            ),
-            formatVendeur = getString(
-                R.string.detail_format_vendeur
-            ),
-            texteRetirerFavori = getString(
-                R.string.detail_retirer_favori
-            ),
-            texteAjouterFavori = getString(
-                R.string.detail_ajouter_favori
-            ),
-            formatPrix = getString(
-                R.string.detail_format_prix
-            )
-        )
-    }
+    private var presentateur: ContratDétail.Presentateur? = null
 
     companion object {
 
@@ -81,19 +43,52 @@ class FragmentDétail :
         val liaisonCreee = FragmentDetailBinding.bind(view)
         liaison = liaisonCreee
 
-        presentateur.attacherVue(this)
+        val presentateurCree =
+            FabriqueDépendances.créerPrésentateurDétail(
+                vue = this,
+                messageArticleIntrouvable = getString(
+                    R.string.detail_article_introuvable
+                ),
+                messageAjoutPanier = getString(
+                    R.string.detail_confirmation_panier
+                ),
+                formatAttributs = getString(
+                    R.string.detail_format_attributs
+                ),
+                formatDimensions = getString(
+                    R.string.detail_format_dimensions
+                ),
+                formatLivraison = getString(
+                    R.string.detail_format_livraison
+                ),
+                formatVendeur = getString(
+                    R.string.detail_format_vendeur
+                ),
+                texteRetirerFavori = getString(
+                    R.string.detail_retirer_favori
+                ),
+                texteAjouterFavori = getString(
+                    R.string.detail_ajouter_favori
+                ),
+                formatPrix = getString(
+                    R.string.detail_format_prix
+                )
+            )
+
+        presentateur = presentateurCree
+        presentateurCree.attacherVue(this)
 
         liaisonCreee.boutonAcheter.setOnClickListener {
-            presentateur.acheter()
+            presentateurCree.acheter()
         }
         liaisonCreee.boutonFavori.setOnClickListener {
-            presentateur.basculerFavori()
+            presentateurCree.basculerFavori()
         }
         liaisonCreee.boutonContacter.setOnClickListener {
-            presentateur.contacterVendeur()
+            presentateurCree.contacterVendeur()
         }
 
-        presentateur.demarrer()
+        presentateurCree.demarrer()
     }
 
     /**
@@ -190,7 +185,8 @@ class FragmentDétail :
      * Détache le présentateur et libère la liaison avec la vue.
      */
     public override fun onDestroyView() {
-        presentateur.detacherVue()
+        presentateur?.detacherVue()
+        presentateur = null
         liaison = null
         super.onDestroyView()
     }
