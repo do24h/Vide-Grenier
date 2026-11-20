@@ -1,6 +1,8 @@
 package ca.videgrenier.présentation.publication
 
+import android.content.Intent
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
@@ -23,7 +25,7 @@ import ca.videgrenier.R
 import ca.videgrenier.domaine.entité.OptionsPublication
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.textfield.TextInputLayout
-import android.content.Intent
+import java.util.Locale
 
 class FragmentPublication : Fragment(R.layout.fragment_publication),
     ContratPublication.Vue {
@@ -59,6 +61,33 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     }
 
     /**
+     * Retourne la valeur sélectionnée dans la liste déroulante en français.
+     */
+    fun obtenirValeurPublication(
+        listeDéroulante: Spinner,
+        tableau: Int
+    ): String {
+        val position = listeDéroulante.selectedItemPosition
+
+        if (position <= 0) {
+            return ""
+        }
+
+        val configuration = Configuration(
+            resources.configuration
+        ).apply {
+            setLocale(Locale.FRENCH)
+        }
+
+        val contexteFrancais = requireContext()
+            .createConfigurationContext(configuration)
+
+        return contexteFrancais.resources
+            .getStringArray(tableau)
+            .getOrElse(position - 1) { "" }
+    }
+
+    /**
      * Initialise le formulaire et les événements.
      */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -86,20 +115,28 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             val prix = view.findViewById<EditText>(R.id.prix)
                 .text.toString()
 
-            val categorie = view.findViewById<Spinner>(R.id.categorie)
-                .selectedItem.toString()
+            val categorie = obtenirValeurPublication(
+                view.findViewById(R.id.categorie),
+                R.array.publication_categories
+            )
 
-            val taille = view.findViewById<Spinner>(R.id.taille)
-                .selectedItem.toString()
+            val taille = obtenirValeurPublication(
+                view.findViewById(R.id.taille),
+                R.array.publication_tailles
+            )
 
-            val etat = view.findViewById<Spinner>(R.id.etat)
-                .selectedItem.toString()
+            val etat = obtenirValeurPublication(
+                view.findViewById(R.id.etat),
+                R.array.publication_etats
+            )
 
             val marque = view.findViewById<EditText>(R.id.marque)
                 .text.toString()
 
-            val genre = view.findViewById<Spinner>(R.id.genre)
-                .selectedItem.toString()
+            val genre = obtenirValeurPublication(
+                view.findViewById(R.id.genre),
+                R.array.publication_genres
+            )
 
             presentateur.publier(
                 titre,
@@ -164,7 +201,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     override fun afficherOptions(options: OptionsPublication) {
 
         fun remplirListe(id: Int, valeurs: List<String>) {
-            val spinner = requireView().findViewById<Spinner>(id)
+            val listeDéroulante = requireView().findViewById<Spinner>(id)
 
             val adaptateur = ArrayAdapter(
                 requireContext(),
@@ -176,27 +213,31 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
                 android.R.layout.simple_spinner_dropdown_item
             )
 
-            spinner.adapter = adaptateur
+            listeDéroulante.adapter = adaptateur
         }
 
         remplirListe(
             R.id.categorie,
-            listOf(getString(R.string.publication_categorie)) + options.categories
+            listOf(getString(R.string.publication_categorie)) +
+                    resources.getStringArray(R.array.publication_categories).toList()
         )
 
         remplirListe(
             R.id.taille,
-            listOf(getString(R.string.publication_taille)) + options.tailles
+            listOf(getString(R.string.publication_taille)) +
+                    resources.getStringArray(R.array.publication_tailles).toList()
         )
 
         remplirListe(
             R.id.etat,
-            listOf(getString(R.string.publication_etat)) + options.etats
+            listOf(getString(R.string.publication_etat)) +
+                    resources.getStringArray(R.array.publication_etats).toList()
         )
 
         remplirListe(
             R.id.genre,
-            listOf(getString(R.string.publication_genre)) + options.genres
+            listOf(getString(R.string.publication_genre)) +
+                    resources.getStringArray(R.array.publication_genres).toList()
         )
     }
 

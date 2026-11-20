@@ -20,6 +20,7 @@
     <string name="description_photo_favori">Foto de %1$s</string>
     <string name="description_retirer_article_favori">Quitar %1$s de favoritos</string>
     <string name="description_profil">Perfil</string>
+    <string name="erreur_operation_favoris">Se ha producido un error con tus favoritos.</string>
 
     <string name="catalogue_titre">Vide Grenier</string>
 
@@ -33,15 +34,24 @@
     <string name="detail_courriel_sujet">Pregunta sobre: %1$s</string>
     <string name="detail_description_avatar_vendeur">Avatar del vendedor</string>
     <string name="detail_courriel_aucune_application">No hay ninguna aplicación de correo instalada.</string>
+    <string name="detail_article_introuvable">Artículo no encontrado</string>
+    <string name="detail_confirmation_panier">Artículo añadido al carrito. Compra simulada, sin pago.</string>
+    <string name="detail_format_attributs">Talla: %1$s  •  Estado: %2$s\nGénero: %3$s  •  Marca: %4$s</string>
+    <string name="detail_format_dimensions">Ancho: %1$d cm  •  Largo: %2$d cm</string>
+    <string name="detail_format_livraison">Recogida: %1$s, Montréal\nEntrega: %2$s (simulada)</string>
+    <string name="detail_format_vendeur">%1$s · 4,8 / 5 (12 reseñas)</string>
+    <string name="detail_retirer_favori">Quitar de favoritos</string>
+    <string name="detail_ajouter_favori">Añadir a favoritos</string>
+    <string name="detail_format_prix">%1$.2f $</string>
 
     <string name="titre_nouvelle_publication">Nueva publicación</string>
     <string name="publication_photos">Fotos</string>
     <string name="publication_ajouter_photos">Añadir fotos</string>
-    <string name="publication_description_ajouter_photos">Seleccionar una foto para el artículo</string>
-    <string name="publication_aucune_photo">No hay ninguna foto seleccionada</string>
+    <string name="publication_description_ajouter_photos">Seleccionar una foto del artículo</string>
+    <string name="publication_aucune_photo">Ninguna foto seleccionada</string>
     <string name="publication_photo_selectionnee">Foto seleccionada: %1$s</string>
 
-    <string name="publication_presentation_article">Presentación del artículo</string>
+    <string name="publication_presentation_article">Información del artículo</string>
     <string name="publication_titre">Título</string>
     <string name="publication_description">Descripción</string>
     <string name="publication_prix">Precio</string>
@@ -53,7 +63,7 @@
     <string name="publication_marque">Marca</string>
     <string name="publication_genre">Género</string>
 
-    <string name="publication_bouton_publier">Publicar el artículo</string>
+    <string name="publication_bouton_publier">Publicar artículo</string>
 
     <string name="publication_erreur_titre">El título es obligatorio.</string>
     <string name="publication_erreur_description">La descripción es obligatoria.</string>
@@ -64,20 +74,12 @@
     <string name="publication_limite_photos">Máximo 5 fotos, sin duplicados.</string>
     <string name="publication_nombre_photos">%1$d/5 fotos seleccionadas</string>
     <string name="publication_description_photo_numero">Foto %1$d</string>
-    <string name="publication_supprimer_photo_numero">Eliminar la foto %1$d</string>
-    <string name="publication_symbole_supprimer">×</string>
-    <string name="publication_photo_doublon">Esta foto ya se ha seleccionado.</string>
+    <string name="publication_supprimer_photo_numero">Eliminar foto %1$d</string>
+    <string name="publication_photo_doublon">Esta foto ya está seleccionada.</string>
     <string name="publication_photo_invalide">Esta foto no es válida.</string>
 
-    <string name="detail_article_introuvable">Artículo no encontrado</string>
-    <string name="detail_confirmation_panier">Artículo añadido al carrito. Compra simulada, sin pago.</string>
-    <string name="detail_format_attributs">Talla: %1$s  •  Estado: %2$s\nGénero: %3$s  •  Marca: %4$s</string>
-    <string name="detail_format_dimensions">Ancho: %1$d cm  •  Largo: %2$d cm</string>
-    <string name="detail_format_livraison">Recogida: %1$s, Montréal\nEntrega: %2$s (simulada)</string>
-    <string name="detail_format_vendeur">%1$s · 4,8 / 5 (12 reseñas)</string>
-    <string name="detail_retirer_favori">Quitar de favoritos</string>
-    <string name="detail_ajouter_favori">Añadir a favoritos</string>
-    <string name="detail_format_prix">%1$.2f $</string>
+    <string name="publication_marque_par_defaut">Sin marca</string>
+    <string name="publication_vendeur_actuel">Tú</string>
 
     <string-array name="articles_fictifs_titres">
         <item>Camiseta acanalada</item>
@@ -89,7 +91,7 @@
     </string-array>
 
     <string-array name="publication_categories">
-        <item>Partes de arriba</item>
+        <item>Prendas superiores</item>
         <item>Pantalones</item>
         <item>Vestidos</item>
         <item>Accesorios</item>
@@ -114,9 +116,5 @@
         <item>Hombre</item>
         <item>Unisex</item>
     </string-array>
-
-    <string name="publication_marque_par_defaut">Sin marca</string>
-    <string name="publication_vendeur_actuel">Tú</string>
-    <string name="erreur_operation_favoris">Se ha producido un error con tus favoritos.</string>
 
 </resources>
