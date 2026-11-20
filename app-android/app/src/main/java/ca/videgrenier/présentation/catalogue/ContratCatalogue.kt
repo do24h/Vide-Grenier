@@ -1,6 +1,8 @@
 package ca.videgrenier.présentation.catalogue
 
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
+import ca.videgrenier.présentation.modèle.CritereClassement
+import ca.videgrenier.présentation.modèle.OrdrePrix
 
 /**
  * Contrat de l'écran Catalogue ce que la vue affiche et ce que l'utilisateur déclenche.
@@ -20,9 +22,9 @@ interface ContratCatalogue {
         fun ouvrirDetailArticle(identifiant: Long)
 
         /**
-         * Indique si le tri par prix croissant est actif.
+         * Indique si un classement ou un tri des prix est actif.
          */
-        fun afficherTriParPrix(actif: Boolean)
+        fun afficherClassementActif(actif: Boolean)
     }
 
     interface Presentateur {
@@ -33,9 +35,19 @@ interface ContratCatalogue {
         fun chargerArticles()
 
         /**
-         * Bascule entre le tri par prix croissant et l'ordre par défaut.
+         * Classe les articles selon le critère choisi, en gardant l'ordre des prix choisi.
          */
-        fun basculerTriParPrix()
+        fun classerPar(critere: CritereClassement)
+
+        /**
+         * Trie les prix dans l'ordre choisi, en gardant le critère de classement choisi.
+         */
+        fun trierPrix(ordre: OrdrePrix)
+
+        /**
+         * Revient à l'ordre de départ, sans classement ni tri des prix.
+         */
+        fun reinitialiserClassement()
 
         /**
          * Demande à la vue d'ouvrir le détail de l'article choisi.
@@ -48,7 +60,7 @@ interface ContratCatalogue {
         fun basculerFavori(identifiant: Long)
 
         /**
-         * Ajoute l'article au panier simulé et confirme à l'utilisateur.
+         * Ajoute l'article au panier, puis actualise le catalogue.
          */
         fun ajouterAuPanier(identifiant: Long)
 

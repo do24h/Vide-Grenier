@@ -1,6 +1,6 @@
 package ca.videgrenier.présentation.détails
 
-import ca.videgrenier.présentation.modèle.ModèleArticleDétail
+import ca.videgrenier.domaine.entité.ModèleArticleDétail
 
 /**
  * Contrat de l'écran de détail d'un article : ce que la vue affiche et ce que le présentateur déclenche.
@@ -55,9 +55,9 @@ interface ContratDétail {
         fun demarrer()
 
         /**
-         * Simule l'achat : ajoute l'article au panier.
+         * Ajoute l'article au panier ou l'en retire, puis actualise l'écran.
          */
-        fun acheter()
+        fun basculerPanier()
 
         /**
          * Ajoute l'article aux favoris, ou l'en retire, puis réaffiche l'écran.

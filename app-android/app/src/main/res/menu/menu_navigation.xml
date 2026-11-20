@@ -15,14 +15,4 @@
         android:icon="@drawable/icone_vendre"
         android:title="@string/nav_publish" />
 
-    <item
-        android:id="@+id/nav_cart"
-        android:icon="@drawable/icone_panier"
-        android:title="@string/nav_cart" />
-
-    <item
-        android:id="@+id/nav_search"
-        android:icon="@drawable/icone_recherche"
-        android:title="@string/nav_search" />
-
 </menu>
