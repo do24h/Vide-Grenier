@@ -60,11 +60,14 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
         }
     }
 
-    private fun obtenirValeurPublication(
-        spinner: Spinner,
+    /**
+     * Retourne la valeur sélectionnée dans la liste déroulante en français.
+     */
+    fun obtenirValeurPublication(
+        listeDéroulante: Spinner,
         tableau: Int
     ): String {
-        val position = spinner.selectedItemPosition
+        val position = listeDéroulante.selectedItemPosition
 
         if (position <= 0) {
             return ""
@@ -198,7 +201,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     override fun afficherOptions(options: OptionsPublication) {
 
         fun remplirListe(id: Int, valeurs: List<String>) {
-            val spinner = requireView().findViewById<Spinner>(id)
+            val listeDéroulante = requireView().findViewById<Spinner>(id)
 
             val adaptateur = ArrayAdapter(
                 requireContext(),
@@ -210,7 +213,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
                 android.R.layout.simple_spinner_dropdown_item
             )
 
-            spinner.adapter = adaptateur
+            listeDéroulante.adapter = adaptateur
         }
 
         remplirListe(
