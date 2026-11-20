@@ -20,11 +20,16 @@ import ca.videgrenier.présentation.modèle.ModèlePublicationStandard
 import ca.videgrenier.présentation.modèle.ModelePanierStandard
 import ca.videgrenier.présentation.publication.ContratPublication
 import ca.videgrenier.présentation.publication.PresentateurPublication
+import ca.videgrenier.présentation.modèle.ModèleProfil
+import ca.videgrenier.présentation.modèle.ModèleProfilStandard
 import kotlinx.coroutines.Dispatchers
 
 object FabriqueDépendances {
 
     private const val UTILISER_SOURCE_LOCALE = true
+
+
+    private const val identifiantUtilisateurConnecté = 1L
 
     lateinit var sourceDonnees: SourceDonnées
         private set
@@ -39,6 +44,9 @@ object FabriqueDépendances {
         private set
 
     lateinit var modèleDetail: ModèleDetail
+        private set
+
+    lateinit var modèleProfil: ModèleProfil
         private set
 
     /**
@@ -93,6 +101,7 @@ object FabriqueDépendances {
         modèleCatalogue = ModèleCatalogueStandard(sourceDonnees)
         modèlePanier = ModelePanierStandard(sourceDonnees)
         modèleDetail = ModèleDetailStandard(sourceDonnees)
+        modèleProfil = ModèleProfilStandard(sourceDonnees, identifiantUtilisateurConnecté)
     }
 
     /**
