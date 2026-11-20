@@ -25,7 +25,6 @@ class PrésentateurDétail(
     private val répartiteurPrincipal: CoroutineDispatcher,
     private val répartiteurArrièrePlan: CoroutineDispatcher,
     private val messageArticleIntrouvable: String,
-    private val messageAjoutPanier: String,
     private val formatAttributs: String,
     private val formatDimensions: String,
     private val formatLivraison: String,
@@ -98,6 +97,12 @@ class PrésentateurDétail(
             modèleFavoris.estFavori(article.identifiant)
         }
 
+        val estDansPanier = withContext(répartiteurArrièrePlan) {
+            modèlePanier.listerPanier().any {
+                it.identifiant == article.identifiant
+            }
+        }
+
         return ModèleArticleDétail(
             titre = article.titre,
             prix = formaterPrix(article.prix),
@@ -133,7 +138,8 @@ class PrésentateurDétail(
             } else {
                 texteAjouterFavori
             },
-            photoUri = article.photoUri
+            photoUri = article.photoUri,
+            estDansPanier = estDansPanier
         )
     }
 
@@ -144,13 +150,25 @@ class PrésentateurDétail(
         String.format(Locale.getDefault(), formatPrix, montant)
 
     /**
-     * Ajoute l'article courant au panier.
+     * Ajoute l'article courant au panier ou l'en retire, puis actualise l'écran.
      */
-    public override fun acheter() {
+    public override fun basculerPanier() {
         portée.launch {
-            withContext(répartiteurArrièrePlan) {
-                modèlePanier.ajouterAuPanier(identifiantArticle)
+            val estDansPanier = withContext(répartiteurArrièrePlan) {
+                modèlePanier.listerPanier().any {
+                    it.identifiant == identifiantArticle
+                }
             }
+
+            withContext(répartiteurArrièrePlan) {
+                if (estDansPanier) {
+                    modèlePanier.retirerDuPanier(identifiantArticle)
+                } else {
+                    modèlePanier.ajouterAuPanier(identifiantArticle)
+                }
+            }
+
+            afficherArticleCourantEnCours()
         }
     }
 

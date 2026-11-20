@@ -49,9 +49,6 @@ class FragmentDétail :
                 messageArticleIntrouvable = getString(
                     R.string.detail_article_introuvable
                 ),
-                messageAjoutPanier = getString(
-                    R.string.detail_confirmation_panier
-                ),
                 formatAttributs = getString(
                     R.string.detail_format_attributs
                 ),
@@ -79,11 +76,13 @@ class FragmentDétail :
         presentateurCree.attacherVue(this)
 
         liaisonCreee.boutonAcheter.setOnClickListener {
-            presentateurCree.acheter()
+            presentateurCree.basculerPanier()
         }
+
         liaisonCreee.boutonFavori.setOnClickListener {
             presentateurCree.basculerFavori()
         }
+
         liaisonCreee.boutonContacter.setOnClickListener {
             presentateurCree.contacterVendeur()
         }
@@ -98,7 +97,7 @@ class FragmentDétail :
         requireArguments().getLong(CLE_IDENTIFIANT_ARTICLE)
 
     /**
-     * Affiche les informations de l'article et sa photo.
+     * Affiche les informations de l'article et l'état de ses boutons.
      */
     public override fun afficherArticle(article: ModèleArticleDétail) {
         liaison?.apply {
@@ -110,6 +109,15 @@ class FragmentDétail :
             dimensions.text = article.dimensions
             livraison.text = article.livraison
             vendeur.text = article.vendeur
+
+            boutonAcheter.text = getString(
+                if (article.estDansPanier) {
+                    R.string.detail_bouton_retirer_panier
+                } else {
+                    R.string.detail_bouton_acheter
+                }
+            )
+            boutonAcheter.isEnabled = true
 
             boutonFavori.text = null
             boutonFavori.setIconResource(
