@@ -5,16 +5,16 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
-import ca.videgrenier.domaine.entité.ModèleArticleDétail
+import ca.videgrenier.présentation.modèle.ModèleArticleDétail
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
-import com.google.android.material.snackbar.Snackbar
 
 /**
- * Écran de détail d'un article : affiche les informations demandées par le présentateur.
+ * Écran de détail d'un article : affiche ce que le présentateur demande et lui transmet les actions de l'utilisateur.
  */
 class FragmentDétail :
     Fragment(R.layout.fragment_detail),
@@ -32,49 +32,44 @@ class FragmentDétail :
     }
 
     /**
-     * Relie la vue au présentateur, branche les boutons et démarre le chargement.
+     * Crée le présentateur, branche les boutons et démarre le chargement de l'article.
      */
-    public override fun onViewCreated(
-        view: View,
-        savedInstanceState: Bundle?
-    ) {
+    public override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         val liaisonCreee = FragmentDetailBinding.bind(view)
-        liaison = liaisonCreee
-
-        val presentateurCree =
-            FabriqueDépendances.créerPrésentateurDétail(
-                vue = this,
-                messageArticleIntrouvable = getString(
-                    R.string.detail_article_introuvable
-                ),
-                messageAjoutPanier = getString(
-                    R.string.detail_confirmation_panier
-                ),
-                formatAttributs = getString(
-                    R.string.detail_format_attributs
-                ),
-                formatDimensions = getString(
-                    R.string.detail_format_dimensions
-                ),
-                formatLivraison = getString(
-                    R.string.detail_format_livraison
-                ),
-                formatVendeur = getString(
-                    R.string.detail_format_vendeur
-                ),
-                texteRetirerFavori = getString(
-                    R.string.detail_retirer_favori
-                ),
-                texteAjouterFavori = getString(
-                    R.string.detail_ajouter_favori
-                ),
-                formatPrix = getString(
-                    R.string.detail_format_prix
-                )
+        val presentateurCree = FabriqueDépendances.créerPrésentateurDétail(
+            vue = this,
+            messageArticleIntrouvable = getString(
+                R.string.detail_article_introuvable
+            ),
+            messageAjoutPanier = getString(
+                R.string.detail_confirmation_panier
+            ),
+            formatAttributs = getString(
+                R.string.detail_format_attributs
+            ),
+            formatDimensions = getString(
+                R.string.detail_format_dimensions
+            ),
+            formatLivraison = getString(
+                R.string.detail_format_livraison
+            ),
+            formatVendeur = getString(
+                R.string.detail_format_vendeur
+            ),
+            texteRetirerFavori = getString(
+                R.string.detail_retirer_favori
+            ),
+            texteAjouterFavori = getString(
+                R.string.detail_ajouter_favori
+            ),
+            formatPrix = getString(
+                R.string.detail_format_prix
             )
+        )
 
+        liaison = liaisonCreee
         presentateur = presentateurCree
         presentateurCree.attacherVue(this)
 
@@ -110,23 +105,13 @@ class FragmentDétail :
             dimensions.text = article.dimensions
             livraison.text = article.livraison
             vendeur.text = article.vendeur
-
-            boutonFavori.text = null
-            boutonFavori.setIconResource(
-                if (article.estFavori) {
-                    R.drawable.icone_coeur_rempli
-                } else {
-                    R.drawable.icone_coeur
-                }
-            )
-            boutonFavori.contentDescription = article.libelleFavori
+            boutonFavori.text = article.libelleFavori
         }
-
         afficherPhoto(article.photoUri)
     }
 
     /**
-     * Affiche la photo ou l'illustration par défaut si elle est absente ou illisible.
+     * Affiche la photo, ou l'illustration par défaut si elle est absente ou illisible.
      */
     public fun afficherPhoto(photoUri: String?) {
         val imagePhoto = liaison?.photo ?: return
@@ -138,7 +123,6 @@ class FragmentDétail :
 
         try {
             imagePhoto.setImageURI(Uri.parse(photoUri))
-
             if (imagePhoto.drawable == null) {
                 imagePhoto.setImageResource(R.drawable.photo_chemise)
             }
@@ -148,14 +132,10 @@ class FragmentDétail :
     }
 
     /**
-     * Affiche un message avec une barre de notification.
+     * Affiche un message court à l'utilisateur.
      */
     public override fun afficherMessage(message: String) {
-        Snackbar.make(
-            requireView(),
-            message,
-            Snackbar.LENGTH_LONG
-        ).show()
+        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
     }
 
     /**
