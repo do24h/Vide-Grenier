@@ -1,6 +1,6 @@
 package ca.videgrenier.présentation.détails
 
-import ca.videgrenier.présentation.modèle.ModèleArticleDétail
+import ca.videgrenier.domaine.entité.ModèleArticleDétail
 
 /**
  * Contrat de l'écran de détail d'un article : ce que la vue affiche et ce que le présentateur déclenche.

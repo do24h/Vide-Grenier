@@ -1,16 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="titre_favoris">Mis favoritos</string>
-    <string name="sous_titre_favoris">Artículos que te gustan</string>
-    <string name="message_favoris_vides">Aún no tienes favoritos.</string>
-    <string name="description_image_article">Foto del artículo</string>
-    <string name="indication_baisse_prix">Bajada de precio simulada</string>
-    <string name="description_retirer_favori">Quitar de favoritos</string>
-    <string name="format_taille_article">Talla: %1$s</string>
-    <string name="format_prix_article">%1$s $</string>
-    <string name="description_photo_favori">Foto de %1$s</string>
-    <string name="description_retirer_article_favori">Quitar %1$s de favoritos</string>
-    <string name="description_profil">Perfil</string>
 
     <string name="app_name">Vide Grenier</string>
     <string name="nav_catalog">Ropa</string>
@@ -19,8 +8,41 @@
     <string name="nav_cart">Carrito</string>
     <string name="nav_search">Buscar</string>
     <string name="feature_next_sprint">Previsto para un próximo sprint</string>
-    <string name="erreur_operation_favoris">Ocurrió un error con tus favoritos.</string>
 
+    <string name="titre_favoris">Mis favoritos</string>
+    <string name="sous_titre_favoris">Artículos que te gustan</string>
+    <string name="message_favoris_vides">Aún no tienes artículos favoritos.</string>
+    <string name="description_image_article">Foto del artículo</string>
+    <string name="indication_baisse_prix">Bajada de precio simulada</string>
+    <string name="description_retirer_favori">Quitar de favoritos</string>
+    <string name="format_taille_article">Talla: %1$s</string>
+    <string name="format_prix_article">%1$s $</string>
+    <string name="description_photo_favori">Foto de %1$s</string>
+    <string name="description_retirer_article_favori">Quitar %1$s de favoritos</string>
+    <string name="description_profil">Perfil</string>
+    <string name="erreur_operation_favoris">Se ha producido un error con tus favoritos.</string>
+
+    <string name="catalogue_titre">Vide Grenier</string>
+
+    <string name="detail_description_photo">Foto del artículo</string>
+    <string name="detail_mis_en_ligne">Publicado hace 2 días</string>
+    <string name="detail_bouton_acheter">Comprar</string>
+    <string name="detail_titre_description">Descripción</string>
+    <string name="detail_titre_mesures">Medidas</string>
+    <string name="detail_titre_remise">Recogida y entrega</string>
+    <string name="detail_bouton_contacter">Contactar</string>
+    <string name="detail_courriel_sujet">Pregunta sobre: %1$s</string>
+    <string name="detail_description_avatar_vendeur">Avatar del vendedor</string>
+    <string name="detail_courriel_aucune_application">No hay ninguna aplicación de correo instalada.</string>
+    <string name="detail_article_introuvable">Artículo no encontrado</string>
+    <string name="detail_confirmation_panier">Artículo añadido al carrito. Compra simulada, sin pago.</string>
+    <string name="detail_format_attributs">Talla: %1$s  •  Estado: %2$s\nGénero: %3$s  •  Marca: %4$s</string>
+    <string name="detail_format_dimensions">Ancho: %1$d cm  •  Largo: %2$d cm</string>
+    <string name="detail_format_livraison">Recogida: %1$s, Montréal\nEntrega: %2$s (simulada)</string>
+    <string name="detail_format_vendeur">%1$s · 4,8 / 5 (12 reseñas)</string>
+    <string name="detail_retirer_favori">Quitar de favoritos</string>
+    <string name="detail_ajouter_favori">Añadir a favoritos</string>
+    <string name="detail_format_prix">%1$.2f $</string>
 
     <string name="titre_nouvelle_publication">Nueva publicación</string>
     <string name="publication_photos">Fotos</string>
@@ -56,6 +78,18 @@
     <string name="publication_photo_doublon">Esta foto ya está seleccionada.</string>
     <string name="publication_photo_invalide">Esta foto no es válida.</string>
 
+    <string name="publication_marque_par_defaut">Sin marca</string>
+    <string name="publication_vendeur_actuel">Tú</string>
+
+    <string-array name="articles_fictifs_titres">
+        <item>Camiseta acanalada</item>
+        <item>Camiseta terracota</item>
+        <item>Top de temporada</item>
+        <item>Camiseta informal</item>
+        <item>Top ligero</item>
+        <item>Camiseta clásica</item>
+    </string-array>
+
     <string-array name="publication_categories">
         <item>Prendas superiores</item>
         <item>Pantalones</item>
@@ -82,8 +116,5 @@
         <item>Hombre</item>
         <item>Unisex</item>
     </string-array>
-
-    <string name="publication_marque_par_defaut">Sin marca</string>
-    <string name="publication_vendeur_actuel">Tú</string>
 
 </resources>

@@ -78,6 +78,16 @@
     <string name="detail_retirer_favori">Retirer des favoris</string>
     <string name="detail_ajouter_favori">Ajouter aux favoris</string>
     <string name="detail_format_prix">%1$.2f $</string>
+
+    <string-array name="articles_fictifs_titres">
+        <item>T-shirt côtelé</item>
+        <item>T-shirt terracotta</item>
+        <item>Haut de saison</item>
+        <item>T-shirt décontracté</item>
+        <item>Haut léger</item>
+        <item>T-shirt classique</item>
+    </string-array>
+
     <string-array name="publication_categories">
         <item>Hauts</item>
         <item>Pantalons</item>
