@@ -144,15 +144,13 @@ class PrésentateurDétail(
         String.format(Locale.getDefault(), formatPrix, montant)
 
     /**
-     * Ajoute l'article courant au panier et confirme son ajout.
+     * Ajoute l'article courant au panier.
      */
     public override fun acheter() {
         portée.launch {
             withContext(répartiteurArrièrePlan) {
                 modèlePanier.ajouterAuPanier(identifiantArticle)
             }
-
-            vue?.afficherMessage(messageAjoutPanier)
         }
     }
 
