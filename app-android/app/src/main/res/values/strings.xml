@@ -7,7 +7,6 @@
     <string name="nav_publish">Vendre</string>
     <string name="nav_cart">Panier</string>
     <string name="nav_search">Chercher</string>
-    <string name="feature_next_sprint">prévu pour un prochain sprint</string>
 
     <string name="titre_favoris">Mes favoris</string>
     <string name="sous_titre_favoris">Les articles que vous aimez</string>
