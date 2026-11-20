@@ -22,6 +22,8 @@ import ca.videgrenier.présentation.publication.ContratPublication
 import ca.videgrenier.présentation.publication.PresentateurPublication
 import ca.videgrenier.présentation.modèle.ModèleProfil
 import ca.videgrenier.présentation.modèle.ModèleProfilStandard
+import ca.videgrenier.présentation.profil.ContratProfil
+import ca.videgrenier.présentation.profil.PrésentateurProfil
 import kotlinx.coroutines.Dispatchers
 
 object FabriqueDépendances {
@@ -174,5 +176,18 @@ object FabriqueDépendances {
             texteRetirerFavori = texteRetirerFavori,
             texteAjouterFavori = texteAjouterFavori,
             formatPrix = formatPrix
+        )
+
+    /**
+     * Crée le présentateur Profil avec le modèle partagé et ses répartiteurs.
+     */
+    public fun créerPrésentateurProfil(
+        vue: ContratProfil.Vue
+    ): ContratProfil.Presentateur =
+        PrésentateurProfil(
+            vue = vue,
+            modèleProfil = modèleProfil,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
         )
 }
