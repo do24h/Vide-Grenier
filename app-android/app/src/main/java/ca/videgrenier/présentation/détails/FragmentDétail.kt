@@ -110,7 +110,16 @@ class FragmentDétail :
             dimensions.text = article.dimensions
             livraison.text = article.livraison
             vendeur.text = article.vendeur
-            boutonFavori.text = article.libelleFavori
+
+            boutonFavori.text = null
+            boutonFavori.setIconResource(
+                if (article.estFavori) {
+                    R.drawable.icone_coeur_rempli
+                } else {
+                    R.drawable.icone_coeur
+                }
+            )
+            boutonFavori.contentDescription = article.libelleFavori
         }
 
         afficherPhoto(article.photoUri)
