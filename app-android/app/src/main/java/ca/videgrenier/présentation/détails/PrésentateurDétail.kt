@@ -1,7 +1,7 @@
 package ca.videgrenier.présentation.détails
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.présentation.modèle.ModèleArticleDétail
+import ca.videgrenier.domaine.entité.ModèleArticleDétail
 import ca.videgrenier.présentation.modèle.ModèleDetail
 import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.présentation.modèle.ModèlePanier
@@ -37,6 +37,7 @@ class PrésentateurDétail(
 
     private var portée =
         CoroutineScope(SupervisorJob() + répartiteurPrincipal)
+
     private var identifiantArticle = 0L
 
     /**
@@ -58,7 +59,7 @@ class PrésentateurDétail(
     }
 
     /**
-     * Charge l'article en arrière-plan, puis demande à la vue de l'afficher.
+     * Lance le chargement et l'affichage de l'article courant.
      */
     public fun afficherArticleCourant() {
         portée.launch {
@@ -67,14 +68,14 @@ class PrésentateurDétail(
     }
 
     /**
-     * Charge et affiche l'article dans la coroutine en cours.
+     * Charge l'article en arrière-plan, puis demande à la vue de l'afficher.
      */
     public suspend fun afficherArticleCourantEnCours() {
-        when (
-            val resultat = withContext(répartiteurArrièrePlan) {
-                modeleDetail.obtenirArticle(identifiantArticle)
-            }
-        ) {
+        val resultat = withContext(répartiteurArrièrePlan) {
+            modeleDetail.obtenirArticle(identifiantArticle)
+        }
+
+        when (resultat) {
             is ResultatArticle.Trouve -> {
                 val détail = construireDetail(resultat.article)
                 vue?.afficherArticle(détail)
@@ -88,7 +89,7 @@ class PrésentateurDétail(
     }
 
     /**
-     * Transforme un article en textes prêts à afficher.
+     * Transforme un article en informations prêtes à afficher.
      */
     public suspend fun construireDetail(
         article: Article
@@ -101,7 +102,7 @@ class PrésentateurDétail(
             titre = article.titre,
             prix = formaterPrix(article.prix),
             attributs = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatAttributs,
                 article.taille,
                 article.etat,
@@ -110,22 +111,23 @@ class PrésentateurDétail(
             ),
             description = article.description,
             dimensions = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatDimensions,
                 article.largeurCm,
                 article.longueurCm
             ),
             livraison = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatLivraison,
                 article.quartier,
                 formaterPrix(article.prixLivraison)
             ),
             vendeur = String.format(
-                Locale.CANADA_FRENCH,
+                Locale.getDefault(),
                 formatVendeur,
                 article.vendeur
             ),
+            estFavori = estFavori,
             libelleFavori = if (estFavori) {
                 texteRetirerFavori
             } else {
@@ -136,37 +138,39 @@ class PrésentateurDétail(
     }
 
     /**
-     * Formate un montant en dollars canadiens, par exemple « 12,00 $ ».
+     * Formate un prix selon la langue du téléphone.
      */
     public fun formaterPrix(montant: Double): String =
-        String.format(Locale.CANADA_FRENCH, formatPrix, montant)
+        String.format(Locale.getDefault(), formatPrix, montant)
 
     /**
-     * Ajoute l'article courant au panier en arrière-plan et confirme son ajout.
+     * Ajoute l'article courant au panier et confirme son ajout.
      */
     public override fun acheter() {
         portée.launch {
             withContext(répartiteurArrièrePlan) {
                 modèlePanier.ajouterAuPanier(identifiantArticle)
             }
+
             vue?.afficherMessage(messageAjoutPanier)
         }
     }
 
     /**
-     * Modifie le favori en arrière-plan, puis recharge le détail.
+     * Ajoute ou retire le favori, puis recharge le détail.
      */
     public override fun basculerFavori() {
         portée.launch {
             withContext(répartiteurArrièrePlan) {
                 modèleFavoris.basculerFavori(identifiantArticle)
             }
+
             afficherArticleCourantEnCours()
         }
     }
 
     /**
-     * Charge l'article en arrière-plan et demande à la vue d'ouvrir le courriel du vendeur.
+     * Charge l'article en arrière-plan et demande à la vue d'ouvrir son courriel.
      */
     public override fun contacterVendeur() {
         portée.launch {
