@@ -1,0 +1,229 @@
+package ca.videgrenier.présentation.profil
+
+import ca.videgrenier.présentation.modèle.ModèleProfil
+import ca.videgrenier.présentation.modèle.ProfilUtilisateur
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.coroutines.ContinuationInterceptor
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TestPrésentateurProfil {
+
+    /** Crée le profil de démonstration utilisé par les tests. */
+    fun créerProfil(): ProfilUtilisateur =
+        ProfilUtilisateur(
+            prenom = "Camille",
+            photo = null,
+            solde = 48.0,
+            modeVacances = false
+        )
+
+    /** Vérifie que la vue affiche le profil fourni par le modèle. */
+    @Test
+    fun `étant donné un profil lorsque l'écran se charge alors la vue l'affiche`() = runTest {
+        val profil = créerProfil()
+        val environnement = EnvironnementProfil(this, FauxModèleProfil(profil))
+
+        environnement.présentateur.chargerProfil()
+        advanceUntilIdle()
+
+        assertEquals(listOf(profil), environnement.vue.profilsAffichés)
+        assertEquals(0, environnement.vue.nombreErreurs)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que la vue affiche l'erreur quand le modèle échoue. */
+    @Test
+    fun `étant donné un modèle en erreur lorsque l'écran se charge alors la vue affiche l'erreur`() = runTest {
+        val modèle = FauxModèleProfil(créerProfil(), IllegalStateException("source indisponible"))
+        val environnement = EnvironnementProfil(this, modèle)
+
+        environnement.présentateur.chargerProfil()
+        advanceUntilIdle()
+
+        assertEquals(1, environnement.vue.nombreErreurs)
+        assertTrue(environnement.vue.profilsAffichés.isEmpty())
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que le modèle est appelé sur le répartiteur d'arrière-plan et la vue seulement après. */
+    @Test
+    fun `étant donné un chargement lorsque les tâches ne sont pas exécutées alors rien n'est affiché et le modèle tourne en arrière-plan`() = runTest {
+        val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
+
+        environnement.présentateur.chargerProfil()
+
+        assertTrue(environnement.vue.profilsAffichés.isEmpty())
+
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(environnement.répartiteurArrièrePlan),
+            environnement.modèle.répartiteursUtilisés
+        )
+        assertEquals(1, environnement.vue.profilsAffichés.size)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que le choix de Mes annonces ouvre cet écran. */
+    @Test
+    fun `étant donné le profil lorsque l'on choisit mes annonces alors la vue ouvre mes annonces`() = runTest {
+        val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
+
+        environnement.présentateur.choisirMesAnnonces()
+
+        assertEquals(listOf("mes annonces"), environnement.vue.écransOuverts)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que le choix du porte-monnaie ouvre cet écran. */
+    @Test
+    fun `étant donné le profil lorsque l'on choisit le porte-monnaie alors la vue ouvre le porte-monnaie`() = runTest {
+        val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
+
+        environnement.présentateur.choisirPorteMonnaie()
+
+        assertEquals(listOf("porte-monnaie"), environnement.vue.écransOuverts)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que le choix des ventes et achats ouvre cet écran. */
+    @Test
+    fun `étant donné le profil lorsque l'on choisit ventes et achats alors la vue ouvre ventes et achats`() = runTest {
+        val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
+
+        environnement.présentateur.choisirVentesAchats()
+
+        assertEquals(listOf("ventes et achats"), environnement.vue.écransOuverts)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que le choix du mode vacances ouvre cet écran. */
+    @Test
+    fun `étant donné le profil lorsque l'on choisit le mode vacances alors la vue ouvre le mode vacances`() = runTest {
+        val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
+
+        environnement.présentateur.choisirModeVacances()
+
+        assertEquals(listOf("mode vacances"), environnement.vue.écransOuverts)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie que le choix des paramètres les ouvre. */
+    @Test
+    fun `étant donné le profil lorsque l'on choisit les paramètres alors la vue ouvre les paramètres`() = runTest {
+        val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
+
+        environnement.présentateur.choisirParametres()
+
+        assertEquals(listOf("paramètres"), environnement.vue.écransOuverts)
+        environnement.présentateur.detacherVue()
+    }
+
+    /** Vérifie qu'aucune tâche n'appelle la vue après son détachement, ni pour le profil ni pour une erreur. */
+    @Test
+    fun `étant donné un chargement en cours lorsque la vue est détachée alors la vue ne reçoit rien`() = runTest {
+        val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
+
+        environnement.présentateur.chargerProfil()
+        environnement.présentateur.detacherVue()
+        advanceUntilIdle()
+
+        assertTrue(environnement.vue.profilsAffichés.isEmpty())
+        assertEquals(0, environnement.vue.nombreErreurs)
+    }
+
+    /** Vérifie qu'après le détachement, les choix de l'utilisateur n'ouvrent plus aucun écran. */
+    @Test
+    fun `étant donné une vue détachée lorsque l'on choisit un écran alors rien n'est ouvert`() = runTest {
+        val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
+
+        environnement.présentateur.detacherVue()
+        environnement.présentateur.choisirPorteMonnaie()
+
+        assertTrue(environnement.vue.écransOuverts.isEmpty())
+    }
+}
+
+/**
+ * Réunit le Présentateur, la fausse vue, le faux modèle et deux répartiteurs de test qui partagent la même horloge.
+ */
+class EnvironnementProfil(portéeTest: TestScope, val modèle: FauxModèleProfil) {
+    val répartiteurPrincipal = StandardTestDispatcher(portéeTest.testScheduler)
+    val répartiteurArrièrePlan = StandardTestDispatcher(portéeTest.testScheduler)
+    val vue = FausseVueProfil()
+    val présentateur = PrésentateurProfil(
+        vue = vue,
+        modèleProfil = modèle,
+        répartiteurPrincipal = répartiteurPrincipal,
+        répartiteurArrièrePlan = répartiteurArrièrePlan
+    )
+}
+
+/**
+ * Fausse vue qui retient tous les appels reçus du Présentateur.
+ */
+class FausseVueProfil : ContratProfil.Vue {
+    val profilsAffichés = mutableListOf<ProfilUtilisateur>()
+    val écransOuverts = mutableListOf<String>()
+    var nombreErreurs = 0
+
+    /** Retient le profil affiché. */
+    public override fun afficherProfil(profil: ProfilUtilisateur) {
+        profilsAffichés.add(profil)
+    }
+
+    /** Compte les erreurs de chargement affichées. */
+    public override fun afficherErreurChargement() {
+        nombreErreurs += 1
+    }
+
+    /** Retient l'ouverture de Mes annonces. */
+    public override fun ouvrirMesAnnonces() {
+        écransOuverts.add("mes annonces")
+    }
+
+    /** Retient l'ouverture du porte-monnaie. */
+    public override fun ouvrirPorteMonnaie() {
+        écransOuverts.add("porte-monnaie")
+    }
+
+    /** Retient l'ouverture des ventes et achats. */
+    public override fun ouvrirVentesAchats() {
+        écransOuverts.add("ventes et achats")
+    }
+
+    /** Retient l'ouverture du mode vacances. */
+    public override fun ouvrirModeVacances() {
+        écransOuverts.add("mode vacances")
+    }
+
+    /** Retient l'ouverture des paramètres. */
+    public override fun ouvrirParametres() {
+        écransOuverts.add("paramètres")
+    }
+}
+
+/**
+ * Faux modèle du profil qui retourne un profil choisi, ou lève l'erreur choisie, et retient le répartiteur utilisé.
+ */
+class FauxModèleProfil(
+    val profil: ProfilUtilisateur,
+    val erreur: Exception? = null
+) : ModèleProfil {
+    val répartiteursUtilisés = mutableListOf<ContinuationInterceptor?>()
+
+    /** Retient le répartiteur, puis retourne le profil prévu ou lève l'erreur prévue. */
+    public override suspend fun obtenirProfil(): ProfilUtilisateur {
+        répartiteursUtilisés.add(currentCoroutineContext()[ContinuationInterceptor])
+        erreur?.let { throw it }
+        return profil
+    }
+}
