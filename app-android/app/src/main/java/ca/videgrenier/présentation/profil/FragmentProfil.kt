@@ -12,6 +12,7 @@ import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import java.text.NumberFormat
 
 /**
  * Écran Profil : affiche ce que le Présentateur demande et lui transmet les choix de l'utilisateur.
@@ -67,7 +68,11 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
                 initialeProfil.visibility = View.GONE
             }
 
-            soldeProfil.text = getString(R.string.profil_solde, profil.solde)
+            val formatNombre = NumberFormat.getNumberInstance(langue).apply {
+                minimumFractionDigits = 2
+                maximumFractionDigits = 2
+            }
+            soldeProfil.text = getString(R.string.profil_solde, formatNombre.format(profil.solde))
 
             etatModeVacances.text = getString(
                 if (profil.modeVacances) {
