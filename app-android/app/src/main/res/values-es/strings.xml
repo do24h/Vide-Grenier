@@ -20,4 +20,70 @@
     <string name="nav_search">Buscar</string>
     <string name="feature_next_sprint">Previsto para un próximo sprint</string>
     <string name="erreur_operation_favoris">Ocurrió un error con tus favoritos.</string>
+
+
+    <string name="titre_nouvelle_publication">Nueva publicación</string>
+    <string name="publication_photos">Fotos</string>
+    <string name="publication_ajouter_photos">Añadir fotos</string>
+    <string name="publication_description_ajouter_photos">Seleccionar una foto del artículo</string>
+    <string name="publication_aucune_photo">Ninguna foto seleccionada</string>
+    <string name="publication_photo_selectionnee">Foto seleccionada: %1$s</string>
+
+    <string name="publication_presentation_article">Información del artículo</string>
+    <string name="publication_titre">Título</string>
+    <string name="publication_description">Descripción</string>
+    <string name="publication_prix">Precio</string>
+
+    <string name="publication_details_article">Detalles del artículo</string>
+    <string name="publication_categorie">Categoría</string>
+    <string name="publication_taille">Talla</string>
+    <string name="publication_etat">Estado</string>
+    <string name="publication_marque">Marca</string>
+    <string name="publication_genre">Género</string>
+
+    <string name="publication_bouton_publier">Publicar artículo</string>
+
+    <string name="publication_erreur_titre">El título es obligatorio.</string>
+    <string name="publication_erreur_description">La descripción es obligatoria.</string>
+    <string name="publication_erreur_prix">Introduce un precio válido y positivo.</string>
+    <string name="publication_erreur_photos">Añade al menos una foto.</string>
+
+    <string name="publication_max_photos">Puedes añadir un máximo de 5 fotos.</string>
+    <string name="publication_limite_photos">Máximo 5 fotos, sin duplicados.</string>
+    <string name="publication_nombre_photos">%1$d/5 fotos seleccionadas</string>
+    <string name="publication_description_photo_numero">Foto %1$d</string>
+    <string name="publication_supprimer_photo_numero">Eliminar foto %1$d</string>
+    <string name="publication_photo_doublon">Esta foto ya está seleccionada.</string>
+    <string name="publication_photo_invalide">Esta foto no es válida.</string>
+
+    <string-array name="publication_categories">
+        <item>Prendas superiores</item>
+        <item>Pantalones</item>
+        <item>Vestidos</item>
+        <item>Accesorios</item>
+    </string-array>
+
+    <string-array name="publication_tailles">
+        <item>XS</item>
+        <item>S</item>
+        <item>M</item>
+        <item>L</item>
+        <item>XL</item>
+    </string-array>
+
+    <string-array name="publication_etats">
+        <item>Nuevo</item>
+        <item>Muy bueno</item>
+        <item>Bueno</item>
+    </string-array>
+
+    <string-array name="publication_genres">
+        <item>Mujer</item>
+        <item>Hombre</item>
+        <item>Unisex</item>
+    </string-array>
+
+    <string name="publication_marque_par_defaut">Sin marca</string>
+    <string name="publication_vendeur_actuel">Tú</string>
+
 </resources>

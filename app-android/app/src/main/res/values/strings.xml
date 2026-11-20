@@ -65,7 +65,7 @@
     <string name="publication_nombre_photos">%1$d/5 photos sélectionnées</string>
     <string name="publication_description_photo_numero">Photo %1$d</string>
     <string name="publication_supprimer_photo_numero">Supprimer la photo %1$d</string>
-    <string name="publication_symbole_supprimer">×</string>
+    <string name="publication_symbole_supprimer" translatable="false">×</string>
     <string name="publication_photo_doublon">Cette photo a déjà été sélectionnée.</string>
     <string name="publication_photo_invalide">Cette photo est invalide.</string>
 
