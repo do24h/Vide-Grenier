@@ -2,7 +2,6 @@ package ca.videgrenier
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -15,6 +14,7 @@ import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import java.util.WeakHashMap
 
 class MainActivity : AppCompatActivity() {
+
     /**
      * Initialise l'hébergement des Fragments et la navigation du bas.
      */
@@ -57,17 +57,6 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
 
-                R.id.nav_cart,
-                R.id.nav_search -> {
-                    Toast.makeText(
-                        this,
-                        R.string.feature_next_sprint,
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    false
-                }
-
                 else -> false
             }
         }
@@ -99,7 +88,6 @@ class MainActivity : AppCompatActivity() {
                 .findItem(selectedDestinationId)
                 ?.isChecked = true
         }
-
     }
 
     /** Réserve la hauteur mesurée de la barre à la fin des contenus défilants. */
@@ -114,16 +102,19 @@ class MainActivity : AppCompatActivity() {
 
         liaison.root.viewTreeObserver.addOnGlobalLayoutListener {
             val dégagement = (
-                liaison.navHost.bottom - liaison.bottomNavigation.top
-            ).coerceAtLeast(0)
+                    liaison.navHost.bottom - liaison.bottomNavigation.top
+                    ).coerceAtLeast(0)
 
             for (identifiantContenu in identifiantsContenus) {
                 val contenu = liaison.navHost.findViewById<View>(identifiantContenu)
                     ?: continue
+
                 val margeIntérieureInitiale = margesIntérieuresInitiales.getOrPut(contenu) {
                     contenu.paddingBottom
                 }
+
                 val margeIntérieureBasse = margeIntérieureInitiale + dégagement
+
                 if (contenu.paddingBottom != margeIntérieureBasse) {
                     contenu.setPaddingRelative(
                         contenu.paddingStart,
