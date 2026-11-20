@@ -24,6 +24,7 @@
     <string name="detail_description_photo">Item photo</string>
     <string name="detail_mis_en_ligne">Posted 2 days ago</string>
     <string name="detail_bouton_acheter">Buy</string>
+    <string name="detail_bouton_ajoute">Added to cart</string>
     <string name="detail_titre_description">Description</string>
     <string name="detail_titre_mesures">Measurements</string>
     <string name="detail_titre_remise">Pickup and delivery</string>
@@ -32,7 +33,6 @@
     <string name="detail_description_avatar_vendeur">Seller avatar</string>
     <string name="detail_courriel_aucune_application">No email app is installed.</string>
     <string name="detail_article_introuvable">Item not found</string>
-    <string name="detail_confirmation_panier">Item added to cart. Simulated purchase, no payment.</string>
     <string name="detail_format_attributs">Size: %1$s  •  Condition: %2$s\nGender: %3$s  •  Brand: %4$s</string>
     <string name="detail_format_dimensions">Width: %1$d cm  •  Length: %2$d cm</string>
     <string name="detail_format_livraison">Pickup: %1$s, Montréal\nDelivery: %2$s (simulated)</string>

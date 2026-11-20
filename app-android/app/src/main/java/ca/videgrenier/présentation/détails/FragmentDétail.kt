@@ -50,7 +50,7 @@ class FragmentDétail :
                     R.string.detail_article_introuvable
                 ),
                 messageAjoutPanier = getString(
-                    R.string.detail_confirmation_panier
+                    R.string.detail_bouton_ajoute
                 ),
                 formatAttributs = getString(
                     R.string.detail_format_attributs
