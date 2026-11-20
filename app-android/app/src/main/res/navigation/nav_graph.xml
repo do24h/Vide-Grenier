@@ -11,6 +11,10 @@
         <action
             android:id="@+id/action_catalog_to_detail"
             app:destination="@id/detailFragment" />
+
+        <action
+            android:id="@+id/action_catalog_to_profil"
+            app:destination="@id/profilFragment" />
     </fragment>
 
     <fragment
@@ -50,5 +54,10 @@
             android:id="@+id/action_favorites_to_detail"
             app:destination="@id/detailFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/profilFragment"
+        android:name="ca.videgrenier.présentation.profil.FragmentProfil"
+        android:label="@string/profil_titre" />
 
 </navigation>

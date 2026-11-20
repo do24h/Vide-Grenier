@@ -13,5 +13,6 @@ data class ModèleArticleDétail(
     val vendeur: String,
     val estFavori: Boolean,
     val libelleFavori: String,
-    val photoUri: String? = null
+    val photoUri: String? = null,
+    val estDansPanier: Boolean = false
 )

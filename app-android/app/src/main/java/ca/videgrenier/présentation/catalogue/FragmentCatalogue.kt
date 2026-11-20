@@ -42,6 +42,7 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
         liaisonCreee.listeArticles.layoutManager = GridLayoutManager(requireContext(), nombreColonnes)
         liaisonCreee.listeArticles.adapter = adaptateurCree
         liaisonCreee.boutonTri.setOnClickListener { ouvrirMenuClassement() }
+        liaisonCreee.iconeProfil.setOnClickListener { presentateurCree.choisirProfil() }
 
         presentateurCree.chargerArticles()
     }
@@ -84,6 +85,13 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
     public override fun ouvrirDetailArticle(identifiant: Long) {
         val arguments = bundleOf("articleId" to identifiant, "origin" to "catalog")
         findNavController().navigate(R.id.action_catalog_to_detail, arguments)
+    }
+
+    /**
+     * Navigue vers l'écran Profil.
+     */
+    public override fun ouvrirProfil() {
+        findNavController().navigate(R.id.action_catalog_to_profil)
     }
 
     /**

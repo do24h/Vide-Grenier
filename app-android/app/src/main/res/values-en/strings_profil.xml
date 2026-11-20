@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profil_titre">Profile</string>
+    <string name="profil_description_photo">Profile photo of %1$s</string>
+    <string name="profil_voir_annonces">See my listings</string>
+    <string name="profil_invitation_titre">Introduce Vide Grenier to your friends</string>
+    <string name="profil_invitation_bouton">Invite a friend</string>
+    <string name="profil_porte_monnaie">My wallet</string>
+    <string name="profil_solde">$%1$s</string>
+    <string name="profil_ventes_achats">My sales and purchases</string>
+    <string name="profil_mode_vacances">Vacation mode</string>
+    <string name="profil_mode_vacances_active">On</string>
+    <string name="profil_mode_vacances_desactive">Off</string>
+    <string name="profil_parametres">Settings</string>
+    <string name="profil_langue">Language: %1$s</string>
+    <string name="profil_ouvrir">Open %1$s</string>
+    <string name="profil_retour">Back</string>
+    <string name="profil_erreur_chargement">Your profile couldn\'t be loaded. Please try again later.</string>
+</resources>

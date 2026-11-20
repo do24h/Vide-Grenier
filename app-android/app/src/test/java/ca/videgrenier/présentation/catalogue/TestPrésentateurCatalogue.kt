@@ -147,6 +147,18 @@ class TestPrésentateurCatalogue {
         environnement.présentateur.detacherVue()
     }
 
+
+    /** Vérifie que le choix du profil ouvre l'écran Profil. */
+    @Test
+    fun `étant donné le catalogue lorsque l'on touche l'icône de profil alors la vue ouvre le profil`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+
+        environnement.présentateur.choisirProfil()
+
+        assertEquals(1, environnement.vue.nombreOuverturesProfil)
+        environnement.présentateur.detacherVue()
+    }
+
     /** Vérifie que le favori est basculé par le modèle des favoris, puis que le catalogue est rechargé. */
     @Test
     fun `étant donné un article lorsque l'on bascule son favori alors le modèle des favoris le reçoit et la grille est rechargée`() = runTest {
@@ -216,6 +228,7 @@ class FausseVueCatalogue : ContratCatalogue.Vue {
     val listesAffichées = mutableListOf<List<ArticleCatalogue>>()
     val étatsClassement = mutableListOf<Boolean>()
     val détailsOuverts = mutableListOf<Long>()
+    var nombreOuverturesProfil = 0
 
     /** Retient la liste d'articles affichée. */
     public override fun afficherArticles(articles: List<ArticleCatalogue>) {
@@ -230,6 +243,12 @@ class FausseVueCatalogue : ContratCatalogue.Vue {
     /** Retient si un classement est actif. */
     public override fun afficherClassementActif(actif: Boolean) {
         étatsClassement.add(actif)
+    }
+
+
+    /** Compte les ouvertures de l'écran Profil. */
+    public override fun ouvrirProfil() {
+        nombreOuverturesProfil += 1
     }
 }
 

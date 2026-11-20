@@ -6,7 +6,7 @@
     <string name="profil_invitation_titre">Fais découvrir Vide Grenier à tes amis</string>
     <string name="profil_invitation_bouton">Inviter un ami</string>
     <string name="profil_porte_monnaie">Mon porte-monnaie</string>
-    <string name="profil_solde">%1$.2f $</string>
+    <string name="profil_solde">%1$s $</string>
     <string name="profil_ventes_achats">Mes ventes et achats</string>
     <string name="profil_mode_vacances">Mode vacances</string>
     <string name="profil_mode_vacances_active">Activé</string>
@@ -14,4 +14,6 @@
     <string name="profil_parametres">Paramètres</string>
     <string name="profil_langue">Langue : %1$s</string>
     <string name="profil_ouvrir">Ouvrir %1$s</string>
+    <string name="profil_retour">Retour</string>
+    <string name="profil_erreur_chargement">Impossible de charger ton profil. Réessaie plus tard.</string>
 </resources>

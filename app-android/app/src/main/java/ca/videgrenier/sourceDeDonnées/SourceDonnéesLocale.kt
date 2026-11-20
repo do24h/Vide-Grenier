@@ -13,6 +13,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileNotFoundException
+import ca.videgrenier.domaine.entité.Portefeuille
+import ca.videgrenier.domaine.entité.Utilisateur
 
 class SourceDonnéesLocale(
     contexte: Context,
@@ -26,6 +28,9 @@ class SourceDonnéesLocale(
     private val fichier = AtomicFile(
         File(contexte.filesDir, "vide_grenier.json")
     )
+
+
+    private val soldeInitial = 48.0
 
     /** Lit les données enregistrées ou initialise le catalogue. */
     public fun lireDonnées(): JSONObject {
@@ -281,6 +286,29 @@ class SourceDonnéesLocale(
             )
 
             enregistrerDonnées(données)
+        }
+    }
+
+
+    /** Retourne l'utilisateur connecté de démonstration (GET /utilisateurs/{utilisateurId}). */
+    public override suspend fun obtenirUtilisateur(identifiant: Long): Utilisateur =
+        Utilisateur(
+            identifiant = identifiant,
+            prenom = nomVendeur,
+            photo = null,
+            modeVacances = false
+        )
+
+    /** Retourne le portefeuille enregistré dans le fichier local (GET /utilisateurs/{utilisateurId}/portefeuille). */
+    public override suspend fun obtenirPortefeuille(
+        utilisateurId: Long
+    ): Portefeuille = withContext(Dispatchers.IO) {
+        verrou.withLock {
+            val données = lireDonnées()
+            Portefeuille(
+                utilisateurId = utilisateurId,
+                solde = données.optDouble("solde", soldeInitial)
+            )
         }
     }
 }

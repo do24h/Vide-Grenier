@@ -22,7 +22,8 @@
 
     <string name="detail_description_photo">Photo de l\'article</string>
     <string name="detail_mis_en_ligne">Mis en ligne il y a 2 jours</string>
-    <string name="detail_bouton_acheter">Acheter</string>
+    <string name="detail_bouton_acheter">Ajouter au panier</string>
+    <string name="detail_bouton_retirer_panier">Retirer du panier</string>
     <string name="detail_titre_description">Description</string>
     <string name="detail_titre_mesures">Mesures</string>
     <string name="detail_titre_remise">Remise</string>
@@ -77,6 +78,7 @@
     <string name="detail_retirer_favori">Retirer des favoris</string>
     <string name="detail_ajouter_favori">Ajouter aux favoris</string>
     <string name="detail_format_prix">%1$.2f $</string>
+
 
     <string-array name="articles_fictifs_titres">
         <item>T-shirt côtelé</item>
