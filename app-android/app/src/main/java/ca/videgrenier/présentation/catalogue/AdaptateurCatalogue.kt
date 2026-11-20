@@ -8,6 +8,8 @@ import ca.videgrenier.databinding.ElementArticleCatalogueBinding
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
 import java.text.NumberFormat
 import android.view.View
+import android.graphics.BitmapFactory
+import android.net.Uri
 
 class AdaptateurCatalogue(
     private val presentateur: ContratCatalogue.Presentateur
@@ -85,12 +87,20 @@ class AdaptateurCatalogue(
                 article.titre
             )
 
-            if (!article.photoUri.isNullOrBlank()) {
-                photoArticle.setImageURI(
-                    android.net.Uri.parse(article.photoUri)
-                )
-            } else {
-                photoArticle.setImageDrawable(null)
+            photoArticle.setImageResource(R.drawable.photo_chemise)
+
+            val photoUri = article.photoUri
+            if (!photoUri.isNullOrBlank()) {
+                try {
+                    val image = contexte.contentResolver
+                        .openInputStream(Uri.parse(photoUri))
+                        ?.use { flux -> BitmapFactory.decodeStream(flux) }
+                    if (image != null) {
+                        photoArticle.setImageBitmap(image)
+                    }
+                } catch (exception: Exception) {
+                    photoArticle.setImageResource(R.drawable.photo_chemise)
+                }
             }
 
             capsuleBaissePrix.visibility = if (articleCatalogue.aBaisseDePrix) {
