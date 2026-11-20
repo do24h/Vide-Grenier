@@ -5,12 +5,12 @@ import ca.videgrenier.sourceDeDonnées.SourceDonnées
 /**
  * Implémentation du modèle de l'écran de détail, construite sur une source de données.
  */
-class ModeleDetailStandard(
+class ModèleDetailStandard(
     private val sourceDonnees: SourceDonnées
-) : ModeleDetail {
+) : ModèleDetail {
 
     /**
-     * Cherche l'article dans la source et traduit son absence en [ResultatArticle.Introuvable].
+     * Cherche l'article et traduit son absence en [ResultatArticle.Introuvable].
      */
     public override suspend fun obtenirArticle(identifiant: Long): ResultatArticle {
         val article = sourceDonnees.trouverArticleParIdentifiant(identifiant)
@@ -28,13 +28,13 @@ class ModeleDetailStandard(
         sourceDonnees.estFavori(identifiant)
 
     /**
-     * Ajoute ou retire le favori dans la source et retourne son nouvel état.
+     * Inverse l'état favori de l'article.
      */
     public override suspend fun basculerFavori(identifiant: Long): Boolean =
         sourceDonnees.basculerFavori(identifiant)
 
     /**
-     * Ajoute l'article au panier de la source.
+     * Ajoute l'article au panier.
      */
     public override suspend fun ajouterAuPanier(identifiant: Long) {
         sourceDonnees.ajouterAuPanier(identifiant)
