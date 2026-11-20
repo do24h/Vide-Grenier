@@ -55,9 +55,9 @@ interface ContratDétail {
         fun demarrer()
 
         /**
-         * Simule l'achat : ajoute l'article au panier.
+         * Ajoute l'article au panier ou l'en retire, puis actualise l'écran.
          */
-        fun acheter()
+        fun basculerPanier()
 
         /**
          * Ajoute l'article aux favoris, ou l'en retire, puis réaffiche l'écran.

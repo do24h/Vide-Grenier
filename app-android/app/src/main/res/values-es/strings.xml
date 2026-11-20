@@ -22,9 +22,11 @@
     <string name="erreur_operation_favoris">Se ha producido un error con tus favoritos.</string>
 
     <string name="catalogue_titre">Vide Grenier</string>
+
     <string name="detail_description_photo">Foto del artículo</string>
     <string name="detail_mis_en_ligne">Publicado hace 2 días</string>
-    <string name="detail_bouton_acheter">Comprar</string>
+    <string name="detail_bouton_acheter">Añadir al carrito</string>
+    <string name="detail_bouton_retirer_panier">Quitar del carrito</string>
     <string name="detail_bouton_ajoute">Añadido al carrito</string>
     <string name="detail_titre_description">Descripción</string>
     <string name="detail_titre_mesures">Medidas</string>

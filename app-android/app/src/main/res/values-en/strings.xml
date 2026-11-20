@@ -23,7 +23,8 @@
 
     <string name="detail_description_photo">Item photo</string>
     <string name="detail_mis_en_ligne">Posted 2 days ago</string>
-    <string name="detail_bouton_acheter">Buy</string>
+    <string name="detail_bouton_acheter">Add to cart</string>
+    <string name="detail_bouton_retirer_panier">Remove from cart</string>
     <string name="detail_bouton_ajoute">Added to cart</string>
     <string name="detail_titre_description">Description</string>
     <string name="detail_titre_mesures">Measurements</string>

@@ -47,6 +47,9 @@ class PrésentateurDétailTests {
             assertFalse(
                 contexte.vue.articlesAffichés.single().estFavori
             )
+            assertFalse(
+                contexte.vue.articlesAffichés.single().estDansPanier
+            )
             assertTrue(contexte.vue.messagesAffichés.isEmpty())
 
             contexte.présentateur.detacherVue()
@@ -79,28 +82,43 @@ class PrésentateurDétailTests {
         }
 
     /**
-     * Vérifie que l'achat ajoute l'article au panier et confirme l'action.
+     * Vérifie que le bouton ajoute puis retire l'article du panier sans afficher de message.
      */
     @Test
-    fun `étant donné un article chargé lorsque l'utilisateur l'ajoute au panier alors le modèle et la vue sont appelés`() =
+    fun `étant donné un article chargé lorsque le bouton du panier est basculé alors l'article est ajouté puis retiré`() =
         runTest {
             val contexte = créerContexte()
 
             contexte.présentateur.demarrer()
             contexte.exécuterTâches()
-            contexte.vue.messagesAffichés.clear()
 
-            contexte.présentateur.acheter()
+            assertFalse(
+                contexte.vue.articlesAffichés.last().estDansPanier
+            )
+
+            contexte.présentateur.basculerPanier()
             contexte.exécuterTâches()
 
             assertEquals(
                 listOf(42L),
                 contexte.modèlePanier.identifiantsAjoutés
             )
-            assertEquals(
-                listOf("Article ajouté au panier"),
-                contexte.vue.messagesAffichés
+            assertTrue(
+                contexte.vue.articlesAffichés.last().estDansPanier
             )
+            assertTrue(contexte.vue.messagesAffichés.isEmpty())
+
+            contexte.présentateur.basculerPanier()
+            contexte.exécuterTâches()
+
+            assertEquals(
+                listOf(42L),
+                contexte.modèlePanier.identifiantsRetirés
+            )
+            assertFalse(
+                contexte.vue.articlesAffichés.last().estDansPanier
+            )
+            assertTrue(contexte.vue.messagesAffichés.isEmpty())
 
             contexte.présentateur.detacherVue()
         }
@@ -198,6 +216,16 @@ class PrésentateurDétailTests {
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurPrincipal.exécuterTâches()
+            assertTrue(contexte.vue.articlesAffichés.isEmpty())
+
+            contexte.répartiteurArrièrePlan.exécuterTâches()
+            assertEquals(
+                listOf(42L),
+                contexte.modèlePanier.identifiantsLus
+            )
+            assertTrue(contexte.vue.articlesAffichés.isEmpty())
+
+            contexte.répartiteurPrincipal.exécuterTâches()
             assertEquals(1, contexte.vue.articlesAffichés.size)
 
             contexte.présentateur.detacherVue()
@@ -250,7 +278,8 @@ class PrésentateurDétailTests {
             répartiteurArrièrePlan = répartiteurArrièrePlan
         )
         val modèlePanier = FauxModèlePanier(
-            répartiteurArrièrePlan = répartiteurArrièrePlan
+            répartiteurArrièrePlan = répartiteurArrièrePlan,
+            article = article
         )
         val présentateur = PrésentateurDétail(
             vue = vue,
@@ -260,7 +289,6 @@ class PrésentateurDétailTests {
             répartiteurPrincipal = répartiteurPrincipal,
             répartiteurArrièrePlan = répartiteurArrièrePlan,
             messageArticleIntrouvable = "Article introuvable",
-            messageAjoutPanier = "Article ajouté au panier",
             formatAttributs = "%1\$s | %2\$s | %3\$s | %4\$s",
             formatDimensions = "%1\$d x %2\$d",
             formatLivraison = "%1\$s | %2\$s",
@@ -387,7 +415,7 @@ class PrésentateurDétailTests {
 
     private class FauxModèleDetail(
         private val répartiteurArrièrePlan: RépartiteurTest,
-        article: Article
+        private val article: Article
     ) : ModèleDetail {
 
         val identifiantsDemandés = mutableListOf<Long>()
@@ -508,41 +536,63 @@ class PrésentateurDétailTests {
     }
 
     private class FauxModèlePanier(
-        private val répartiteurArrièrePlan: RépartiteurTest
+        private val répartiteurArrièrePlan: RépartiteurTest,
+        private val article: Article
     ) : ModèlePanier {
 
         val identifiantsAjoutés = mutableListOf<Long>()
+        val identifiantsRetirés = mutableListOf<Long>()
+        val identifiantsLus = mutableListOf<Long>()
+        private val articlesDansPanier = mutableListOf<Article>()
 
         /**
-         * Enregistre l'ajout et vérifie le répartiteur arrière-plan.
+         * Ajoute l'article au faux panier.
          */
         override suspend fun ajouterAuPanier(identifiant: Long) {
-            assertSame(
-                répartiteurArrièrePlan,
-                currentCoroutineContext()[ContinuationInterceptor]
-            )
-            assertTrue(répartiteurArrièrePlan.enExécution)
+            vérifierRépartiteurArrièrePlan()
             identifiantsAjoutés.add(identifiant)
+
+            if (article.identifiant == identifiant) {
+                articlesDansPanier.add(article)
+            }
         }
 
         /**
-         * Signale qu'un retrait du panier ne devrait pas être demandé.
+         * Retire l'article du faux panier.
          */
         override suspend fun retirerDuPanier(identifiant: Long) {
-            throw AssertionError("Le retrait du panier ne devrait pas être demandé.")
+            vérifierRépartiteurArrièrePlan()
+            identifiantsRetirés.add(identifiant)
+            articlesDansPanier.removeAll {
+                it.identifiant == identifiant
+            }
         }
 
         /**
-         * Signale qu'une liste du panier ne devrait pas être demandée.
+         * Retourne le contenu du faux panier.
          */
-        override suspend fun listerPanier(): List<Article> =
-            throw AssertionError("La liste du panier ne devrait pas être demandée.")
+        override suspend fun listerPanier(): List<Article> {
+            vérifierRépartiteurArrièrePlan()
+            identifiantsLus.add(article.identifiant)
+            return articlesDansPanier.toList()
+        }
 
         /**
          * Signale qu'un calcul de total ne devrait pas être demandé.
          */
         override suspend fun calculerTotal(): Double =
             throw AssertionError("Le total du panier ne devrait pas être demandé.")
+
+        /**
+         * Vérifie que l'appel au modèle se déroule en arrière-plan.
+         */
+        private suspend fun vérifierRépartiteurArrièrePlan() {
+            assertSame(
+                répartiteurArrièrePlan,
+                currentCoroutineContext()[ContinuationInterceptor]
+            )
+            assertTrue(répartiteurArrièrePlan.enExécution)
+        }
     }
 
     private class RépartiteurTest : CoroutineDispatcher() {
