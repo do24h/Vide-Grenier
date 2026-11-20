@@ -71,20 +71,20 @@
 
 * Semaine 12
 
-- Date:
-- Heure de début:
-- Heure de fin:
+- Date: 20 novembre 2026
+- Heure de début: 11h50
+- Heure de fin: 12h30
 - Présences :
-  1. 
-  2. 
-  3. 
-  4. 
+  1. Doha Hajji
+  2. Noémie Gil
+  3. Lady-Stephania Valdiviezo-Huamani
+  4. Rose Alexandra Cirius
 
 - Avancements de la semaine :
-  -
+  - Sprint 3 complété.
     
 - Problèmes envisagés
-  - 
+  - Accumulation des projets en raison de la fin de session. 
 
 * Semaine 13
 
