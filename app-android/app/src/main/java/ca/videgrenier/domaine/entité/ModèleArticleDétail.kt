@@ -1,7 +1,7 @@
-package ca.videgrenier.présentation.modèle
+package ca.videgrenier.domaine.entité
 
 /**
- * Textes prêts à afficher pour l'écran de détail d'un article.
+ * Informations formatées à afficher sur l'écran de détail d'un article.
  */
 data class ModèleArticleDétail(
     val titre: String,

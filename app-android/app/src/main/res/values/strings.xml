@@ -1,18 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <string name="app_name">Vide Grenier</string>
     <string name="nav_catalog">Vêtements</string>
     <string name="nav_favorites">Favoris</string>
     <string name="nav_publish">Vendre</string>
     <string name="nav_cart">Panier</string>
     <string name="nav_search">Chercher</string>
-    <string name="feature_next_sprint">prévu pour un prochain sprint</string>
+    <string name="feature_next_sprint">Prévu pour un prochain sprint</string>
 
     <string name="titre_favoris">Mes favoris</string>
     <string name="sous_titre_favoris">Les articles que vous aimez</string>
-    <string name="message_favoris_vides">Vous n’avez aucun article en favori pour le moment.</string>
-    <string name="description_image_article">Photo de l’article</string>
+    <string name="message_favoris_vides">Vous n\'avez aucun article en favori pour le moment.</string>
+    <string name="description_image_article">Photo de l\'article</string>
     <string name="indication_baisse_prix">Baisse de prix simulée</string>
     <string name="description_retirer_favori">Retirer des favoris</string>
     <string name="format_taille_article">Taille : %1$s</string>
@@ -31,44 +30,6 @@
     <string name="detail_courriel_sujet">Question au sujet de : %1$s</string>
     <string name="detail_description_avatar_vendeur">Avatar du vendeur</string>
     <string name="detail_courriel_aucune_application">Aucune application de courriel n\'est installée.</string>
-
-    <string name="titre_nouvelle_publication">Nouvelle publication</string>
-    <string name="publication_photos">Photos</string>
-    <string name="publication_ajouter_photos">Ajouter des photos</string>
-    <string name="publication_description_ajouter_photos">Sélectionner une photo pour l\'article</string>
-    <string name="publication_aucune_photo">Aucune photo sélectionnée</string>
-    <string name="publication_photo_selectionnee">Photo sélectionnée : %1$s</string>
-
-    <string name="publication_presentation_article">Présentation de l\'article</string>
-    <string name="publication_titre">Titre</string>
-    <string name="publication_description">Description</string>
-    <string name="publication_prix">Prix</string>
-
-    <string name="publication_details_article">Détails de l\'article</string>
-    <string name="publication_categorie">Catégorie</string>
-    <string name="publication_taille">Taille</string>
-    <string name="publication_etat">État</string>
-    <string name="publication_marque">Marque</string>
-    <string name="publication_genre">Genre</string>
-
-    <string name="publication_bouton_publier">Publier l\'article</string>
-
-    <!-- Erreurs de validation -->
-    <string name="publication_erreur_titre">Le titre est obligatoire.</string>
-    <string name="publication_erreur_description">La description est obligatoire.</string>
-    <string name="publication_erreur_prix">Entrez un prix valide et positif.</string>
-    <string name="publication_erreur_photos">Veuillez ajouter au moins une photo.</string>
-
-    <!-- Gestion des photos -->
-    <string name="publication_max_photos">Vous pouvez ajouter au maximum 5 photos.</string>
-    <string name="publication_limite_photos">Maximum 5 photos, sans doublons.</string>
-    <string name="publication_nombre_photos">%1$d/5 photos sélectionnées</string>
-    <string name="publication_description_photo_numero">Photo %1$d</string>
-    <string name="publication_supprimer_photo_numero">Supprimer la photo %1$d</string>
-    <string name="publication_symbole_supprimer">×</string>
-    <string name="publication_photo_doublon">Cette photo a déjà été sélectionnée.</string>
-    <string name="publication_photo_invalide">Cette photo est invalide.</string>
-
     <string name="detail_article_introuvable">Article introuvable</string>
     <string name="detail_confirmation_panier">Article ajouté au panier. Achat simulé, aucun paiement.</string>
     <string name="detail_format_attributs">Taille : %1$s  •  État : %2$s\nGenre : %3$s  •  Marque : %4$s</string>
@@ -78,13 +39,56 @@
     <string name="detail_retirer_favori">Retirer des favoris</string>
     <string name="detail_ajouter_favori">Ajouter aux favoris</string>
     <string name="detail_format_prix">%1$.2f $</string>
+
+    <string name="titre_nouvelle_publication">Nouvelle publication</string>
+    <string name="publication_photos">Photos</string>
+    <string name="publication_ajouter_photos">Ajouter des photos</string>
+    <string name="publication_description_ajouter_photos">Sélectionner une photo pour l\'article</string>
+    <string name="publication_aucune_photo">Aucune photo sélectionnée</string>
+    <string name="publication_photo_selectionnee">Photo sélectionnée : %1$s</string>
+    <string name="publication_presentation_article">Présentation de l\'article</string>
+    <string name="publication_titre">Titre</string>
+    <string name="publication_description">Description</string>
+    <string name="publication_prix">Prix</string>
+    <string name="publication_details_article">Détails de l\'article</string>
+    <string name="publication_categorie">Catégorie</string>
+    <string name="publication_taille">Taille</string>
+    <string name="publication_etat">État</string>
+    <string name="publication_marque">Marque</string>
+    <string name="publication_genre">Genre</string>
+    <string name="publication_bouton_publier">Publier l\'article</string>
+    <string name="publication_erreur_titre">Le titre est obligatoire.</string>
+    <string name="publication_erreur_description">La description est obligatoire.</string>
+    <string name="publication_erreur_prix">Entrez un prix valide et positif.</string>
+    <string name="publication_erreur_photos">Veuillez ajouter au moins une photo.</string>
+    <string name="publication_max_photos">Vous pouvez ajouter au maximum 5 photos.</string>
+    <string name="publication_limite_photos">Maximum 5 photos, sans doublons.</string>
+    <string name="publication_nombre_photos">%1$d/5 photos sélectionnées</string>
+    <string name="publication_description_photo_numero">Photo %1$d</string>
+    <string name="publication_supprimer_photo_numero">Supprimer la photo %1$d</string>
+    <string name="publication_symbole_supprimer">×</string>
+    <string name="publication_photo_doublon">Cette photo a déjà été sélectionnée.</string>
+    <string name="publication_photo_invalide">Cette photo est invalide.</string>
+
+    <string name="publication_marque_par_defaut">Sans marque</string>
+    <string name="publication_vendeur_actuel">Vous</string>
+    <string name="erreur_operation_favoris">Une erreur est survenue avec les favoris.</string>
+
+    <string-array name="articles_fictifs_titres">
+        <item>T-shirt côtelé</item>
+        <item>T-shirt terracotta</item>
+        <item>Haut de saison</item>
+        <item>T-shirt décontracté</item>
+        <item>Haut léger</item>
+        <item>T-shirt classique</item>
+    </string-array>
+
     <string-array name="publication_categories">
         <item>Hauts</item>
         <item>Pantalons</item>
         <item>Robes</item>
         <item>Accessoires</item>
     </string-array>
-
     <string-array name="publication_tailles">
         <item>XS</item>
         <item>S</item>
@@ -92,20 +96,14 @@
         <item>L</item>
         <item>XL</item>
     </string-array>
-
     <string-array name="publication_etats">
         <item>Neuf</item>
         <item>Très bon</item>
         <item>Bon</item>
     </string-array>
-
     <string-array name="publication_genres">
         <item>Femme</item>
         <item>Homme</item>
         <item>Unisexe</item>
     </string-array>
-
-    <string name="publication_marque_par_defaut">Sans marque</string>
-    <string name="publication_vendeur_actuel">Vous</string>
-    <string name="erreur_operation_favoris">Une erreur est survenue avec les favoris.</string>
 </resources>
