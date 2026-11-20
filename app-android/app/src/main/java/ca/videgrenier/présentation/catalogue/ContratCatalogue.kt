@@ -25,6 +25,12 @@ interface ContratCatalogue {
          * Indique si un classement ou un tri des prix est actif.
          */
         fun afficherClassementActif(actif: Boolean)
+
+
+        /**
+         * Ouvre l'écran Profil.
+         */
+        fun ouvrirProfil()
     }
 
     interface Presentateur {
@@ -53,6 +59,12 @@ interface ContratCatalogue {
          * Demande à la vue d'ouvrir le détail de l'article choisi.
          */
         fun choisirArticle(identifiant: Long)
+
+
+        /**
+         * Demande à la vue d'ouvrir l'écran Profil.
+         */
+        fun choisirProfil()
 
         /**
          * Ajoute l'article aux favoris, ou l'en retire s'il y est déjà.

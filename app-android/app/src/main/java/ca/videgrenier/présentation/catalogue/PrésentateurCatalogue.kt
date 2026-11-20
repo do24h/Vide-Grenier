@@ -65,6 +65,11 @@ class PrésentateurCatalogue(
         vue?.ouvrirDetailArticle(identifiant)
     }
 
+    /** Demande à la vue d'ouvrir l'écran Profil. */
+    public override fun choisirProfil() {
+        vue?.ouvrirProfil()
+    }
+
     /** Ajoute ou retire le favori en arrière-plan, puis actualise le catalogue. */
     public override fun basculerFavori(identifiant: Long) {
         portée.launch {
