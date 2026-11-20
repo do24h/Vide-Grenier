@@ -78,6 +78,9 @@ class FragmentDétail :
         liaisonCreee.boutonAcheter.setOnClickListener {
             presentateurCree.basculerPanier()
         }
+        liaisonCreee.iconeProfil.setOnClickListener {
+            findNavController().navigate(R.id.action_global_profil)
+        }
         liaisonCreee.boutonFavori.setOnClickListener {
             presentateurCree.basculerFavori()
         }

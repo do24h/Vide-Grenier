@@ -3,6 +3,12 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/catalogFragment">
 
+
+    <action
+        android:id="@+id/action_global_profil"
+        app:destination="@id/profilFragment"
+        app:launchSingleTop="true" />
+
     <fragment
         android:id="@+id/catalogFragment"
         android:name="ca.videgrenier.présentation.catalogue.FragmentCatalogue"
