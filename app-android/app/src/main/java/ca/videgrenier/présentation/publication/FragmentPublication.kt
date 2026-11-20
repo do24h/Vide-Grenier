@@ -105,6 +105,10 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             presentateur.demanderAjoutPhotos()
         }
 
+        view.findViewById<View>(R.id.iconeProfil).setOnClickListener {
+            findNavController().navigate(R.id.action_global_profil)
+        }
+
         view.findViewById<Button>(R.id.boutonPublier).setOnClickListener {
             val titre = view.findViewById<EditText>(R.id.titre)
                 .text.toString()

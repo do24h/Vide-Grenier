@@ -38,7 +38,11 @@
                 android:contentDescription="@string/description_profil"
                 android:scaleType="fitCenter"
                 app:srcCompat="@drawable/icone_profil"
-                app:tint="?attr/colorOnSurface" />
+                app:tint="?attr/colorOnSurface"
+                android:id="@+id/iconeProfil"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"/>
 
         </LinearLayout>
 

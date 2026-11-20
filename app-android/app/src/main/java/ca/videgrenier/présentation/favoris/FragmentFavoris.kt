@@ -41,6 +41,10 @@ class FragmentFavoris :
         val liaisonVue = FragmentFavorisBinding.bind(view)
         liaison = liaisonVue
 
+        liaisonVue.iconeProfil.setOnClickListener {
+            findNavController().navigate(R.id.action_global_profil)
+        }
+
         liaisonVue.listeFavoris.layoutManager =
             GridLayoutManager(requireContext(), 2)
 
