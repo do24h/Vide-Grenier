@@ -6,7 +6,7 @@ import ca.videgrenier.sourceDeDonnées.SourceDonnées
 /**
  * Applique les règles du panier aux articles fournis par la source de données.
  */
-class ModelePanierStandard(
+class ModèlePanierStandard(
     private val sourceDonnées: SourceDonnées
 ) : ModèlePanier {
 

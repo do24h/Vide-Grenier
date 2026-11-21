@@ -33,5 +33,5 @@ class ModèleFavorisStandard(
 
     /** Indique si le prix actuel est inférieur au prix précédent. */
     public override fun aBaisseDePrix(article: Article): Boolean =
-        article.prixPrecedent?.let { prixPrécédent -> prixPrécédent > article.prix } ?: false
+        article.prixPrécédent?.let { prixPrécédent -> prixPrécédent > article.prix } ?: false
 }

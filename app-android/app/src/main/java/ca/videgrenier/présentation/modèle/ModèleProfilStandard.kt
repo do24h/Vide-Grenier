@@ -16,7 +16,7 @@ class ModèleProfilStandard(
         val utilisateur = sourceDonnées.obtenirUtilisateur(identifiantUtilisateur)
         val portefeuille = sourceDonnées.obtenirPortefeuille(identifiantUtilisateur)
         return ProfilUtilisateur(
-            prenom = utilisateur.prenom,
+            prénom = utilisateur.prénom,
             photo = utilisateur.photo,
             solde = (portefeuille.solde * 100).roundToLong() / 100.0,
             modeVacances = utilisateur.modeVacances

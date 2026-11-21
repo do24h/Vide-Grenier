@@ -20,7 +20,7 @@ import java.text.NumberFormat
 class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
 
     private var liaison: FragmentProfilBinding? = null
-    private var presentateur: ContratProfil.Presentateur? = null
+    private var présentateur: ContratProfil.Présentateur? = null
 
     /**
      * Crée le Présentateur, branche les lignes du profil et charge le profil.
@@ -29,19 +29,19 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
         super.onViewCreated(view, savedInstanceState)
 
         val liaisonCreee = FragmentProfilBinding.bind(view)
-        val presentateurCree = FabriqueDépendances.créerPrésentateurProfil(this)
+        val présentateurCréé = FabriqueDépendances.créerPrésentateurProfil(this)
 
         liaison = liaisonCreee
-        presentateur = presentateurCree
+        présentateur = présentateurCréé
 
         liaisonCreee.boutonRetour.setOnClickListener { findNavController().popBackStack() }
-        liaisonCreee.carteUtilisateur.setOnClickListener { presentateurCree.choisirMesAnnonces() }
-        liaisonCreee.lignePorteMonnaie.setOnClickListener { presentateurCree.choisirPorteMonnaie() }
-        liaisonCreee.ligneVentesAchats.setOnClickListener { presentateurCree.choisirVentesAchats() }
-        liaisonCreee.ligneModeVacances.setOnClickListener { presentateurCree.choisirModeVacances() }
-        liaisonCreee.ligneParametres.setOnClickListener { presentateurCree.choisirParametres() }
+        liaisonCreee.carteUtilisateur.setOnClickListener { présentateurCréé.choisirMesAnnonces() }
+        liaisonCreee.lignePorteMonnaie.setOnClickListener { présentateurCréé.choisirPorteMonnaie() }
+        liaisonCreee.ligneVentesAchats.setOnClickListener { présentateurCréé.choisirVentesAchats() }
+        liaisonCreee.ligneModeVacances.setOnClickListener { présentateurCréé.choisirModeVacances() }
+        liaisonCreee.ligneParametres.setOnClickListener { présentateurCréé.choisirParametres() }
 
-        presentateurCree.chargerProfil()
+        présentateurCréé.chargerProfil()
     }
 
     /**
@@ -55,9 +55,9 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
             texteErreurProfil.visibility = View.GONE
             contenuProfil.visibility = View.VISIBLE
 
-            prenomProfil.text = profil.prenom
-            initialeProfil.text = profil.prenom.take(1).uppercase(langue)
-            photoProfil.contentDescription = getString(R.string.profil_description_photo, profil.prenom)
+            prenomProfil.text = profil.prénom
+            initialeProfil.text = profil.prénom.take(1).uppercase(langue)
+            photoProfil.contentDescription = getString(R.string.profil_description_photo, profil.prénom)
 
             if (profil.photo.isNullOrBlank()) {
                 photoProfil.visibility = View.GONE
@@ -137,8 +137,8 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
      * Libère le Présentateur et la liaison avec la vue.
      */
     public override fun onDestroyView() {
-        presentateur?.detacherVue()
-        presentateur = null
+        présentateur?.détacherVue()
+        présentateur = null
         liaison = null
         super.onDestroyView()
     }

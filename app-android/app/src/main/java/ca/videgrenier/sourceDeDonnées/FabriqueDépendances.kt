@@ -11,15 +11,15 @@ import ca.videgrenier.présentation.favoris.ContratFavoris
 import ca.videgrenier.présentation.favoris.PrésentateurFavoris
 import ca.videgrenier.présentation.modèle.ModèleCatalogue
 import ca.videgrenier.présentation.modèle.ModèleCatalogueStandard
-import ca.videgrenier.présentation.modèle.ModèleDetail
-import ca.videgrenier.présentation.modèle.ModèleDetailStandard
+import ca.videgrenier.présentation.modèle.ModèleDétail
+import ca.videgrenier.présentation.modèle.ModèleDétailStandard
 import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.présentation.modèle.ModèleFavorisStandard
 import ca.videgrenier.présentation.modèle.ModèlePanier
 import ca.videgrenier.présentation.modèle.ModèlePublicationStandard
-import ca.videgrenier.présentation.modèle.ModelePanierStandard
+import ca.videgrenier.présentation.modèle.ModèlePanierStandard
 import ca.videgrenier.présentation.publication.ContratPublication
-import ca.videgrenier.présentation.publication.PresentateurPublication
+import ca.videgrenier.présentation.publication.PrésentateurPublication
 import ca.videgrenier.présentation.modèle.ModèleProfil
 import ca.videgrenier.présentation.modèle.ModèleProfilStandard
 import ca.videgrenier.présentation.profil.ContratProfil
@@ -33,7 +33,7 @@ object FabriqueDépendances {
 
     private const val identifiantUtilisateurConnecté = 1L
 
-    lateinit var sourceDonnees: SourceDonnées
+    lateinit var sourceDonnées: SourceDonnées
         private set
 
     lateinit var modèleFavoris: ModèleFavoris
@@ -45,7 +45,7 @@ object FabriqueDépendances {
     lateinit var modèlePanier: ModèlePanier
         private set
 
-    lateinit var modèleDetail: ModèleDetail
+    lateinit var modèleDétail: ModèleDétail
         private set
 
     lateinit var modèleProfil: ModèleProfil
@@ -55,20 +55,20 @@ object FabriqueDépendances {
      * Initialise une seule source partagée avec les textes des ressources.
      */
     public fun initialiser(contexte: Context) {
-        if (::sourceDonnees.isInitialized) {
+        if (::sourceDonnées.isInitialized) {
             return
         }
 
         val ressources = contexte.resources
 
         val optionsPublication = OptionsPublication(
-            categories = ressources.getStringArray(
+            catégories = ressources.getStringArray(
                 R.array.publication_categories
             ).toList(),
             tailles = ressources.getStringArray(
                 R.array.publication_tailles
             ).toList(),
-            etats = ressources.getStringArray(
+            états = ressources.getStringArray(
                 R.array.publication_etats
             ).toList(),
             genres = ressources.getStringArray(
@@ -76,7 +76,7 @@ object FabriqueDépendances {
             ).toList()
         )
 
-        val marqueParDefaut = contexte.getString(
+        val marqueParDéfaut = contexte.getString(
             R.string.publication_marque_par_defaut
         )
 
@@ -84,26 +84,26 @@ object FabriqueDépendances {
             R.string.publication_vendeur_actuel
         )
 
-        sourceDonnees = if (UTILISER_SOURCE_LOCALE) {
+        sourceDonnées = if (UTILISER_SOURCE_LOCALE) {
             SourceDonnéesLocale(
                 contexte = contexte.applicationContext,
                 optionsPublication = optionsPublication,
-                marqueParDefaut = marqueParDefaut,
+                marqueParDéfaut = marqueParDéfaut,
                 nomVendeur = nomVendeur
             )
         } else {
             SourceDonnéesBidon(
                 optionsPublication = optionsPublication,
-                marqueParDefaut = marqueParDefaut,
+                marqueParDéfaut = marqueParDéfaut,
                 nomVendeur = nomVendeur
             )
         }
 
-        modèleFavoris = ModèleFavorisStandard(sourceDonnees)
-        modèleCatalogue = ModèleCatalogueStandard(sourceDonnees)
-        modèlePanier = ModelePanierStandard(sourceDonnees)
-        modèleDetail = ModèleDetailStandard(sourceDonnees)
-        modèleProfil = ModèleProfilStandard(sourceDonnees, identifiantUtilisateurConnecté)
+        modèleFavoris = ModèleFavorisStandard(sourceDonnées)
+        modèleCatalogue = ModèleCatalogueStandard(sourceDonnées)
+        modèlePanier = ModèlePanierStandard(sourceDonnées)
+        modèleDétail = ModèleDétailStandard(sourceDonnées)
+        modèleProfil = ModèleProfilStandard(sourceDonnées, identifiantUtilisateurConnecté)
     }
 
     /**
@@ -111,7 +111,7 @@ object FabriqueDépendances {
      */
     public fun créerPrésentateurFavoris(
         vue: ContratFavoris.Vue
-    ): ContratFavoris.Presentateur =
+    ): ContratFavoris.Présentateur =
         PrésentateurFavoris(
             vue = vue,
             modèleFavoris = modèleFavoris,
@@ -124,7 +124,7 @@ object FabriqueDépendances {
      */
     public fun créerPrésentateurCatalogue(
         vue: ContratCatalogue.Vue
-    ): ContratCatalogue.Presentateur =
+    ): ContratCatalogue.Présentateur =
         PrésentateurCatalogue(
             vue = vue,
             modèleCatalogue = modèleCatalogue,
@@ -139,10 +139,10 @@ object FabriqueDépendances {
      */
     public fun créerPrésentateurPublication(
         vue: ContratPublication.Vue
-    ): ContratPublication.Presentateur =
-        PresentateurPublication(
+    ): ContratPublication.Présentateur =
+        PrésentateurPublication(
             vue = vue,
-            modèlePublication = ModèlePublicationStandard(sourceDonnees),
+            modèlePublication = ModèlePublicationStandard(sourceDonnées),
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
@@ -160,10 +160,10 @@ object FabriqueDépendances {
         texteRetirerFavori: String,
         texteAjouterFavori: String,
         formatPrix: String
-    ): ContratDétail.Presentateur =
+    ): ContratDétail.Présentateur =
         PrésentateurDétail(
             vue = vue,
-            modeleDetail = modèleDetail,
+            modèleDétail = modèleDétail,
             modèleFavoris = modèleFavoris,
             modèlePanier = modèlePanier,
             répartiteurPrincipal = Dispatchers.Main.immediate,
@@ -183,7 +183,7 @@ object FabriqueDépendances {
      */
     public fun créerPrésentateurProfil(
         vue: ContratProfil.Vue
-    ): ContratProfil.Presentateur =
+    ): ContratProfil.Présentateur =
         PrésentateurProfil(
             vue = vue,
             modèleProfil = modèleProfil,

@@ -20,8 +20,8 @@ class ModèlePanierTests {
             titre = "Article $identifiant",
             prix = prix,
             taille = "M",
-            categorie = "Chandails",
-            etat = "Bon état",
+            catégorie = "Chandails",
+            état = "Bon état",
             marque = "Nike",
             genre = "Femme",
             description = "Article en bon état",
@@ -36,7 +36,7 @@ class ModèlePanierTests {
     @Test
     public fun `étant donné un identifiant lorsqu'on ajoute un article au panier alors la source reçoit cet identifiant`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         modèle.ajouterAuPanier(1L)
 
@@ -46,7 +46,7 @@ class ModèlePanierTests {
     @Test
     public fun `étant donné plusieurs identifiants lorsqu'on ajoute des articles au panier alors chaque ajout est transmis`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         modèle.ajouterAuPanier(1L)
         modèle.ajouterAuPanier(2L)
@@ -60,7 +60,7 @@ class ModèlePanierTests {
     @Test
     public fun `étant donné un identifiant lorsqu'on retire un article du panier alors la source reçoit cet identifiant`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         modèle.retirerDuPanier(1L)
 
@@ -70,7 +70,7 @@ class ModèlePanierTests {
     @Test
     public fun `étant donné plusieurs identifiants lorsqu'on retire des articles du panier alors chaque retrait est transmis`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         modèle.retirerDuPanier(1L)
         modèle.retirerDuPanier(2L)
@@ -82,7 +82,7 @@ class ModèlePanierTests {
     @Test
     public fun `étant donné un ajout suivi d'un retrait lorsqu'on utilise le panier alors les deux opérations sont transmises dans l'ordre`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         modèle.ajouterAuPanier(1L)
         modèle.retirerDuPanier(1L)
@@ -100,7 +100,7 @@ class ModèlePanierTests {
         Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         val résultat = modèle.listerPanier()
 
@@ -116,7 +116,7 @@ class ModèlePanierTests {
         Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(listOf(article))
 
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         val résultat = modèle.listerPanier()
 
@@ -136,7 +136,7 @@ class ModèlePanierTests {
         Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(articles)
 
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         val résultat = modèle.listerPanier()
 
@@ -150,7 +150,7 @@ class ModèlePanierTests {
         Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         val total = modèle.calculerTotal()
 
@@ -170,7 +170,7 @@ class ModèlePanierTests {
         Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(listOf(article))
 
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         val total = modèle.calculerTotal()
 
@@ -190,7 +190,7 @@ class ModèlePanierTests {
         Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(listOf(article))
 
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         val total = modèle.calculerTotal()
 
@@ -210,7 +210,7 @@ class ModèlePanierTests {
         Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(articles)
 
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         val total = modèle.calculerTotal()
 
@@ -230,7 +230,7 @@ class ModèlePanierTests {
         Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(articles)
 
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         val total = modèle.calculerTotal()
 
@@ -249,7 +249,7 @@ class ModèlePanierTests {
         Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(articles)
 
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         val total = modèle.calculerTotal()
 
@@ -269,7 +269,7 @@ class ModèlePanierTests {
                 listOf(article1, article2)
             )
 
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         val premierTotal = modèle.calculerTotal()
         val deuxièmeTotal = modèle.calculerTotal()
@@ -294,7 +294,7 @@ class ModèlePanierTests {
                 listOf(article1)
             )
 
-        val modèle = ModelePanierStandard(sourceDonnées)
+        val modèle = ModèlePanierStandard(sourceDonnées)
 
         val totalAvant = modèle.calculerTotal()
 

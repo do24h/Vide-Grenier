@@ -25,9 +25,9 @@ class FragmentFavoris :
 
     private var liaison: FragmentFavorisBinding? = null
 
-    private val presentateur: ContratFavoris.Presentateur =
+    private val présentateur: ContratFavoris.Présentateur =
         FabriqueDépendances.créerPrésentateurFavoris(this)
-    private val adaptateur = AdaptateurArticlesFavoris(presentateur)
+    private val adaptateur = AdaptateurArticlesFavoris(présentateur)
 
     /**
      * Initialise la grille et associe la vue au Présentateur.
@@ -49,7 +49,7 @@ class FragmentFavoris :
             GridLayoutManager(requireContext(), 2)
 
         liaisonVue.listeFavoris.adapter = adaptateur
-        presentateur.attacherVue(this)
+        présentateur.attacherVue(this)
     }
 
     /**
@@ -57,7 +57,7 @@ class FragmentFavoris :
      */
     public override fun onResume() {
         super.onResume()
-        presentateur.chargerFavoris()
+        présentateur.chargerFavoris()
     }
 
     /**
@@ -72,7 +72,7 @@ class FragmentFavoris :
     /**
      * Affiche le message vide ou la liste des favoris.
      */
-    public override fun afficherEtatVide(estVide: Boolean) {
+    public override fun afficherÉtatVide(estVide: Boolean) {
         liaison?.messageFavorisVides?.visibility =
             if (estVide) View.VISIBLE else View.GONE
 
@@ -83,7 +83,7 @@ class FragmentFavoris :
     /**
      * Ouvre le détail avec l'identifiant et l'origine de navigation.
      */
-    public override fun ouvrirDetailArticle(identifiant: Long) {
+    public override fun ouvrirDétailArticle(identifiant: Long) {
         findNavController().navigate(
             R.id.action_favorites_to_detail,
             bundleOf(
@@ -97,7 +97,7 @@ class FragmentFavoris :
      * Libère les références liées à l'affichage détruit.
      */
     public override fun onDestroyView() {
-        presentateur.detacherVue()
+        présentateur.détacherVue()
         liaison?.listeFavoris?.adapter = null
         liaison = null
         super.onDestroyView()
@@ -110,7 +110,7 @@ class FragmentFavoris :
     }
 
     private class AdaptateurArticlesFavoris(
-        private val presentateur: ContratFavoris.Presentateur
+        private val présentateur: ContratFavoris.Présentateur
     ) : RecyclerView.Adapter<AdaptateurArticlesFavoris.SupportFavori>() {
 
         private var articles: List<ArticleFavoriAffichage> = emptyList()
@@ -199,7 +199,7 @@ class FragmentFavoris :
                 formatNombre.format(article.prix)
             )
 
-            val prixPrecedent = article.prixPrecedent
+            val prixPrécédent = article.prixPrécédent
             val afficherBaisse =
                 article.baisseDePrix
 
@@ -210,10 +210,10 @@ class FragmentFavoris :
                 if (afficherBaisse) View.VISIBLE else View.GONE
 
             liaisonCarte.ancienPrixArticle.text =
-                if (afficherBaisse && prixPrecedent != null) {
+                if (afficherBaisse && prixPrécédent != null) {
                     contexte.getString(
                         R.string.format_prix_article,
-                        formatNombre.format(prixPrecedent)
+                        formatNombre.format(prixPrécédent)
                     )
                 } else {
                     null
@@ -236,11 +236,11 @@ class FragmentFavoris :
                 )
 
             liaisonCarte.root.setOnClickListener {
-                presentateur.selectionnerArticle(article.identifiant)
+                présentateur.selectionnerArticle(article.identifiant)
             }
 
             liaisonCarte.retirerFavori.setOnClickListener {
-                presentateur.retirerFavori(article.identifiant)
+                présentateur.retirerFavori(article.identifiant)
             }
         }
 

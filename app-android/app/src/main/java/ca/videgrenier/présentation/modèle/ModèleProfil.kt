@@ -4,7 +4,7 @@ package ca.videgrenier.présentation.modèle
  * Informations du profil prêtes à afficher : prénom, photo, solde et mode vacances.
  */
 data class ProfilUtilisateur(
-    val prenom: String,
+    val prénom: String,
     val photo: String?,
     val solde: Double,
     val modeVacances: Boolean

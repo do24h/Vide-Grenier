@@ -2,10 +2,10 @@ package ca.videgrenier.présentation.détails
 
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.ModèleArticleDétail
-import ca.videgrenier.présentation.modèle.ModèleDetail
+import ca.videgrenier.présentation.modèle.ModèleDétail
 import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.présentation.modèle.ModèlePanier
-import ca.videgrenier.présentation.modèle.ResultatArticle
+import ca.videgrenier.présentation.modèle.RésultatArticle
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -19,7 +19,7 @@ import java.util.Locale
  */
 class PrésentateurDétail(
     private var vue: ContratDétail.Vue?,
-    private val modeleDetail: ModèleDetail,
+    private val modèleDétail: ModèleDétail,
     private val modèleFavoris: ModèleFavoris,
     private val modèlePanier: ModèlePanier,
     private val répartiteurPrincipal: CoroutineDispatcher,
@@ -32,7 +32,7 @@ class PrésentateurDétail(
     private val texteRetirerFavori: String,
     private val texteAjouterFavori: String,
     private val formatPrix: String
-) : ContratDétail.Presentateur {
+) : ContratDétail.Présentateur {
 
     private var portée =
         CoroutineScope(SupervisorJob() + répartiteurPrincipal)
@@ -70,19 +70,19 @@ class PrésentateurDétail(
      * Charge l'article en arrière-plan, puis demande à la vue de l'afficher.
      */
     public suspend fun afficherArticleCourantEnCours() {
-        val resultat = withContext(répartiteurArrièrePlan) {
-            modeleDetail.obtenirArticle(identifiantArticle)
+        val résultat = withContext(répartiteurArrièrePlan) {
+            modèleDétail.obtenirArticle(identifiantArticle)
         }
 
-        when (resultat) {
-            is ResultatArticle.Trouve -> {
-                val détail = construireDetail(resultat.article)
+        when (résultat) {
+            is RésultatArticle.Trouve -> {
+                val détail = construireDétail(résultat.article)
                 vue?.afficherArticle(détail)
             }
 
-            ResultatArticle.Introuvable -> {
+            RésultatArticle.Introuvable -> {
                 vue?.afficherMessage(messageArticleIntrouvable)
-                vue?.fermerEcran()
+                vue?.fermerÉcran()
             }
         }
     }
@@ -90,7 +90,7 @@ class PrésentateurDétail(
     /**
      * Transforme un article en informations prêtes à afficher.
      */
-    public suspend fun construireDetail(
+    public suspend fun construireDétail(
         article: Article
     ): ModèleArticleDétail {
         val estFavori = withContext(répartiteurArrièrePlan) {
@@ -110,7 +110,7 @@ class PrésentateurDétail(
                 Locale.getDefault(),
                 formatAttributs,
                 article.taille,
-                article.etat,
+                article.état,
                 article.genre,
                 article.marque
             ),
@@ -133,7 +133,7 @@ class PrésentateurDétail(
                 article.vendeur
             ),
             estFavori = estFavori,
-            libelleFavori = if (estFavori) {
+            libelléFavori = if (estFavori) {
                 texteRetirerFavori
             } else {
                 texteAjouterFavori
@@ -190,14 +190,14 @@ class PrésentateurDétail(
      */
     public override fun contacterVendeur() {
         portée.launch {
-            val resultat = withContext(répartiteurArrièrePlan) {
-                modeleDetail.obtenirArticle(identifiantArticle)
+            val résultat = withContext(répartiteurArrièrePlan) {
+                modèleDétail.obtenirArticle(identifiantArticle)
             }
 
-            if (resultat is ResultatArticle.Trouve) {
+            if (résultat is RésultatArticle.Trouve) {
                 vue?.ouvrirCourrielVendeur(
-                    resultat.article.courrielVendeur,
-                    resultat.article.titre
+                    résultat.article.courrielVendeur,
+                    résultat.article.titre
                 )
             }
         }
@@ -206,7 +206,7 @@ class PrésentateurDétail(
     /**
      * Annule les tâches en cours et libère la référence à la vue.
      */
-    public override fun detacherVue() {
+    public override fun détacherVue() {
         portée.cancel()
         vue = null
     }

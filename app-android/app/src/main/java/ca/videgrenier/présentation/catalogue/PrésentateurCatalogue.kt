@@ -10,7 +10,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ca.videgrenier.présentation.modèle.CritereClassement
+import ca.videgrenier.présentation.modèle.CritèreClassement
 
 class PrésentateurCatalogue(
     private var vue: ContratCatalogue.Vue?,
@@ -19,11 +19,11 @@ class PrésentateurCatalogue(
     private val modèlePanier: ModèlePanier,
     private val répartiteurPrincipal: CoroutineDispatcher,
     private val répartiteurArrièrePlan: CoroutineDispatcher
-) : ContratCatalogue.Presentateur {
+) : ContratCatalogue.Présentateur {
 
     private val portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
-    private var critereActif: CritereClassement? = null
+    private var critèreActif: CritèreClassement? = null
 
     private var ordrePrixActif: OrdrePrix? = null
 
@@ -32,18 +32,18 @@ class PrésentateurCatalogue(
         portée.launch {
             val articles = withContext(répartiteurArrièrePlan) {
                 modèleCatalogue.listerArticles(
-                    critere = critereActif,
+                    critère = critèreActif,
                     ordrePrix = ordrePrixActif
                 )
             }
             vue?.afficherArticles(articles)
-            vue?.afficherClassementActif(critereActif != null || ordrePrixActif != null)
+            vue?.afficherClassementActif(critèreActif != null || ordrePrixActif != null)
         }
     }
 
     /** Retient le critère de classement choisi, puis recharge les articles. */
-    public override fun classerPar(critere: CritereClassement) {
-        critereActif = critere
+    public override fun classerPar(critère: CritèreClassement) {
+        critèreActif = critère
         chargerArticles()
     }
 
@@ -55,14 +55,14 @@ class PrésentateurCatalogue(
 
     /** Oublie le classement et le tri des prix, puis recharge les articles. */
     public override fun reinitialiserClassement() {
-        critereActif = null
+        critèreActif = null
         ordrePrixActif = null
         chargerArticles()
     }
 
     /** Demande à la vue d'ouvrir le détail de l'article choisi. */
     public override fun choisirArticle(identifiant: Long) {
-        vue?.ouvrirDetailArticle(identifiant)
+        vue?.ouvrirDétailArticle(identifiant)
     }
 
     /** Demande à la vue d'ouvrir l'écran Profil. */
@@ -91,7 +91,7 @@ class PrésentateurCatalogue(
     }
 
     /** Annule les tâches en cours et libère la référence à la vue. */
-    public override fun detacherVue() {
+    public override fun détacherVue() {
         portée.cancel()
         vue = null
     }

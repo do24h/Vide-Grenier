@@ -11,7 +11,7 @@ import ca.videgrenier.domaine.entité.Utilisateur
 
 class SourceDonnéesBidon(
     private val optionsPublication: OptionsPublication,
-    private val marqueParDefaut: String,
+    private val marqueParDéfaut: String,
     private val nomVendeur: String
 ) : SourceDonnées {
 
@@ -27,7 +27,7 @@ class SourceDonnéesBidon(
     private val utilisateurs = listOf(
         Utilisateur(
             identifiant = 1,
-            prenom = nomVendeur,
+            prénom = nomVendeur,
             photo = null,
             modeVacances = false
         )
@@ -161,9 +161,9 @@ class SourceDonnéesBidon(
                 titre = publication.titre,
                 prix = publication.prix,
                 taille = publication.taille,
-                categorie = publication.categorie,
-                etat = publication.etat,
-                marque = publication.marque.ifBlank { marqueParDefaut },
+                catégorie = publication.catégorie,
+                état = publication.état,
+                marque = publication.marque.ifBlank { marqueParDéfaut },
                 genre = publication.genre,
                 description = publication.description,
                 vendeur = nomVendeur,

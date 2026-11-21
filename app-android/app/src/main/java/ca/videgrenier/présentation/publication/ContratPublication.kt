@@ -16,10 +16,10 @@ interface ContratPublication {
         fun effacerErreurs()
 
         /** Affiche la photo sélectionnée. */
-        fun afficherPhotoSelectionnee(nomPhoto: String)
+        fun afficherPhotoSélectionnée(nomPhoto: String)
 
         /** Ouvre le sélecteur de photos. */
-        fun ouvrirSelecteurPhotos()
+        fun ouvrirSélecteurPhotos()
 
         /** Affiche un message lorsque la limite de photos est atteinte. */
         fun afficherLimitePhotos()
@@ -34,39 +34,39 @@ interface ContratPublication {
         fun retournerAuCatalogue()
     }
 
-    interface Presentateur {
+    interface Présentateur {
 
         /** Initialise les options du formulaire. */
         fun demarrer()
 
         /** Simule la sélection d'une photo. */
-        fun selectionnerPhoto(nomPhoto: String)
+        fun sélectionnerPhoto(nomPhoto: String)
 
         /** Vérifie si de nouvelles photos peuvent être ajoutées. */
         fun demanderAjoutPhotos()
 
         /** Transmet la sélection de plusieurs photos au modèle. */
-        fun selectionnerPhotos(photos: List<String>)
+        fun sélectionnerPhotos(photos: List<String>)
 
         /** Demande au modèle de supprimer une photo sélectionnée. */
         fun supprimerPhoto(photo: String)
 
         /** Retourne les photos sélectionnées dans le modèle. */
-        fun obtenirPhotosSelectionnees(): List<String>
+        fun obtenirPhotosSélectionnées(): List<String>
 
         /** Valide les données et publie l'article. */
         fun publier(
             titre: String,
             description: String,
             prix: String,
-            categorie: String,
+            catégorie: String,
             taille: String,
-            etat: String,
+            état: String,
             marque: String,
             genre: String
         )
 
         /** Libère la référence à la vue. */
-        fun detacherVue()
+        fun détacherVue()
     }
 }

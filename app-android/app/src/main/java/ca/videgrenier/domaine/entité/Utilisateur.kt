@@ -5,7 +5,7 @@ package ca.videgrenier.domaine.entité
  */
 data class Utilisateur(
     val identifiant: Long,
-    val prenom: String,
+    val prénom: String,
     val photo: String?,
     val modeVacances: Boolean
 )

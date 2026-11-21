@@ -5,7 +5,7 @@ data class ArticleFavoriAffichage(
     val prix: Double,
     val taille: String,
     val quartier: String,
-    val prixPrecedent: Double?,
+    val prixPrécédent: Double?,
     val baisseDePrix: Boolean,
     val photoUri: String? = null
 )
@@ -24,15 +24,15 @@ interface ContratFavoris {
         /**
          * Affiche ou masque le message indiquant l'absence de favoris.
          */
-        fun afficherEtatVide(estVide: Boolean)
+        fun afficherÉtatVide(estVide: Boolean)
 
         /**
          * Ouvre le détail de l'article sélectionné.
          */
-        fun ouvrirDetailArticle(identifiant: Long)
+        fun ouvrirDétailArticle(identifiant: Long)
     }
 
-    interface Presentateur {
+    interface Présentateur {
 
         /**
          * Associe la vue au Présentateur.
@@ -57,6 +57,6 @@ interface ContratFavoris {
         /**
          * Libère la référence à la vue lorsque son affichage est détruit.
          */
-        fun detacherVue()
+        fun détacherVue()
     }
 }

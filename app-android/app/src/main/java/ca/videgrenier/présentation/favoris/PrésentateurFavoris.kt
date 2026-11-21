@@ -14,7 +14,7 @@ class PrésentateurFavoris(
     private val modèleFavoris: ModèleFavoris,
     private val répartiteurPrincipal: CoroutineDispatcher,
     private val répartiteurArrièrePlan: CoroutineDispatcher
-) : ContratFavoris.Presentateur {
+) : ContratFavoris.Présentateur {
 
     private var portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
@@ -37,14 +37,14 @@ class PrésentateurFavoris(
                             prix = article.prix,
                             taille = article.taille,
                             quartier = article.quartier,
-                            prixPrecedent = article.prixPrecedent,
+                            prixPrécédent = article.prixPrécédent,
                             baisseDePrix = modèleFavoris.aBaisseDePrix(article),
                             photoUri = article.photoUri
                         )
                     }
                 }
                 vue?.afficherFavoris(articlesFavoris)
-                vue?.afficherEtatVide(articlesFavoris.isEmpty())
+                vue?.afficherÉtatVide(articlesFavoris.isEmpty())
             } catch (annulation: CancellationException) {
                 throw annulation
             } catch (erreur: Exception) {
@@ -56,7 +56,7 @@ class PrésentateurFavoris(
     /** Demande à la vue d’ouvrir le détail de l’article sélectionné. */
     override fun selectionnerArticle(identifiant: Long) {
         portée.launch {
-            vue?.ouvrirDetailArticle(identifiant)
+            vue?.ouvrirDétailArticle(identifiant)
         }
     }
 
@@ -78,7 +78,7 @@ class PrésentateurFavoris(
     }
 
     /** Annule les tâches en cours et libère la référence à la vue. */
-    override fun detacherVue() {
+    override fun détacherVue() {
         portée.cancel()
         vue = null
     }

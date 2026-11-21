@@ -21,14 +21,14 @@ class FragmentDétail :
     ContratDétail.Vue {
 
     private var liaison: FragmentDetailBinding? = null
-    private var presentateur: ContratDétail.Presentateur? = null
+    private var présentateur: ContratDétail.Présentateur? = null
 
     companion object {
 
         /**
          * Clé de l'argument qui transporte l'identifiant de l'article à afficher.
          */
-        const val CLE_IDENTIFIANT_ARTICLE = "articleId"
+        const val CLÉ_IDENTIFIANT_ARTICLE = "articleId"
     }
 
     /**
@@ -43,7 +43,7 @@ class FragmentDétail :
         val liaisonCreee = FragmentDetailBinding.bind(view)
         liaison = liaisonCreee
 
-        val presentateurCree =
+        val présentateurCréé =
             FabriqueDépendances.créerPrésentateurDétail(
                 vue = this,
                 messageArticleIntrouvable = getString(
@@ -72,30 +72,30 @@ class FragmentDétail :
                 )
             )
 
-        presentateur = presentateurCree
-        presentateurCree.attacherVue(this)
+        présentateur = présentateurCréé
+        présentateurCréé.attacherVue(this)
 
         liaisonCreee.boutonAcheter.setOnClickListener {
-            presentateurCree.basculerPanier()
+            présentateurCréé.basculerPanier()
         }
         liaisonCreee.iconeProfil.setOnClickListener {
             findNavController().navigate(R.id.action_global_profil)
         }
         liaisonCreee.boutonFavori.setOnClickListener {
-            presentateurCree.basculerFavori()
+            présentateurCréé.basculerFavori()
         }
         liaisonCreee.boutonContacter.setOnClickListener {
-            presentateurCree.contacterVendeur()
+            présentateurCréé.contacterVendeur()
         }
 
-        presentateurCree.demarrer()
+        présentateurCréé.demarrer()
     }
 
     /**
      * Retourne l'identifiant de l'article reçu en argument de l'écran.
      */
     public override fun obtenirIdentifiantArticleDemande(): Long =
-        requireArguments().getLong(CLE_IDENTIFIANT_ARTICLE)
+        requireArguments().getLong(CLÉ_IDENTIFIANT_ARTICLE)
 
     /**
      * Affiche les informations de l'article et l'état de ses boutons.
@@ -128,7 +128,7 @@ class FragmentDétail :
                     R.drawable.icone_coeur
                 }
             )
-            boutonFavori.contentDescription = article.libelleFavori
+            boutonFavori.contentDescription = article.libelléFavori
         }
 
         afficherPhoto(article.photoUri)
@@ -195,7 +195,7 @@ class FragmentDétail :
     /**
      * Ferme l'écran et revient à l'écran précédent.
      */
-    public override fun fermerEcran() {
+    public override fun fermerÉcran() {
         findNavController().popBackStack()
     }
 
@@ -203,8 +203,8 @@ class FragmentDétail :
      * Détache le présentateur et libère la liaison avec la vue.
      */
     public override fun onDestroyView() {
-        presentateur?.detacherVue()
-        presentateur = null
+        présentateur?.détacherVue()
+        présentateur = null
         liaison = null
         super.onDestroyView()
     }

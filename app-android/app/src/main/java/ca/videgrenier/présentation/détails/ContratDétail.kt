@@ -36,13 +36,13 @@ interface ContratDétail {
         /**
          * Ferme l'écran et revient à l'écran précédent.
          */
-        fun fermerEcran()
+        fun fermerÉcran()
     }
 
     /**
      * Ce que l'utilisateur peut déclencher sur l'écran de détail.
      */
-    interface Presentateur {
+    interface Présentateur {
 
         /**
          * Associe la vue au présentateur.
@@ -72,6 +72,6 @@ interface ContratDétail {
         /**
          * Libère la référence à la vue quand l'écran est détruit.
          */
-        fun detacherVue()
+        fun détacherVue()
     }
 }

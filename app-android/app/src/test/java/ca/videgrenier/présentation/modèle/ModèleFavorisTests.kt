@@ -14,15 +14,15 @@ class ModèleFavorisTests {
     public fun créerArticle(
         identifiant: Long,
         prix: Double = 20.0,
-        prixPrecedent: Double? = null
+        prixPrécédent: Double? = null
     ): Article {
         return Article(
             identifiant = identifiant,
             titre = "Article $identifiant",
             prix = prix,
             taille = "M",
-            categorie = "Chandails",
-            etat = "Bon état",
+            catégorie = "Chandails",
+            état = "Bon état",
             marque = "Nike",
             genre = "Femme",
             description = "Article en bon état",
@@ -31,7 +31,7 @@ class ModèleFavorisTests {
             largeurCm = 30,
             longueurCm = 50,
             prixLivraison = 5.0,
-            prixPrecedent = prixPrecedent
+            prixPrécédent = prixPrécédent
         )
     }
 
@@ -200,7 +200,7 @@ class ModèleFavorisTests {
         val article = créerArticle(
             1L,
             prix = 20.0,
-            prixPrecedent = 30.0
+            prixPrécédent = 30.0
         )
 
         assertTrue(modèle.aBaisseDePrix(article))
@@ -214,7 +214,7 @@ class ModèleFavorisTests {
         val article = créerArticle(
             1L,
             prix = 30.0,
-            prixPrecedent = 20.0
+            prixPrécédent = 20.0
         )
 
         assertFalse(modèle.aBaisseDePrix(article))
@@ -228,7 +228,7 @@ class ModèleFavorisTests {
         val article = créerArticle(
             1L,
             prix = 20.0,
-            prixPrecedent = 20.0
+            prixPrécédent = 20.0
         )
 
         assertFalse(modèle.aBaisseDePrix(article))
@@ -242,7 +242,7 @@ class ModèleFavorisTests {
         val article = créerArticle(
             1L,
             prix = 20.0,
-            prixPrecedent = null
+            prixPrécédent = null
         )
 
         assertFalse(modèle.aBaisseDePrix(article))
@@ -256,7 +256,7 @@ class ModèleFavorisTests {
         val article = créerArticle(
             1L,
             prix = 15.0,
-            prixPrecedent = 25.0
+            prixPrécédent = 25.0
         )
 
         assertTrue(modèle.aBaisseDePrix(article))

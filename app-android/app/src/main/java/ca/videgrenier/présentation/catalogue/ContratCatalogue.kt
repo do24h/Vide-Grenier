@@ -1,7 +1,7 @@
 package ca.videgrenier.présentation.catalogue
 
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
-import ca.videgrenier.présentation.modèle.CritereClassement
+import ca.videgrenier.présentation.modèle.CritèreClassement
 import ca.videgrenier.présentation.modèle.OrdrePrix
 
 /**
@@ -19,7 +19,7 @@ interface ContratCatalogue {
         /**
          * Ouvre l'écran de détail de l'article choisi.
          */
-        fun ouvrirDetailArticle(identifiant: Long)
+        fun ouvrirDétailArticle(identifiant: Long)
 
         /**
          * Indique si un classement ou un tri des prix est actif.
@@ -33,7 +33,7 @@ interface ContratCatalogue {
         fun ouvrirProfil()
     }
 
-    interface Presentateur {
+    interface Présentateur {
 
         /**
          * Charge les articles depuis le modèle partagé et les envoie à la vue.
@@ -43,7 +43,7 @@ interface ContratCatalogue {
         /**
          * Classe les articles selon le critère choisi, en gardant l'ordre des prix choisi.
          */
-        fun classerPar(critere: CritereClassement)
+        fun classerPar(critère: CritèreClassement)
 
         /**
          * Trie les prix dans l'ordre choisi, en gardant le critère de classement choisi.
@@ -79,6 +79,6 @@ interface ContratCatalogue {
         /**
          * Libère la référence à la vue quand l'écran est détruit.
          */
-        fun detacherVue()
+        fun détacherVue()
     }
 }

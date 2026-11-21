@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito
 
-class ModèleDetailTests {
+class ModèleDétailTests {
 
     public fun créerArticle(identifiant: Long): Article {
         return Article(
@@ -17,8 +17,8 @@ class ModèleDetailTests {
             titre = "Article $identifiant",
             prix = 20.0,
             taille = "M",
-            categorie = "Chandails",
-            etat = "Bon état",
+            catégorie = "Chandails",
+            état = "Bon état",
             marque = "Nike",
             genre = "Femme",
             description = "Article en bon état",
@@ -38,11 +38,11 @@ class ModèleDetailTests {
         Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(1L))
             .thenReturn(article)
 
-        val modèle = ModèleDetailStandard(sourceDonnées)
+        val modèle = ModèleDétailStandard(sourceDonnées)
 
         val résultat = modèle.obtenirArticle(1L)
 
-        assertTrue(résultat is ResultatArticle.Trouve)
+        assertTrue(résultat is RésultatArticle.Trouve)
     }
 
     @Test
@@ -53,12 +53,12 @@ class ModèleDetailTests {
         Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(2L))
             .thenReturn(article)
 
-        val modèle = ModèleDetailStandard(sourceDonnées)
+        val modèle = ModèleDétailStandard(sourceDonnées)
 
         val résultat = modèle.obtenirArticle(2L)
 
         assertEquals(
-            ResultatArticle.Trouve(article),
+            RésultatArticle.Trouve(article),
             résultat
         )
     }
@@ -70,11 +70,11 @@ class ModèleDetailTests {
         Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(99L))
             .thenReturn(null)
 
-        val modèle = ModèleDetailStandard(sourceDonnées)
+        val modèle = ModèleDétailStandard(sourceDonnées)
 
         val résultat = modèle.obtenirArticle(99L)
 
-        assertSame(ResultatArticle.Introuvable, résultat)
+        assertSame(RésultatArticle.Introuvable, résultat)
     }
 
     @Test
@@ -85,7 +85,7 @@ class ModèleDetailTests {
         Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(5L))
             .thenReturn(article)
 
-        val modèle = ModèleDetailStandard(sourceDonnées)
+        val modèle = ModèleDétailStandard(sourceDonnées)
 
         modèle.obtenirArticle(5L)
 
@@ -100,7 +100,7 @@ class ModèleDetailTests {
         Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(100L))
             .thenReturn(null)
 
-        val modèle = ModèleDetailStandard(sourceDonnées)
+        val modèle = ModèleDétailStandard(sourceDonnées)
 
         modèle.obtenirArticle(100L)
 
@@ -122,13 +122,13 @@ class ModèleDetailTests {
         Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(10L))
             .thenReturn(article)
 
-        val modèle = ModèleDetailStandard(sourceDonnées)
+        val modèle = ModèleDétailStandard(sourceDonnées)
 
         val résultat = modèle.obtenirArticle(10L)
 
-        assertTrue(résultat is ResultatArticle.Trouve)
+        assertTrue(résultat is RésultatArticle.Trouve)
 
-        val articleRetourné = (résultat as ResultatArticle.Trouve).article
+        val articleRetourné = (résultat as RésultatArticle.Trouve).article
 
         assertEquals(article, articleRetourné)
         assertEquals("Manteau d'hiver", articleRetourné.titre)
@@ -150,13 +150,13 @@ class ModèleDetailTests {
         Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(2L))
             .thenReturn(article2)
 
-        val modèle = ModèleDetailStandard(sourceDonnées)
+        val modèle = ModèleDétailStandard(sourceDonnées)
 
         val résultat1 = modèle.obtenirArticle(1L)
         val résultat2 = modèle.obtenirArticle(2L)
 
-        assertEquals(ResultatArticle.Trouve(article1), résultat1)
-        assertEquals(ResultatArticle.Trouve(article2), résultat2)
+        assertEquals(RésultatArticle.Trouve(article1), résultat1)
+        assertEquals(RésultatArticle.Trouve(article2), résultat2)
     }
 
     @Test
@@ -171,12 +171,12 @@ class ModèleDetailTests {
         Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(99L))
             .thenReturn(null)
 
-        val modèle = ModèleDetailStandard(sourceDonnées)
+        val modèle = ModèleDétailStandard(sourceDonnées)
 
         val résultatTrouvé = modèle.obtenirArticle(1L)
         val résultatIntrouvable = modèle.obtenirArticle(99L)
 
-        assertEquals(ResultatArticle.Trouve(article), résultatTrouvé)
-        assertSame(ResultatArticle.Introuvable, résultatIntrouvable)
+        assertEquals(RésultatArticle.Trouve(article), résultatTrouvé)
+        assertSame(RésultatArticle.Introuvable, résultatIntrouvable)
     }
 }

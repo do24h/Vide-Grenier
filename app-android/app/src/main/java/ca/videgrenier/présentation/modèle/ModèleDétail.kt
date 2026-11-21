@@ -5,28 +5,28 @@ import ca.videgrenier.domaine.entité.Article
 /**
  * Résultat de la recherche d'un article : trouvé, ou introuvable.
  */
-sealed class ResultatArticle {
+sealed class RésultatArticle {
 
     /**
      * L'article demandé existe.
      */
-    data class Trouve(val article: Article) : ResultatArticle()
+    data class Trouve(val article: Article) : RésultatArticle()
 
     /**
      * Aucun article ne correspond à l'identifiant demandé.
      */
-    object Introuvable : ResultatArticle()
+    object Introuvable : RésultatArticle()
 }
 
 /**
  * Règles de l'écran de détail : obtenir un article, gérer ses favoris et l'ajouter au panier.
  */
-interface ModèleDetail {
+interface ModèleDétail {
 
     /**
-     * Retourne l'article demandé, ou [ResultatArticle.Introuvable] s'il n'existe pas.
+     * Retourne l'article demandé, ou [RésultatArticle.Introuvable] s'il n'existe pas.
      */
-    suspend fun obtenirArticle(identifiant: Long): ResultatArticle
+    suspend fun obtenirArticle(identifiant: Long): RésultatArticle
 
     /**
      * Indique si l'article figure dans les favoris.

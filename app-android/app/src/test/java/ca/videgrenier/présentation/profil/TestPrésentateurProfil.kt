@@ -19,7 +19,7 @@ class TestPrésentateurProfil {
     /** Crée le profil de démonstration utilisé par les tests. */
     fun créerProfil(): ProfilUtilisateur =
         ProfilUtilisateur(
-            prenom = "Camille",
+            prénom = "Camille",
             photo = null,
             solde = 48.0,
             modeVacances = false
@@ -36,7 +36,7 @@ class TestPrésentateurProfil {
 
         assertEquals(listOf(profil), environnement.vue.profilsAffichés)
         assertEquals(0, environnement.vue.nombreErreurs)
-        environnement.présentateur.detacherVue()
+        environnement.présentateur.détacherVue()
     }
 
     /** Vérifie que la vue affiche l'erreur quand le modèle échoue. */
@@ -50,7 +50,7 @@ class TestPrésentateurProfil {
 
         assertEquals(1, environnement.vue.nombreErreurs)
         assertTrue(environnement.vue.profilsAffichés.isEmpty())
-        environnement.présentateur.detacherVue()
+        environnement.présentateur.détacherVue()
     }
 
     /** Vérifie que le modèle est appelé sur le répartiteur d'arrière-plan et la vue seulement après. */
@@ -69,7 +69,7 @@ class TestPrésentateurProfil {
             environnement.modèle.répartiteursUtilisés
         )
         assertEquals(1, environnement.vue.profilsAffichés.size)
-        environnement.présentateur.detacherVue()
+        environnement.présentateur.détacherVue()
     }
 
     /** Vérifie que le choix de Mes annonces ouvre cet écran. */
@@ -80,7 +80,7 @@ class TestPrésentateurProfil {
         environnement.présentateur.choisirMesAnnonces()
 
         assertEquals(listOf("mes annonces"), environnement.vue.écransOuverts)
-        environnement.présentateur.detacherVue()
+        environnement.présentateur.détacherVue()
     }
 
     /** Vérifie que le choix du porte-monnaie ouvre cet écran. */
@@ -91,7 +91,7 @@ class TestPrésentateurProfil {
         environnement.présentateur.choisirPorteMonnaie()
 
         assertEquals(listOf("porte-monnaie"), environnement.vue.écransOuverts)
-        environnement.présentateur.detacherVue()
+        environnement.présentateur.détacherVue()
     }
 
     /** Vérifie que le choix des ventes et achats ouvre cet écran. */
@@ -102,7 +102,7 @@ class TestPrésentateurProfil {
         environnement.présentateur.choisirVentesAchats()
 
         assertEquals(listOf("ventes et achats"), environnement.vue.écransOuverts)
-        environnement.présentateur.detacherVue()
+        environnement.présentateur.détacherVue()
     }
 
     /** Vérifie que le choix du mode vacances ouvre cet écran. */
@@ -113,7 +113,7 @@ class TestPrésentateurProfil {
         environnement.présentateur.choisirModeVacances()
 
         assertEquals(listOf("mode vacances"), environnement.vue.écransOuverts)
-        environnement.présentateur.detacherVue()
+        environnement.présentateur.détacherVue()
     }
 
     /** Vérifie que le choix des paramètres les ouvre. */
@@ -124,7 +124,7 @@ class TestPrésentateurProfil {
         environnement.présentateur.choisirParametres()
 
         assertEquals(listOf("paramètres"), environnement.vue.écransOuverts)
-        environnement.présentateur.detacherVue()
+        environnement.présentateur.détacherVue()
     }
 
     /** Vérifie qu'aucune tâche n'appelle la vue après son détachement, ni pour le profil ni pour une erreur. */
@@ -133,7 +133,7 @@ class TestPrésentateurProfil {
         val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
 
         environnement.présentateur.chargerProfil()
-        environnement.présentateur.detacherVue()
+        environnement.présentateur.détacherVue()
         advanceUntilIdle()
 
         assertTrue(environnement.vue.profilsAffichés.isEmpty())
@@ -145,7 +145,7 @@ class TestPrésentateurProfil {
     fun `étant donné une vue détachée lorsque l'on choisit un écran alors rien n'est ouvert`() = runTest {
         val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
 
-        environnement.présentateur.detacherVue()
+        environnement.présentateur.détacherVue()
         environnement.présentateur.choisirPorteMonnaie()
 
         assertTrue(environnement.vue.écransOuverts.isEmpty())

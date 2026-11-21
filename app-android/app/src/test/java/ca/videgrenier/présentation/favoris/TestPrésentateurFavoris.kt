@@ -42,13 +42,13 @@ class TestPrésentateurFavoris {
     /** Annule les tâches restantes après chaque test. */
     @After
     fun terminer() {
-        présentateur.detacherVue()
+        présentateur.détacherVue()
         exécuterTâches()
     }
 
     /** Vérifie les données complètes de la carte transmise à la vue. */
     @Test
-    fun `étant_donné_un_favori_lorsquon_charge_la_liste_la_vue_reçoit_sa_carte`() {
+    fun étant_donné_un_favori_lorsquon_charge_la_liste_la_vue_reçoit_sa_carte() {
         modèle.favoris.add(créerArticle())
 
         présentateur.chargerFavoris()
@@ -60,7 +60,7 @@ class TestPrésentateurFavoris {
             prix = 12.0,
             taille = "M",
             quartier = "Verdun",
-            prixPrecedent = 15.0,
+            prixPrécédent = 15.0,
             baisseDePrix = true,
             photoUri = "photo-veste"
         )
@@ -71,7 +71,7 @@ class TestPrésentateurFavoris {
 
     /** Vérifie la liste vide et le message correspondant. */
     @Test
-    fun `étant_donné_aucun_favori_lorsquon_charge_la_liste_la_vue_affiche_létat_vide`() {
+    fun étant_donné_aucun_favori_lorsquon_charge_la_liste_la_vue_affiche_létat_vide() {
         présentateur.chargerFavoris()
         exécuterTâches()
 
@@ -81,7 +81,7 @@ class TestPrésentateurFavoris {
 
     /** Vérifie que la décision de baisse de prix vient du modèle. */
     @Test
-    fun `étant_donné_une_décision_du_modèle_lorsquon_charge_un_favori_la_vue_reçoit_cette_décision`() {
+    fun étant_donné_une_décision_du_modèle_lorsquon_charge_un_favori_la_vue_reçoit_cette_décision() {
         modèle.favoris.add(créerArticle())
         modèle.baissePrévue = false
 
@@ -94,7 +94,7 @@ class TestPrésentateurFavoris {
 
     /** Vérifie le passage effectif par les deux répartiteurs injectés. */
     @Test
-    fun `étant_donné_un_chargement_lorsquon_avance_les_répartiteurs_le_modèle_puis_la_vue_sont_appelés`() {
+    fun étant_donné_un_chargement_lorsquon_avance_les_répartiteurs_le_modèle_puis_la_vue_sont_appelés() {
         présentateur.chargerFavoris()
 
         répartiteurPrincipal.exécuterTâches()
@@ -111,7 +111,7 @@ class TestPrésentateurFavoris {
 
     /** Vérifie la remontée d’une erreur de lecture sur le répartiteur principal. */
     @Test
-    fun `étant_donné_une_erreur_du_modèle_lorsquon_charge_les_favoris_la_vue_est_avertie`() {
+    fun étant_donné_une_erreur_du_modèle_lorsquon_charge_les_favoris_la_vue_est_avertie() {
         modèle.lectureEnÉchec = true
         présentateur.chargerFavoris()
 
@@ -127,7 +127,7 @@ class TestPrésentateurFavoris {
 
     /** Vérifie l’ouverture du détail avec l’identifiant sélectionné. */
     @Test
-    fun `étant_donné_un_article_lorsquon_le_sélectionne_la_vue_ouvre_son_détail`() {
+    fun étant_donné_un_article_lorsquon_le_sélectionne_la_vue_ouvre_son_détail() {
         présentateur.selectionnerArticle(42L)
         Assert.assertTrue(vue.articlesOuverts.isEmpty())
 
@@ -139,7 +139,7 @@ class TestPrésentateurFavoris {
 
     /** Vérifie que le retrait précède le rechargement de la liste. */
     @Test
-    fun `étant_donné_un_favori_lorsquon_le_retire_la_vue_reçoit_une_liste_vide`() {
+    fun étant_donné_un_favori_lorsquon_le_retire_la_vue_reçoit_une_liste_vide() {
         modèle.favoris.add(créerArticle())
 
         présentateur.retirerFavori(1L)
@@ -153,7 +153,7 @@ class TestPrésentateurFavoris {
 
     /** Vérifie le retrait d’un identifiant introuvable dans les favoris. */
     @Test
-    fun `étant_donné_un_article_introuvable_lorsquon_le_retire_la_liste_reste_identique`() {
+    fun étant_donné_un_article_introuvable_lorsquon_le_retire_la_liste_reste_identique() {
         modèle.favoris.add(créerArticle())
 
         présentateur.retirerFavori(99L)
@@ -167,7 +167,7 @@ class TestPrésentateurFavoris {
 
     /** Vérifie qu’un retrait échoué signale l’erreur sans recharger la liste. */
     @Test
-    fun `étant_donné_un_retrait_en_erreur_lorsquon_retire_le_favori_la_vue_est_avertie`() {
+    fun étant_donné_un_retrait_en_erreur_lorsquon_retire_le_favori_la_vue_est_avertie() {
         modèle.favoris.add(créerArticle())
         modèle.retraitEnÉchec = true
 
@@ -182,13 +182,13 @@ class TestPrésentateurFavoris {
 
     /** Vérifie qu’un résultat prêt ne peut pas atteindre une vue détachée. */
     @Test
-    fun `étant_donné_un_résultat_prêt_lorsquon_détache_la_vue_elle_ne_reçoit_aucun_appel`() {
+    fun étant_donné_un_résultat_prêt_lorsquon_détache_la_vue_elle_ne_reçoit_aucun_appel() {
         présentateur.chargerFavoris()
         répartiteurPrincipal.exécuterTâches()
         répartiteurArrièrePlan.exécuterTâches()
         Assert.assertEquals(1, modèle.nombreLectures)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
         exécuterTâches()
 
         Assert.assertTrue(vue.listesAffichées.isEmpty())
@@ -198,14 +198,14 @@ class TestPrésentateurFavoris {
 
     /** Vérifie que l’annulation interrompt une lecture suspendue sans erreur affichée. */
     @Test
-    fun `étant_donné_une_lecture_en_attente_lorsquon_détache_la_vue_la_lecture_est_annulée`() {
+    fun étant_donné_une_lecture_en_attente_lorsquon_détache_la_vue_la_lecture_est_annulée() {
         modèle.attenteLecture = CompletableDeferred()
         présentateur.chargerFavoris()
         exécuterTâches()
         Assert.assertEquals(1, modèle.nombreLectures)
         Assert.assertFalse(modèle.lectureTerminée)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
         exécuterTâches()
 
         Assert.assertTrue(modèle.lectureTerminée)
@@ -215,12 +215,12 @@ class TestPrésentateurFavoris {
 
     /** Vérifie qu’un retrait encore en file est annulé avant son exécution. */
     @Test
-    fun `étant_donné_un_retrait_en_attente_lorsquon_détache_la_vue_le_modèle_nest_pas_modifié`() {
+    fun étant_donné_un_retrait_en_attente_lorsquon_détache_la_vue_le_modèle_nest_pas_modifié() {
         modèle.favoris.add(créerArticle())
         présentateur.retirerFavori(1L)
         répartiteurPrincipal.exécuterTâches()
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
         exécuterTâches()
 
         Assert.assertTrue(modèle.retraitsDemandés.isEmpty())
@@ -230,8 +230,8 @@ class TestPrésentateurFavoris {
 
     /** Vérifie qu’une nouvelle vue peut charger après un détachement. */
     @Test
-    fun `étant_donné_une_vue_détachée_lorsquon_attache_une_nouvelle_vue_elle_reçoit_les_favoris`() {
-        présentateur.detacherVue()
+    fun étant_donné_une_vue_détachée_lorsquon_attache_une_nouvelle_vue_elle_reçoit_les_favoris() {
+        présentateur.détacherVue()
         val nouvelleVue = FausseVue(répartiteurPrincipal)
         modèle.favoris.add(créerArticle())
 
@@ -260,8 +260,8 @@ class TestPrésentateurFavoris {
         titre = "Veste",
         prix = 12.0,
         taille = "M",
-        categorie = "Hauts",
-        etat = "Bon",
+        catégorie = "Hauts",
+        état = "Bon",
         marque = "Simons",
         genre = "Unisexe",
         description = "Veste bleue",
@@ -270,7 +270,7 @@ class TestPrésentateurFavoris {
         largeurCm = 45,
         longueurCm = 60,
         prixLivraison = 5.0,
-        prixPrecedent = 15.0,
+        prixPrécédent = 15.0,
         photoUri = "photo-veste"
     )
 
@@ -316,13 +316,13 @@ class TestPrésentateurFavoris {
         }
 
         /** Vérifie le répartiteur et mémorise l’état vide reçu. */
-        override fun afficherEtatVide(estVide: Boolean) {
+        override fun afficherÉtatVide(estVide: Boolean) {
             Assert.assertTrue(répartiteurPrincipal.enExécution)
             étatsVides.add(estVide)
         }
 
         /** Vérifie le répartiteur et mémorise l’identifiant sélectionné. */
-        override fun ouvrirDetailArticle(identifiant: Long) {
+        override fun ouvrirDétailArticle(identifiant: Long) {
             Assert.assertTrue(répartiteurPrincipal.enExécution)
             articlesOuverts.add(identifiant)
         }

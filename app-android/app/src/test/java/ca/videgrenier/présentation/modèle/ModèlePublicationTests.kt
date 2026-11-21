@@ -19,9 +19,9 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
         val options = OptionsPublication(
-            categories = listOf("Chandails", "Pantalons"),
+            catégories = listOf("Chandails", "Pantalons"),
             tailles = listOf("S", "M", "L"),
-            etats = listOf("Neuf", "Bon état"),
+            états = listOf("Neuf", "Bon état"),
             genres = listOf("Femme", "Homme")
         )
 
@@ -40,9 +40,9 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
         val options = OptionsPublication(
-            categories = emptyList(),
+            catégories = emptyList(),
             tailles = emptyList(),
-            etats = emptyList(),
+            états = emptyList(),
             genres = emptyList()
         )
 
@@ -60,7 +60,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        assertTrue(modèle.obtenirPhotosSelectionnees().isEmpty())
+        assertTrue(modèle.obtenirPhotosSélectionnées().isEmpty())
     }
 
     /** Vérifie que l'ajout de photos est initialement permis. */
@@ -78,12 +78,12 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        val résultat = modèle.selectionnerPhoto("photo1.jpg")
+        val résultat = modèle.sélectionnerPhoto("photo1.jpg")
 
-        assertEquals(RésultatSélectionPhoto.ACCEPTEE, résultat)
+        assertEquals(RésultatSélectionPhoto.ACCEPTÉE, résultat)
         assertEquals(
             listOf("photo1.jpg"),
-            modèle.obtenirPhotosSelectionnees()
+            modèle.obtenirPhotosSélectionnées()
         )
     }
 
@@ -93,14 +93,14 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("photo1.jpg")
+        modèle.sélectionnerPhoto("photo1.jpg")
 
-        val résultat = modèle.selectionnerPhoto("photo1.jpg")
+        val résultat = modèle.sélectionnerPhoto("photo1.jpg")
 
         assertEquals(RésultatSélectionPhoto.DOUBLON, résultat)
         assertEquals(
             listOf("photo1.jpg"),
-            modèle.obtenirPhotosSelectionnees()
+            modèle.obtenirPhotosSélectionnées()
         )
     }
 
@@ -110,10 +110,10 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        val résultat = modèle.selectionnerPhoto("")
+        val résultat = modèle.sélectionnerPhoto("")
 
         assertEquals(RésultatSélectionPhoto.INVALIDE, résultat)
-        assertTrue(modèle.obtenirPhotosSelectionnees().isEmpty())
+        assertTrue(modèle.obtenirPhotosSélectionnées().isEmpty())
     }
 
     /** Vérifie qu'un nom de photo composé d'espaces est refusé. */
@@ -122,10 +122,10 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        val résultat = modèle.selectionnerPhoto("   ")
+        val résultat = modèle.sélectionnerPhoto("   ")
 
         assertEquals(RésultatSélectionPhoto.INVALIDE, résultat)
-        assertTrue(modèle.obtenirPhotosSelectionnees().isEmpty())
+        assertTrue(modèle.obtenirPhotosSélectionnées().isEmpty())
     }
 
     /** Vérifie qu'un ajout est encore possible avec quatre photos. */
@@ -134,7 +134,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhotos(
+        modèle.sélectionnerPhotos(
             listOf("1.jpg", "2.jpg", "3.jpg", "4.jpg")
         )
 
@@ -151,13 +151,13 @@ class ModèlePublicationTests {
             "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg"
         )
 
-        val résultats = modèle.selectionnerPhotos(photos)
+        val résultats = modèle.sélectionnerPhotos(photos)
 
         assertEquals(
-            List(5) { RésultatSélectionPhoto.ACCEPTEE },
+            List(5) { RésultatSélectionPhoto.ACCEPTÉE },
             résultats
         )
-        assertEquals(photos, modèle.obtenirPhotosSelectionnees())
+        assertEquals(photos, modèle.obtenirPhotosSélectionnées())
         assertFalse(modèle.peutAjouterPhotos())
     }
 
@@ -171,15 +171,15 @@ class ModèlePublicationTests {
             "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg"
         )
 
-        modèle.selectionnerPhotos(photos)
+        modèle.sélectionnerPhotos(photos)
 
-        val résultat = modèle.selectionnerPhoto("6.jpg")
+        val résultat = modèle.sélectionnerPhoto("6.jpg")
 
         assertEquals(
             RésultatSélectionPhoto.LIMITE_ATTEINTE,
             résultat
         )
-        assertEquals(photos, modèle.obtenirPhotosSelectionnees())
+        assertEquals(photos, modèle.obtenirPhotosSélectionnées())
     }
 
     /** Vérifie le résultat de chaque sélection de photo. */
@@ -188,23 +188,23 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        val résultats = modèle.selectionnerPhotos(
+        val résultats = modèle.sélectionnerPhotos(
             listOf("1.jpg", "", "1.jpg", "2.jpg")
         )
 
         assertEquals(
             listOf(
-                RésultatSélectionPhoto.ACCEPTEE,
+                RésultatSélectionPhoto.ACCEPTÉE,
                 RésultatSélectionPhoto.INVALIDE,
                 RésultatSélectionPhoto.DOUBLON,
-                RésultatSélectionPhoto.ACCEPTEE
+                RésultatSélectionPhoto.ACCEPTÉE
             ),
             résultats
         )
 
         assertEquals(
             listOf("1.jpg", "2.jpg"),
-            modèle.obtenirPhotosSelectionnees()
+            modèle.obtenirPhotosSélectionnées()
         )
     }
 
@@ -214,14 +214,14 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
-        val résultats = modèle.selectionnerPhotos(emptyList())
+        val résultats = modèle.sélectionnerPhotos(emptyList())
 
         assertTrue(résultats.isEmpty())
         assertEquals(
             listOf("1.jpg"),
-            modèle.obtenirPhotosSelectionnees()
+            modèle.obtenirPhotosSélectionnées()
         )
     }
 
@@ -236,17 +236,17 @@ class ModèlePublicationTests {
             "4.jpg", "5.jpg", "6.jpg"
         )
 
-        val résultats = modèle.selectionnerPhotos(photos)
+        val résultats = modèle.sélectionnerPhotos(photos)
 
         assertEquals(
-            List(5) { RésultatSélectionPhoto.ACCEPTEE } +
+            List(5) { RésultatSélectionPhoto.ACCEPTÉE } +
                     RésultatSélectionPhoto.LIMITE_ATTEINTE,
             résultats
         )
 
         assertEquals(
             photos.take(5),
-            modèle.obtenirPhotosSelectionnees()
+            modèle.obtenirPhotosSélectionnées()
         )
     }
 
@@ -256,7 +256,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhotos(
+        modèle.sélectionnerPhotos(
             listOf("1.jpg", "2.jpg")
         )
 
@@ -264,7 +264,7 @@ class ModèlePublicationTests {
 
         assertEquals(
             listOf("2.jpg"),
-            modèle.obtenirPhotosSelectionnees()
+            modèle.obtenirPhotosSélectionnées()
         )
     }
 
@@ -274,13 +274,13 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         modèle.supprimerPhoto("2.jpg")
 
         assertEquals(
             listOf("1.jpg"),
-            modèle.obtenirPhotosSelectionnees()
+            modèle.obtenirPhotosSélectionnées()
         )
     }
 
@@ -290,7 +290,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhotos(
+        modèle.sélectionnerPhotos(
             listOf("1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg")
         )
 
@@ -298,13 +298,13 @@ class ModèlePublicationTests {
 
         assertTrue(modèle.peutAjouterPhotos())
 
-        val résultat = modèle.selectionnerPhoto("6.jpg")
+        val résultat = modèle.sélectionnerPhoto("6.jpg")
 
-        assertEquals(RésultatSélectionPhoto.ACCEPTEE, résultat)
+        assertEquals(RésultatSélectionPhoto.ACCEPTÉE, résultat)
 
         assertEquals(
             listOf("1.jpg", "2.jpg", "4.jpg", "5.jpg", "6.jpg"),
-            modèle.obtenirPhotosSelectionnees()
+            modèle.obtenirPhotosSélectionnées()
         )
     }
 
@@ -314,17 +314,17 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
-        val photos = modèle.obtenirPhotosSelectionnees()
+        val photos = modèle.obtenirPhotosSélectionnées()
 
-        modèle.selectionnerPhoto("2.jpg")
+        modèle.sélectionnerPhoto("2.jpg")
 
         assertEquals(listOf("1.jpg"), photos)
 
         assertEquals(
             listOf("1.jpg", "2.jpg"),
-            modèle.obtenirPhotosSelectionnees()
+            modèle.obtenirPhotosSélectionnées()
         )
     }
 
@@ -334,7 +334,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         val erreurs = modèle.validerPublication(
             titre = "Chandail",
@@ -351,7 +351,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         for (titre in listOf("", "   ")) {
             val erreurs = modèle.validerPublication(
@@ -373,7 +373,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         for (description in listOf("", "   ")) {
             val erreurs = modèle.validerPublication(
@@ -397,7 +397,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         val erreurs = modèle.validerPublication(
             "Chandail", "Bon état", ""
@@ -415,7 +415,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         val erreurs = modèle.validerPublication(
             "Chandail", "Bon état", "abc"
@@ -433,7 +433,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         val erreurs = modèle.validerPublication(
             "Chandail", "Bon état", "-10"
@@ -451,7 +451,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         val erreurs = modèle.validerPublication(
             "Chandail", "Bon état", "0"
@@ -469,7 +469,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         for (prix in listOf("NaN", "Infinity", "-Infinity")) {
             val erreurs = modèle.validerPublication(
@@ -489,7 +489,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         val erreurs = modèle.validerPublication(
             "Chandail", "Bon état", "19.99"
@@ -504,7 +504,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         val erreurs = modèle.validerPublication(
             "Chandail", "Bon état", "19,99"
@@ -519,7 +519,7 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         val erreurs = modèle.validerPublication(
             "Chandail", "Bon état", "  20  "
@@ -573,15 +573,15 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         modèle.publierArticle(
             titre = "Chandail",
             description = "Chandail en bon état",
             prix = "20",
-            categorie = "Chandails",
+            catégorie = "Chandails",
             taille = "M",
-            etat = "Bon état",
+            état = "Bon état",
             marque = "Nike",
             genre = "Femme"
         )
@@ -590,9 +590,9 @@ class ModèlePublicationTests {
             titre = "Chandail",
             description = "Chandail en bon état",
             prix = 20.0,
-            categorie = "Chandails",
+            catégorie = "Chandails",
             taille = "M",
-            etat = "Bon état",
+            état = "Bon état",
             marque = "Nike",
             genre = "Femme",
             photoUri = "1.jpg",
@@ -609,15 +609,15 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         modèle.publierArticle(
             titre = "  Chandail  ",
             description = "  Bon état  ",
             prix = "  20  ",
-            categorie = "Chandails",
+            catégorie = "Chandails",
             taille = "M",
-            etat = "Bon état",
+            état = "Bon état",
             marque = "  Nike  ",
             genre = "Femme"
         )
@@ -626,9 +626,9 @@ class ModèlePublicationTests {
             titre = "Chandail",
             description = "Bon état",
             prix = 20.0,
-            categorie = "Chandails",
+            catégorie = "Chandails",
             taille = "M",
-            etat = "Bon état",
+            état = "Bon état",
             marque = "Nike",
             genre = "Femme",
             photoUri = "1.jpg",
@@ -645,15 +645,15 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         modèle.publierArticle(
             titre = "Chandail",
             description = "Bon état",
             prix = "19,99",
-            categorie = "Chandails",
+            catégorie = "Chandails",
             taille = "M",
-            etat = "Bon état",
+            état = "Bon état",
             marque = "Nike",
             genre = "Femme"
         )
@@ -662,9 +662,9 @@ class ModèlePublicationTests {
             titre = "Chandail",
             description = "Bon état",
             prix = 19.99,
-            categorie = "Chandails",
+            catégorie = "Chandails",
             taille = "M",
-            etat = "Bon état",
+            état = "Bon état",
             marque = "Nike",
             genre = "Femme",
             photoUri = "1.jpg",
@@ -683,15 +683,15 @@ class ModèlePublicationTests {
 
         val photos = listOf("1.jpg", "2.jpg", "3.jpg")
 
-        modèle.selectionnerPhotos(photos)
+        modèle.sélectionnerPhotos(photos)
 
         modèle.publierArticle(
             titre = "Chandail",
             description = "Bon état",
             prix = "20",
-            categorie = "Chandails",
+            catégorie = "Chandails",
             taille = "M",
-            etat = "Bon état",
+            état = "Bon état",
             marque = "Nike",
             genre = "Femme"
         )
@@ -700,9 +700,9 @@ class ModèlePublicationTests {
             titre = "Chandail",
             description = "Bon état",
             prix = 20.0,
-            categorie = "Chandails",
+            catégorie = "Chandails",
             taille = "M",
-            etat = "Bon état",
+            état = "Bon état",
             marque = "Nike",
             genre = "Femme",
             photoUri = "1.jpg",
@@ -719,16 +719,16 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePublicationStandard(sourceDonnées)
 
-        modèle.selectionnerPhoto("1.jpg")
+        modèle.sélectionnerPhoto("1.jpg")
 
         try {
             modèle.publierArticle(
                 titre = "Chandail",
                 description = "Bon état",
                 prix = "-10",
-                categorie = "Chandails",
+                catégorie = "Chandails",
                 taille = "M",
-                etat = "Bon état",
+                état = "Bon état",
                 marque = "Nike",
                 genre = "Femme"
             )
@@ -750,9 +750,9 @@ class ModèlePublicationTests {
                 titre = "Chandail",
                 description = "Bon état",
                 prix = "20",
-                categorie = "Chandails",
+                catégorie = "Chandails",
                 taille = "M",
-                etat = "Bon état",
+                état = "Bon état",
                 marque = "Nike",
                 genre = "Femme"
             )

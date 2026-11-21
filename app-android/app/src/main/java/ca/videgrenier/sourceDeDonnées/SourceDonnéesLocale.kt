@@ -19,7 +19,7 @@ import ca.videgrenier.domaine.entité.Utilisateur
 class SourceDonnéesLocale(
     contexte: Context,
     private val optionsPublication: OptionsPublication,
-    private val marqueParDefaut: String,
+    private val marqueParDéfaut: String,
     private val nomVendeur: String
 ) : SourceDonnées {
 
@@ -260,9 +260,9 @@ class SourceDonnéesLocale(
                 titre = publication.titre,
                 prix = publication.prix,
                 taille = publication.taille,
-                categorie = publication.categorie,
-                etat = publication.etat,
-                marque = publication.marque.ifBlank { marqueParDefaut },
+                catégorie = publication.catégorie,
+                état = publication.état,
+                marque = publication.marque.ifBlank { marqueParDéfaut },
                 genre = publication.genre,
                 description = publication.description,
                 vendeur = nomVendeur,
@@ -294,7 +294,7 @@ class SourceDonnéesLocale(
     public override suspend fun obtenirUtilisateur(identifiant: Long): Utilisateur =
         Utilisateur(
             identifiant = identifiant,
-            prenom = nomVendeur,
+            prénom = nomVendeur,
             photo = null,
             modeVacances = false
         )

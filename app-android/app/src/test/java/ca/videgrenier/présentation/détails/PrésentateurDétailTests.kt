@@ -2,10 +2,10 @@ package ca.videgrenier.présentation.détails
 
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.ModèleArticleDétail
-import ca.videgrenier.présentation.modèle.ModèleDetail
+import ca.videgrenier.présentation.modèle.ModèleDétail
 import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.présentation.modèle.ModèlePanier
-import ca.videgrenier.présentation.modèle.ResultatArticle
+import ca.videgrenier.présentation.modèle.RésultatArticle
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,7 +37,7 @@ class PrésentateurDétailTests {
 
             assertEquals(
                 listOf(42L),
-                contexte.modèleDetail.identifiantsDemandés
+                contexte.modèleDétail.identifiantsDemandés
             )
             assertEquals(1, contexte.vue.articlesAffichés.size)
             assertEquals(
@@ -52,7 +52,7 @@ class PrésentateurDétailTests {
             )
             assertTrue(contexte.vue.messagesAffichés.isEmpty())
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -62,7 +62,7 @@ class PrésentateurDétailTests {
     fun `étant donné un article introuvable lorsque le détail démarre alors la vue affiche une erreur et ferme l'écran`() =
         runTest {
             val contexte = créerContexte()
-            contexte.modèleDetail.résultat = ResultatArticle.Introuvable
+            contexte.modèleDétail.résultat = RésultatArticle.Introuvable
 
             contexte.présentateur.demarrer()
             contexte.exécuterTâches()
@@ -75,10 +75,10 @@ class PrésentateurDétailTests {
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
             assertEquals(
                 listOf(42L),
-                contexte.modèleDetail.identifiantsDemandés
+                contexte.modèleDétail.identifiantsDemandés
             )
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -120,7 +120,7 @@ class PrésentateurDétailTests {
             )
             assertTrue(contexte.vue.messagesAffichés.isEmpty())
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -150,10 +150,10 @@ class PrésentateurDétailTests {
             )
             assertEquals(
                 "Retirer des favoris",
-                contexte.vue.articlesAffichés.last().libelleFavori
+                contexte.vue.articlesAffichés.last().libelléFavori
             )
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -177,10 +177,10 @@ class PrésentateurDétailTests {
             )
             assertEquals(
                 listOf(42L, 42L),
-                contexte.modèleDetail.identifiantsDemandés
+                contexte.modèleDétail.identifiantsDemandés
             )
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -194,13 +194,13 @@ class PrésentateurDétailTests {
             contexte.présentateur.demarrer()
 
             contexte.répartiteurPrincipal.exécuterTâches()
-            assertTrue(contexte.modèleDetail.identifiantsDemandés.isEmpty())
+            assertTrue(contexte.modèleDétail.identifiantsDemandés.isEmpty())
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurArrièrePlan.exécuterTâches()
             assertEquals(
                 listOf(42L),
-                contexte.modèleDetail.identifiantsDemandés
+                contexte.modèleDétail.identifiantsDemandés
             )
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
@@ -228,7 +228,7 @@ class PrésentateurDétailTests {
             contexte.répartiteurPrincipal.exécuterTâches()
             assertEquals(1, contexte.vue.articlesAffichés.size)
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -238,7 +238,7 @@ class PrésentateurDétailTests {
     fun `étant donné un chargement suspendu lorsque la vue est détachée alors aucun résultat ne lui est transmis`() =
         runTest {
             val contexte = créerContexte()
-            contexte.modèleDetail.attenteArticle = CompletableDeferred()
+            contexte.modèleDétail.attenteArticle = CompletableDeferred()
 
             contexte.présentateur.demarrer()
             contexte.répartiteurPrincipal.exécuterTâches()
@@ -246,17 +246,17 @@ class PrésentateurDétailTests {
 
             assertEquals(
                 listOf(42L),
-                contexte.modèleDetail.identifiantsDemandés
+                contexte.modèleDétail.identifiantsDemandés
             )
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
             contexte.exécuterTâches()
 
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
             assertTrue(contexte.vue.messagesAffichés.isEmpty())
             assertEquals(0, contexte.vue.nombreFermetures)
-            assertTrue(contexte.modèleDetail.lectureTerminée)
+            assertTrue(contexte.modèleDétail.lectureTerminée)
         }
 
     /**
@@ -270,7 +270,7 @@ class PrésentateurDétailTests {
             répartiteurPrincipal = répartiteurPrincipal,
             identifiantArticle = article.identifiant
         )
-        val modèleDetail = FauxModèleDetail(
+        val modèleDétail = FauxModèleDétail(
             répartiteurArrièrePlan = répartiteurArrièrePlan,
             article = article
         )
@@ -283,7 +283,7 @@ class PrésentateurDétailTests {
         )
         val présentateur = PrésentateurDétail(
             vue = vue,
-            modeleDetail = modèleDetail,
+            modèleDétail = modèleDétail,
             modèleFavoris = modèleFavoris,
             modèlePanier = modèlePanier,
             répartiteurPrincipal = répartiteurPrincipal,
@@ -303,7 +303,7 @@ class PrésentateurDétailTests {
         return ContexteTest(
             présentateur = présentateur,
             vue = vue,
-            modèleDetail = modèleDetail,
+            modèleDétail = modèleDétail,
             modèleFavoris = modèleFavoris,
             modèlePanier = modèlePanier,
             répartiteurPrincipal = répartiteurPrincipal,
@@ -320,8 +320,8 @@ class PrésentateurDétailTests {
             titre = "T-shirt côtelé",
             prix = 12.0,
             taille = "S",
-            categorie = "Hauts",
-            etat = "Très bon",
+            catégorie = "Hauts",
+            état = "Très bon",
             marque = "Simons",
             genre = "Femme",
             description = "T-shirt blanc",
@@ -336,7 +336,7 @@ class PrésentateurDétailTests {
     private data class ContexteTest(
         val présentateur: PrésentateurDétail,
         val vue: FausseVue,
-        val modèleDetail: FauxModèleDetail,
+        val modèleDétail: FauxModèleDétail,
         val modèleFavoris: FauxModèleFavoris,
         val modèlePanier: FauxModèlePanier,
         val répartiteurPrincipal: RépartiteurTest,
@@ -407,19 +407,19 @@ class PrésentateurDétailTests {
         /**
          * Enregistre la fermeture demandée sur le répartiteur principal.
          */
-        override fun fermerEcran() {
+        override fun fermerÉcran() {
             assertTrue(répartiteurPrincipal.enExécution)
             nombreFermetures++
         }
     }
 
-    private class FauxModèleDetail(
+    private class FauxModèleDétail(
         private val répartiteurArrièrePlan: RépartiteurTest,
         private val article: Article
-    ) : ModèleDetail {
+    ) : ModèleDétail {
 
         val identifiantsDemandés = mutableListOf<Long>()
-        var résultat: ResultatArticle = ResultatArticle.Trouve(article)
+        var résultat: RésultatArticle = RésultatArticle.Trouve(article)
         var attenteArticle: CompletableDeferred<Unit>? = null
         var lectureTerminée = false
 
@@ -428,7 +428,7 @@ class PrésentateurDétailTests {
          */
         override suspend fun obtenirArticle(
             identifiant: Long
-        ): ResultatArticle {
+        ): RésultatArticle {
             vérifierRépartiteurArrièrePlan()
             identifiantsDemandés.add(identifiant)
 
