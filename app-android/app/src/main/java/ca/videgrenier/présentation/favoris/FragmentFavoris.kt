@@ -236,11 +236,11 @@ class FragmentFavoris :
                 )
 
             liaisonCarte.root.setOnClickListener {
-                présentateur.selectionnerArticle(article.identifiant)
+                présentateur.selectionnerArticle(holder.bindingAdapterPosition)
             }
 
             liaisonCarte.retirerFavori.setOnClickListener {
-                présentateur.retirerFavori(article.identifiant)
+                présentateur.retirerFavori(holder.bindingAdapterPosition)
             }
         }
 

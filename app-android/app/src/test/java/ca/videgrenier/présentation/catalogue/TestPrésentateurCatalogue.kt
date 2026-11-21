@@ -136,12 +136,14 @@ class TestPrésentateurCatalogue {
         environnement.présentateur.détacherVue()
     }
 
-    /** Vérifie que le choix d'un article ouvre son détail. */
+    /** Vérifie que le choix d'une position ouvre le détail de l'article affiché à cette position. */
     @Test
-    fun `étant donné un article lorsque l'on le choisit alors la vue ouvre son détail`() = runTest {
-        val environnement = EnvironnementCatalogue(this)
+    fun `étant donné un article affiché lorsque l'on choisit sa position alors la vue ouvre son détail`() = runTest {
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle(7L, "Veste", 30.0)))
 
-        environnement.présentateur.choisirArticle(7L)
+        environnement.présentateur.chargerArticles()
+        advanceUntilIdle()
+        environnement.présentateur.choisirArticle(0)
 
         assertEquals(listOf(7L), environnement.vue.détailsOuverts)
         environnement.présentateur.détacherVue()
@@ -164,11 +166,13 @@ class TestPrésentateurCatalogue {
     fun `étant donné un article lorsque l'on bascule son favori alors le modèle des favoris le reçoit et la grille est rechargée`() = runTest {
         val environnement = EnvironnementCatalogue(this, listOf(créerArticle(3L, "Jupe", 18.0)))
 
-        environnement.présentateur.basculerFavori(3L)
+        environnement.présentateur.chargerArticles()
+        advanceUntilIdle()
+        environnement.présentateur.basculerFavori(0)
         advanceUntilIdle()
 
         assertEquals(listOf(3L), environnement.modèleFavoris.favorisBasculés)
-        assertEquals(1, environnement.vue.listesAffichées.size)
+        assertEquals(2, environnement.vue.listesAffichées.size)
         environnement.présentateur.détacherVue()
     }
 
@@ -179,7 +183,7 @@ class TestPrésentateurCatalogue {
 
         environnement.présentateur.classerPar(CritèreClassement.CATÉGORIE)
         advanceUntilIdle()
-        environnement.présentateur.ajouterAuPanier(4L)
+        environnement.présentateur.ajouterAuPanier(0)
         advanceUntilIdle()
 
         assertEquals(listOf(4L), environnement.modèlePanier.articlesAjoutés)

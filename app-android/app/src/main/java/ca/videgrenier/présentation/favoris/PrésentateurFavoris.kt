@@ -8,6 +8,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ca.videgrenier.domaine.entité.Article
 
 class PrésentateurFavoris(
     private var vue: ContratFavoris.Vue?,
@@ -17,6 +18,7 @@ class PrésentateurFavoris(
 ) : ContratFavoris.Présentateur {
 
     private var portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
+    private var favorisAffichés: List<Article> = emptyList()
 
     /** Associe la vue et renouvelle la portée de ses tâches. */
     override fun attacherVue(vue: ContratFavoris.Vue) {
@@ -25,14 +27,14 @@ class PrésentateurFavoris(
         this.vue = vue
     }
 
-    /** Charge les favoris en arrière-plan et transmet le résultat à la vue. */
+    /** Charge les favoris en arrière-plan, les retient et transmet leurs cartes à la vue. */
     override fun chargerFavoris() {
         portée.launch {
             try {
-                val articlesFavoris = withContext(répartiteurArrièrePlan) {
-                    modèleFavoris.listerFavoris().map { article ->
+                val (favoris, articlesFavoris) = withContext(répartiteurArrièrePlan) {
+                    val favoris = modèleFavoris.listerFavoris()
+                    val cartes = favoris.map { article ->
                         ArticleFavoriAffichage(
-                            identifiant = article.identifiant,
                             titre = article.titre,
                             prix = article.prix,
                             taille = article.taille,
@@ -42,7 +44,9 @@ class PrésentateurFavoris(
                             photoUri = article.photoUri
                         )
                     }
+                    favoris to cartes
                 }
+                favorisAffichés = favoris
                 vue?.afficherFavoris(articlesFavoris)
                 vue?.afficherÉtatVide(articlesFavoris.isEmpty())
             } catch (annulation: CancellationException) {
@@ -53,19 +57,21 @@ class PrésentateurFavoris(
         }
     }
 
-    /** Demande à la vue d’ouvrir le détail de l’article sélectionné. */
-    override fun selectionnerArticle(identifiant: Long) {
+    /** Demande à la vue d’ouvrir le détail de l’article affiché à cette position. */
+    override fun selectionnerArticle(position: Int) {
+        val article = favorisAffichés.getOrNull(position) ?: return
         portée.launch {
-            vue?.ouvrirDétailArticle(identifiant)
+            vue?.ouvrirDétailArticle(article.identifiant)
         }
     }
 
-    /** Retire le favori en arrière-plan, puis recharge la liste. */
-    override fun retirerFavori(identifiant: Long) {
+    /** Retire en arrière-plan le favori affiché à cette position, puis recharge la liste. */
+    override fun retirerFavori(position: Int) {
+        val article = favorisAffichés.getOrNull(position) ?: return
         portée.launch {
             try {
                 withContext(répartiteurArrièrePlan) {
-                    modèleFavoris.retirerFavori(identifiant)
+                    modèleFavoris.retirerFavori(article.identifiant)
                 }
             } catch (annulation: CancellationException) {
                 throw annulation

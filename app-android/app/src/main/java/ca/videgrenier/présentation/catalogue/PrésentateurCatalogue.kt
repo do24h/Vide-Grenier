@@ -11,6 +11,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ca.videgrenier.présentation.modèle.CritèreClassement
+import ca.videgrenier.présentation.modèle.ArticleCatalogue
 
 class PrésentateurCatalogue(
     private var vue: ContratCatalogue.Vue?,
@@ -27,6 +28,8 @@ class PrésentateurCatalogue(
 
     private var ordrePrixActif: OrdrePrix? = null
 
+    private var articlesAffichés: List<ArticleCatalogue> = emptyList()
+
     /** Charge les articles en arrière-plan selon le classement choisi, puis les affiche. */
     public override fun chargerArticles() {
         portée.launch {
@@ -36,6 +39,7 @@ class PrésentateurCatalogue(
                     ordrePrix = ordrePrixActif
                 )
             }
+            articlesAffichés = articles
             vue?.afficherArticles(articles)
             vue?.afficherClassementActif(critèreActif != null || ordrePrixActif != null)
         }
@@ -60,31 +64,33 @@ class PrésentateurCatalogue(
         chargerArticles()
     }
 
-    /** Demande à la vue d'ouvrir le détail de l'article choisi. */
-    public override fun choisirArticle(identifiant: Long) {
-        vue?.ouvrirDétailArticle(identifiant)
+    /** Demande à la vue d'ouvrir le détail de l'article affiché à cette position. */
+    public override fun choisirArticle(position: Int) {
+        val article = articlesAffichés.getOrNull(position)?.article ?: return
+        vue?.ouvrirDétailArticle(article.identifiant)
     }
-
     /** Demande à la vue d'ouvrir l'écran Profil. */
     public override fun choisirProfil() {
         vue?.ouvrirProfil()
     }
 
-    /** Ajoute ou retire le favori en arrière-plan, puis actualise le catalogue. */
-    public override fun basculerFavori(identifiant: Long) {
+    /** Ajoute ou retire le favori de l'article à cette position, puis actualise le catalogue. */
+    public override fun basculerFavori(position: Int) {
+        val article = articlesAffichés.getOrNull(position)?.article ?: return
         portée.launch {
             withContext(répartiteurArrièrePlan) {
-                modèleFavoris.basculerFavori(identifiant)
+                modèleFavoris.basculerFavori(article.identifiant)
             }
             chargerArticles()
         }
     }
 
-    /** Ajoute l'article au panier en arrière-plan, puis actualise le catalogue. */
-    public override fun ajouterAuPanier(identifiant: Long) {
+    /** Ajoute l'article à cette position au panier, puis actualise le catalogue. */
+    public override fun ajouterAuPanier(position: Int) {
+        val article = articlesAffichés.getOrNull(position)?.article ?: return
         portée.launch {
             withContext(répartiteurArrièrePlan) {
-                modèlePanier.ajouterAuPanier(identifiant)
+                modèlePanier.ajouterAuPanier(article.identifiant)
             }
             chargerArticles()
         }

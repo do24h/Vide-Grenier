@@ -55,7 +55,6 @@ class TestPrésentateurFavoris {
         exécuterTâches()
 
         val carteAttendue = ArticleFavoriAffichage(
-            identifiant = 1L,
             titre = "Veste",
             prix = 12.0,
             taille = "M",
@@ -125,43 +124,50 @@ class TestPrésentateurFavoris {
         Assert.assertTrue(vue.étatsVides.isEmpty())
     }
 
-    /** Vérifie l’ouverture du détail avec l’identifiant sélectionné. */
+    /** Vérifie l’ouverture du détail de l’article affiché à la position choisie. */
     @Test
-    fun étant_donné_un_article_lorsquon_le_sélectionne_la_vue_ouvre_son_détail() {
-        présentateur.selectionnerArticle(42L)
+    fun étant_donné_un_favori_affiché_lorsquon_sélectionne_sa_position_la_vue_ouvre_son_détail() {
+        modèle.favoris.add(créerArticle())
+        présentateur.chargerFavoris()
+        exécuterTâches()
+
+        présentateur.selectionnerArticle(0)
         Assert.assertTrue(vue.articlesOuverts.isEmpty())
 
         répartiteurPrincipal.exécuterTâches()
 
-        Assert.assertEquals(listOf(42L), vue.articlesOuverts)
-        Assert.assertEquals(0, modèle.nombreLectures)
+        Assert.assertEquals(listOf(1L), vue.articlesOuverts)
+        Assert.assertEquals(1, modèle.nombreLectures)
     }
 
     /** Vérifie que le retrait précède le rechargement de la liste. */
     @Test
     fun étant_donné_un_favori_lorsquon_le_retire_la_vue_reçoit_une_liste_vide() {
         modèle.favoris.add(créerArticle())
+        présentateur.chargerFavoris()
+        exécuterTâches()
 
-        présentateur.retirerFavori(1L)
+        présentateur.retirerFavori(0)
         exécuterTâches()
 
         Assert.assertEquals(listOf(1L), modèle.retraitsDemandés)
-        Assert.assertEquals(1, modèle.nombreLectures)
-        Assert.assertEquals(listOf(emptyList<ArticleFavoriAffichage>()), vue.listesAffichées)
-        Assert.assertEquals(listOf(true), vue.étatsVides)
+        Assert.assertEquals(2, modèle.nombreLectures)
+        Assert.assertEquals(emptyList<ArticleFavoriAffichage>(), vue.listesAffichées.last())
+        Assert.assertEquals(true, vue.étatsVides.last())
     }
 
-    /** Vérifie le retrait d’un identifiant introuvable dans les favoris. */
+    /** Vérifie qu’une position hors de la liste ne retire rien. */
     @Test
-    fun étant_donné_un_article_introuvable_lorsquon_le_retire_la_liste_reste_identique() {
+    fun étant_donné_une_position_hors_de_la_liste_lorsquon_retire_rien_nest_retiré() {
         modèle.favoris.add(créerArticle())
-
-        présentateur.retirerFavori(99L)
+        présentateur.chargerFavoris()
         exécuterTâches()
 
-        Assert.assertEquals(listOf(99L), modèle.retraitsDemandés)
-        Assert.assertEquals(listOf(1L), vue.listesAffichées.single().map { it.identifiant })
-        Assert.assertEquals(listOf(false), vue.étatsVides)
+        présentateur.retirerFavori(5)
+        exécuterTâches()
+
+        Assert.assertTrue(modèle.retraitsDemandés.isEmpty())
+        Assert.assertEquals(1, vue.listesAffichées.size)
         Assert.assertEquals(0, vue.nombreErreurs)
     }
 
@@ -169,15 +175,17 @@ class TestPrésentateurFavoris {
     @Test
     fun étant_donné_un_retrait_en_erreur_lorsquon_retire_le_favori_la_vue_est_avertie() {
         modèle.favoris.add(créerArticle())
+        présentateur.chargerFavoris()
+        exécuterTâches()
         modèle.retraitEnÉchec = true
 
-        présentateur.retirerFavori(1L)
+        présentateur.retirerFavori(0)
         exécuterTâches()
 
         Assert.assertEquals(1, vue.nombreErreurs)
-        Assert.assertEquals(0, modèle.nombreLectures)
+        Assert.assertEquals(1, modèle.nombreLectures)
         Assert.assertEquals(1, modèle.favoris.size)
-        Assert.assertTrue(vue.listesAffichées.isEmpty())
+        Assert.assertEquals(1, vue.listesAffichées.size)
     }
 
     /** Vérifie qu’un résultat prêt ne peut pas atteindre une vue détachée. */
@@ -217,7 +225,9 @@ class TestPrésentateurFavoris {
     @Test
     fun étant_donné_un_retrait_en_attente_lorsquon_détache_la_vue_le_modèle_nest_pas_modifié() {
         modèle.favoris.add(créerArticle())
-        présentateur.retirerFavori(1L)
+        présentateur.chargerFavoris()
+        exécuterTâches()
+        présentateur.retirerFavori(0)
         répartiteurPrincipal.exécuterTâches()
 
         présentateur.détacherVue()
@@ -239,7 +249,7 @@ class TestPrésentateurFavoris {
         présentateur.chargerFavoris()
         exécuterTâches()
 
-        Assert.assertEquals(listOf(1L), nouvelleVue.listesAffichées.single().map { it.identifiant })
+        Assert.assertEquals(listOf("Veste"), nouvelleVue.listesAffichées.single().map { it.titre })
         Assert.assertTrue(vue.listesAffichées.isEmpty())
     }
 
