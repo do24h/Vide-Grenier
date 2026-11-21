@@ -291,24 +291,19 @@ class SourceDonnéesLocale(
 
 
     /** Retourne l'utilisateur connecté de démonstration (GET /utilisateurs/{utilisateurId}). */
-    public override suspend fun obtenirUtilisateur(identifiant: Long): Utilisateur =
+    public override suspend fun obtenirUtilisateurConnecté(): Utilisateur =
         Utilisateur(
-            identifiant = identifiant,
             prénom = nomVendeur,
             photo = null,
             modeVacances = false
         )
 
     /** Retourne le portefeuille enregistré dans le fichier local (GET /utilisateurs/{utilisateurId}/portefeuille). */
-    public override suspend fun obtenirPortefeuille(
-        utilisateurId: Long
-    ): Portefeuille = withContext(Dispatchers.IO) {
+    public override suspend fun obtenirPortefeuille(): Portefeuille = withContext(Dispatchers.IO) {
         verrou.withLock {
             val données = lireDonnées()
-            Portefeuille(
-                utilisateurId = utilisateurId,
-                solde = données.optDouble("solde", soldeInitial)
-            )
+            Portefeuille(solde = données.optDouble("solde", soldeInitial))
         }
     }
+
 }

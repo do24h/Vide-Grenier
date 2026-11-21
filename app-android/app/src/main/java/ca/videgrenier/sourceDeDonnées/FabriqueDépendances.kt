@@ -31,8 +31,6 @@ object FabriqueDépendances {
     private const val UTILISER_SOURCE_LOCALE = true
 
 
-    private const val identifiantUtilisateurConnecté = 1L
-
     lateinit var sourceDonnées: SourceDonnées
         private set
 
@@ -103,7 +101,7 @@ object FabriqueDépendances {
         modèleCatalogue = ModèleCatalogueStandard(sourceDonnées)
         modèlePanier = ModèlePanierStandard(sourceDonnées)
         modèleDétail = ModèleDétailStandard(sourceDonnées)
-        modèleProfil = ModèleProfilStandard(sourceDonnées, identifiantUtilisateurConnecté)
+        modèleProfil = ModèleProfilStandard(sourceDonnées)
     }
 
     /**

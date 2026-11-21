@@ -7,14 +7,13 @@ import kotlin.math.roundToLong
  * Applique les règles du profil aux données de la source.
  */
 class ModèleProfilStandard(
-    private val sourceDonnées: SourceDonnées,
-    private val identifiantUtilisateur: Long
+    private val sourceDonnées: SourceDonnées
 ) : ModèleProfil {
 
     /** Retourne le profil de l'utilisateur connecté avec son solde arrondi au cent. */
     public override suspend fun obtenirProfil(): ProfilUtilisateur {
-        val utilisateur = sourceDonnées.obtenirUtilisateur(identifiantUtilisateur)
-        val portefeuille = sourceDonnées.obtenirPortefeuille(identifiantUtilisateur)
+        val utilisateur = sourceDonnées.obtenirUtilisateurConnecté()
+        val portefeuille = sourceDonnées.obtenirPortefeuille()
         return ProfilUtilisateur(
             prénom = utilisateur.prénom,
             photo = utilisateur.photo,

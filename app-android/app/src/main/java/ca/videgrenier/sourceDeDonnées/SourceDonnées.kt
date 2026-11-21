@@ -42,9 +42,12 @@ interface SourceDonnées  {
     suspend fun publierArticle(publication: Publication)
 
 
-    /** Retourne l'utilisateur correspondant (GET /utilisateurs/{utilisateurId}). */
-    suspend fun obtenirUtilisateur(identifiant: Long): Utilisateur
+    /**
+     * Retourne l'utilisateur connecté (GET /utilisateurs/{utilisateurId}).
+     * La source sait qui est connecté : l'identifiant ne sort pas de la couche des données.
+     */
+    suspend fun obtenirUtilisateurConnecté(): Utilisateur
 
-    /** Retourne le portefeuille de l'utilisateur (GET /utilisateurs/{utilisateurId}/portefeuille). */
-    suspend fun obtenirPortefeuille(utilisateurId: Long): Portefeuille
+    /** Retourne le portefeuille de l'utilisateur connecté (GET /utilisateurs/{utilisateurId}/portefeuille). */
+    suspend fun obtenirPortefeuille(): Portefeuille
 }

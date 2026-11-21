@@ -24,18 +24,13 @@ class SourceDonnéesBidon(
     private val identifiantsPanier = mutableSetOf<Long>()
 
 
-    private val utilisateurs = listOf(
-        Utilisateur(
-            identifiant = 1,
-            prénom = nomVendeur,
-            photo = null,
-            modeVacances = false
-        )
+    private val utilisateurConnecté = Utilisateur(
+        prénom = nomVendeur,
+        photo = null,
+        modeVacances = false
     )
 
-    private val portefeuilles = mutableListOf(
-        Portefeuille(utilisateurId = 1, solde = 48.0)
-    )
+    private val portefeuille = Portefeuille(solde = 48.0)
 
     /** Retourne les articles, triés par prix si demandé. */
     public override suspend fun listerArticles(
@@ -182,17 +177,15 @@ class SourceDonnéesBidon(
 
     }
 
-    /** Retourne l'utilisateur correspondant (GET /utilisateurs/{utilisateurId}). */
-    public override suspend fun obtenirUtilisateur(identifiant: Long): Utilisateur {
+    /** Retourne l'utilisateur connecté (GET /utilisateurs/{utilisateurId}). */
+    public override suspend fun obtenirUtilisateurConnecté(): Utilisateur {
         delay(200)
-        return utilisateurs.first { utilisateur -> utilisateur.identifiant == identifiant }
+        return utilisateurConnecté
     }
 
-    /** Retourne le portefeuille de l'utilisateur (GET /utilisateurs/{utilisateurId}/portefeuille). */
-    public override suspend fun obtenirPortefeuille(utilisateurId: Long): Portefeuille {
+    /** Retourne le portefeuille de l'utilisateur connecté (GET /utilisateurs/{utilisateurId}/portefeuille). */
+    public override suspend fun obtenirPortefeuille(): Portefeuille {
         delay(200)
-        return verrou.withLock {
-            portefeuilles.first { portefeuille -> portefeuille.utilisateurId == utilisateurId }
-        }
+        return verrou.withLock { portefeuille }
     }
 }
