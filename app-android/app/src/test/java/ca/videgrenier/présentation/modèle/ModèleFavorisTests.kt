@@ -12,13 +12,12 @@ import org.mockito.Mockito
 class ModèleFavorisTests {
 
     public fun créerArticle(
-        identifiant: Long,
+        numéro: Long,
         prix: Double = 20.0,
         prixPrécédent: Double? = null
     ): Article {
         return Article(
-            identifiant = identifiant,
-            titre = "Article $identifiant",
+            titre = "Article $numéro",
             prix = prix,
             taille = "M",
             catégorie = "Chandails",
@@ -38,63 +37,66 @@ class ModèleFavorisTests {
     @Test
     public fun `étant donné un article favori lorsqu'on vérifie son état alors le résultat est vrai`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val article = créerArticle(1L)
 
-        Mockito.`when`(sourceDonnées.estFavori(1L))
+        Mockito.`when`(sourceDonnées.estFavori(article))
             .thenReturn(true)
 
         val modèle = ModèleFavorisStandard(sourceDonnées)
 
-        val résultat = modèle.estFavori(1L)
+        val résultat = modèle.estFavori(article)
 
         assertTrue(résultat)
-        Mockito.verify(sourceDonnées).estFavori(1L)
+        Mockito.verify(sourceDonnées).estFavori(article)
     }
 
     @Test
     public fun `étant donné un article non favori lorsqu'on vérifie son état alors le résultat est faux`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val article = créerArticle(2L)
 
-        Mockito.`when`(sourceDonnées.estFavori(2L))
+        Mockito.`when`(sourceDonnées.estFavori(article))
             .thenReturn(false)
 
         val modèle = ModèleFavorisStandard(sourceDonnées)
 
-        val résultat = modèle.estFavori(2L)
+        val résultat = modèle.estFavori(article)
 
         assertFalse(résultat)
-        Mockito.verify(sourceDonnées).estFavori(2L)
+        Mockito.verify(sourceDonnées).estFavori(article)
     }
 
     @Test
     public fun `étant donné un article non favori lorsqu'on bascule son état alors il devient favori`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val article = créerArticle(1L)
 
-        Mockito.`when`(sourceDonnées.basculerFavori(1L))
+        Mockito.`when`(sourceDonnées.basculerFavori(article))
             .thenReturn(true)
 
         val modèle = ModèleFavorisStandard(sourceDonnées)
 
-        val résultat = modèle.basculerFavori(1L)
+        val résultat = modèle.basculerFavori(article)
 
         assertTrue(résultat)
-        Mockito.verify(sourceDonnées).basculerFavori(1L)
+        Mockito.verify(sourceDonnées).basculerFavori(article)
     }
 
     @Test
     public fun `étant donné un article favori lorsqu'on bascule son état alors il devient non favori`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val article = créerArticle(1L)
 
-        Mockito.`when`(sourceDonnées.basculerFavori(1L))
+        Mockito.`when`(sourceDonnées.basculerFavori(article))
             .thenReturn(false)
 
         val modèle = ModèleFavorisStandard(sourceDonnées)
 
-        val résultat = modèle.basculerFavori(1L)
+        val résultat = modèle.basculerFavori(article)
 
         assertFalse(résultat)
-        Mockito.verify(sourceDonnées).basculerFavori(1L)
+        Mockito.verify(sourceDonnées).basculerFavori(article)
     }
-
     @Test
     public fun `étant donné aucun article favori lorsqu'on liste les favoris alors la liste est vide`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
@@ -148,50 +150,53 @@ class ModèleFavorisTests {
     @Test
     public fun `étant donné un article favori lorsqu'on le retire alors la source bascule son état`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val article = créerArticle(1L)
 
-        Mockito.`when`(sourceDonnées.estFavori(1L))
+        Mockito.`when`(sourceDonnées.estFavori(article))
             .thenReturn(true)
 
         val modèle = ModèleFavorisStandard(sourceDonnées)
 
-        modèle.retirerFavori(1L)
+        modèle.retirerFavori(article)
 
-        Mockito.verify(sourceDonnées).estFavori(1L)
-        Mockito.verify(sourceDonnées).basculerFavori(1L)
+        Mockito.verify(sourceDonnées).estFavori(article)
+        Mockito.verify(sourceDonnées).basculerFavori(article)
     }
 
     @Test
     public fun `étant donné un article non favori lorsqu'on le retire alors la source ne bascule pas son état`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val article = créerArticle(1L)
 
-        Mockito.`when`(sourceDonnées.estFavori(1L))
+        Mockito.`when`(sourceDonnées.estFavori(article))
             .thenReturn(false)
 
         val modèle = ModèleFavorisStandard(sourceDonnées)
 
-        modèle.retirerFavori(1L)
+        modèle.retirerFavori(article)
 
-        Mockito.verify(sourceDonnées).estFavori(1L)
+        Mockito.verify(sourceDonnées).estFavori(article)
         Mockito.verify(sourceDonnées, Mockito.never())
-            .basculerFavori(1L)
+            .basculerFavori(article)
     }
 
     @Test
-    public fun `étant donné deux articles favoris lorsqu'on en retire un alors seul son identifiant est transmis`() = runTest {
+    public fun `étant donné deux articles favoris lorsqu'on en retire un alors seul cet article est transmis`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val article1 = créerArticle(1L)
+        val article2 = créerArticle(2L)
 
-        Mockito.`when`(sourceDonnées.estFavori(1L))
+        Mockito.`when`(sourceDonnées.estFavori(article1))
             .thenReturn(true)
 
         val modèle = ModèleFavorisStandard(sourceDonnées)
 
-        modèle.retirerFavori(1L)
+        modèle.retirerFavori(article1)
 
-        Mockito.verify(sourceDonnées).basculerFavori(1L)
+        Mockito.verify(sourceDonnées).basculerFavori(article1)
         Mockito.verify(sourceDonnées, Mockito.never())
-            .basculerFavori(2L)
+            .basculerFavori(article2)
     }
-
     @Test
     public fun `étant donné un prix inférieur au prix précédent lorsqu'on vérifie la baisse alors elle est détectée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)

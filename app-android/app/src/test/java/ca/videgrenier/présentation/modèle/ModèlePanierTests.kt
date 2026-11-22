@@ -11,13 +11,12 @@ import org.mockito.Mockito
 class ModèlePanierTests {
 
     public fun créerArticle(
-        identifiant: Long,
+        numéro: Long,
         prix: Double = 20.0,
         prixLivraison: Double = 5.0
     ): Article {
         return Article(
-            identifiant = identifiant,
-            titre = "Article $identifiant",
+            titre = "Article $numéro",
             prix = prix,
             taille = "M",
             catégorie = "Chandails",
@@ -34,65 +33,72 @@ class ModèlePanierTests {
     }
 
     @Test
-    public fun `étant donné un identifiant lorsqu'on ajoute un article au panier alors la source reçoit cet identifiant`() = runTest {
+    public fun `étant donné un article lorsqu'on l'ajoute au panier alors la source reçoit cet article`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePanierStandard(sourceDonnées)
+        val article = créerArticle(1L)
 
-        modèle.ajouterAuPanier(1L)
+        modèle.ajouterAuPanier(article)
 
-        Mockito.verify(sourceDonnées).ajouterAuPanier(1L)
+        Mockito.verify(sourceDonnées).ajouterAuPanier(article)
     }
 
     @Test
-    public fun `étant donné plusieurs identifiants lorsqu'on ajoute des articles au panier alors chaque ajout est transmis`() = runTest {
+    public fun `étant donné plusieurs articles lorsqu'on les ajoute au panier alors chaque ajout est transmis`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePanierStandard(sourceDonnées)
+        val article1 = créerArticle(1L)
+        val article2 = créerArticle(2L)
+        val article3 = créerArticle(3L)
 
-        modèle.ajouterAuPanier(1L)
-        modèle.ajouterAuPanier(2L)
-        modèle.ajouterAuPanier(3L)
+        modèle.ajouterAuPanier(article1)
+        modèle.ajouterAuPanier(article2)
+        modèle.ajouterAuPanier(article3)
 
-        Mockito.verify(sourceDonnées).ajouterAuPanier(1L)
-        Mockito.verify(sourceDonnées).ajouterAuPanier(2L)
-        Mockito.verify(sourceDonnées).ajouterAuPanier(3L)
+        Mockito.verify(sourceDonnées).ajouterAuPanier(article1)
+        Mockito.verify(sourceDonnées).ajouterAuPanier(article2)
+        Mockito.verify(sourceDonnées).ajouterAuPanier(article3)
     }
 
     @Test
-    public fun `étant donné un identifiant lorsqu'on retire un article du panier alors la source reçoit cet identifiant`() = runTest {
+    public fun `étant donné un article lorsqu'on le retire du panier alors la source reçoit cet article`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePanierStandard(sourceDonnées)
+        val article = créerArticle(1L)
 
-        modèle.retirerDuPanier(1L)
+        modèle.retirerDuPanier(article)
 
-        Mockito.verify(sourceDonnées).retirerDuPanier(1L)
+        Mockito.verify(sourceDonnées).retirerDuPanier(article)
     }
 
     @Test
-    public fun `étant donné plusieurs identifiants lorsqu'on retire des articles du panier alors chaque retrait est transmis`() = runTest {
+    public fun `étant donné plusieurs articles lorsqu'on les retire du panier alors chaque retrait est transmis`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePanierStandard(sourceDonnées)
+        val article1 = créerArticle(1L)
+        val article2 = créerArticle(2L)
 
-        modèle.retirerDuPanier(1L)
-        modèle.retirerDuPanier(2L)
+        modèle.retirerDuPanier(article1)
+        modèle.retirerDuPanier(article2)
 
-        Mockito.verify(sourceDonnées).retirerDuPanier(1L)
-        Mockito.verify(sourceDonnées).retirerDuPanier(2L)
+        Mockito.verify(sourceDonnées).retirerDuPanier(article1)
+        Mockito.verify(sourceDonnées).retirerDuPanier(article2)
     }
 
     @Test
     public fun `étant donné un ajout suivi d'un retrait lorsqu'on utilise le panier alors les deux opérations sont transmises dans l'ordre`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePanierStandard(sourceDonnées)
+        val article = créerArticle(1L)
 
-        modèle.ajouterAuPanier(1L)
-        modèle.retirerDuPanier(1L)
+        modèle.ajouterAuPanier(article)
+        modèle.retirerDuPanier(article)
 
         val ordre = Mockito.inOrder(sourceDonnées)
 
-        ordre.verify(sourceDonnées).ajouterAuPanier(1L)
-        ordre.verify(sourceDonnées).retirerDuPanier(1L)
+        ordre.verify(sourceDonnées).ajouterAuPanier(article)
+        ordre.verify(sourceDonnées).retirerDuPanier(article)
     }
-
     @Test
     public fun `étant donné un panier vide lorsqu'on liste les articles alors une liste vide est retournée`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
@@ -162,7 +168,7 @@ class ModèlePanierTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
         val article = créerArticle(
-            identifiant = 1L,
+            `numéro` = 1L,
             prix = 20.0,
             prixLivraison = 5.0
         )
@@ -182,7 +188,7 @@ class ModèlePanierTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
         val article = créerArticle(
-            identifiant = 1L,
+            `numéro` = 1L,
             prix = 30.0,
             prixLivraison = 0.0
         )
@@ -298,13 +304,13 @@ class ModèlePanierTests {
 
         val totalAvant = modèle.calculerTotal()
 
-        modèle.retirerDuPanier(2L)
+        modèle.retirerDuPanier(article2)
 
         val totalAprès = modèle.calculerTotal()
 
         assertEquals(60.0, totalAvant, 0.001)
         assertEquals(25.0, totalAprès, 0.001)
 
-        Mockito.verify(sourceDonnées).retirerDuPanier(2L)
+        Mockito.verify(sourceDonnées).retirerDuPanier(article2)
     }
 }

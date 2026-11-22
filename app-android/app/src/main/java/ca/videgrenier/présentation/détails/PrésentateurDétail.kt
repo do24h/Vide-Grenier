@@ -94,13 +94,11 @@ class PrésentateurDétail(
         article: Article
     ): ModèleArticleDétail {
         val estFavori = withContext(répartiteurArrièrePlan) {
-            modèleFavoris.estFavori(article.identifiant)
+            modèleFavoris.estFavori(article)
         }
 
         val estDansPanier = withContext(répartiteurArrièrePlan) {
-            modèlePanier.listerPanier().any {
-                it.identifiant == article.identifiant
-            }
+            article in modèlePanier.listerPanier()
         }
 
         return ModèleArticleDétail(
@@ -156,16 +154,14 @@ class PrésentateurDétail(
         val article = articleCourant ?: return
         portée.launch {
             val estDansPanier = withContext(répartiteurArrièrePlan) {
-                modèlePanier.listerPanier().any {
-                    it.identifiant == article.identifiant
-                }
+                article in modèlePanier.listerPanier()
             }
 
             withContext(répartiteurArrièrePlan) {
                 if (estDansPanier) {
-                    modèlePanier.retirerDuPanier(article.identifiant)
+                    modèlePanier.retirerDuPanier(article)
                 } else {
-                    modèlePanier.ajouterAuPanier(article.identifiant)
+                    modèlePanier.ajouterAuPanier(article)
                 }
             }
 
@@ -180,7 +176,7 @@ class PrésentateurDétail(
         val article = articleCourant ?: return
         portée.launch {
             withContext(répartiteurArrièrePlan) {
-                modèleFavoris.basculerFavori(article.identifiant)
+                modèleFavoris.basculerFavori(article)
             }
 
             afficherArticleCourantEnCours()

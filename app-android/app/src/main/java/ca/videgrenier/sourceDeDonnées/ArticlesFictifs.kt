@@ -8,7 +8,7 @@ import ca.videgrenier.domaine.entité.Article
 public fun créerArticlesFictifs(): List<Article> {
     return listOf(
         Article(
-            identifiant = 1, titre = "T-shirt côtelé",
+            titre = "T-shirt côtelé",
             prix = 12.0, taille = "S",
             catégorie = "Hauts", état = "Très bon",
             marque = "Simons", genre = "Femme",
@@ -19,7 +19,7 @@ public fun créerArticlesFictifs(): List<Article> {
             prixLivraison = 5.0
         ),
         Article(
-            identifiant = 2, titre = "T-shirt terracotta",
+            titre = "T-shirt terracotta",
             prix = 28.0, taille = "M",
             catégorie = "Hauts", état = "Neuf",
             marque = "Simons", genre = "Femme",
@@ -30,7 +30,7 @@ public fun créerArticlesFictifs(): List<Article> {
             prixLivraison = 5.0, prixPrécédent = 35.0
         ),
         Article(
-            identifiant = 3, titre = "Haut de saison",
+            titre = "Haut de saison",
             prix = 16.0, taille = "L",
             catégorie = "Hauts", état = "Très bon",
             marque = "Uniqlo", genre = "Unisexe",
@@ -40,7 +40,7 @@ public fun créerArticlesFictifs(): List<Article> {
             prixLivraison = 6.0
         ),
         Article(
-            identifiant = 4, titre = "T-shirt décontracté",
+            titre = "T-shirt décontracté",
             prix = 10.0, taille = "S",
             catégorie = "Hauts", état = "Bon",
             marque = "H&M", genre = "Femme",
@@ -50,7 +50,7 @@ public fun créerArticlesFictifs(): List<Article> {
             prixLivraison = 5.0
         ),
         Article(
-            identifiant = 5, titre = "Haut léger",
+            titre = "Haut léger",
             prix = 18.0, taille = "M",
             catégorie = "Hauts", état = "Très bon",
             marque = "Zara", genre = "Femme",
@@ -60,7 +60,7 @@ public fun créerArticlesFictifs(): List<Article> {
             prixLivraison = 5.0, prixPrécédent = 22.0
         ),
         Article(
-            identifiant = 6, titre = "T-shirt classique",
+            titre = "T-shirt classique",
             prix = 14.0, taille = "L",
             catégorie = "Hauts", état = "Très bon",
             marque = "Gap", genre = "Homme",

@@ -83,7 +83,7 @@ class PrésentateurCatalogue(
         val article = articlesAffichés.getOrNull(position)?.article ?: return
         portée.launch {
             withContext(répartiteurArrièrePlan) {
-                modèleFavoris.basculerFavori(article.identifiant)
+                modèleFavoris.basculerFavori(article)
             }
             chargerArticles()
         }
@@ -94,7 +94,7 @@ class PrésentateurCatalogue(
         val article = articlesAffichés.getOrNull(position)?.article ?: return
         portée.launch {
             withContext(répartiteurArrièrePlan) {
-                modèlePanier.ajouterAuPanier(article.identifiant)
+                modèlePanier.ajouterAuPanier(article)
             }
             chargerArticles()
         }

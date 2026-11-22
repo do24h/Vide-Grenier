@@ -10,7 +10,6 @@ class ModèleDétailTests {
 
     public fun créerArticle(titre: String): Article {
         return Article(
-            identifiant = 1L,
             titre = titre,
             prix = 20.0,
             taille = "M",

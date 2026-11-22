@@ -93,10 +93,7 @@ class PrésentateurDétailTests {
             contexte.présentateur.basculerPanier()
             contexte.exécuterTâches()
 
-            assertEquals(
-                listOf(42L),
-                contexte.modèlePanier.identifiantsAjoutés
-            )
+            assertEquals(listOf("T-shirt côtelé"), contexte.modèlePanier.titresAjoutés)
             assertTrue(
                 contexte.vue.articlesAffichés.last().estDansPanier
             )
@@ -105,10 +102,7 @@ class PrésentateurDétailTests {
             contexte.présentateur.basculerPanier()
             contexte.exécuterTâches()
 
-            assertEquals(
-                listOf(42L),
-                contexte.modèlePanier.identifiantsRetirés
-            )
+            assertEquals(listOf("T-shirt côtelé"), contexte.modèlePanier.titresRetirés)
             assertFalse(
                 contexte.vue.articlesAffichés.last().estDansPanier
             )
@@ -131,10 +125,7 @@ class PrésentateurDétailTests {
             contexte.présentateur.basculerFavori()
             contexte.exécuterTâches()
 
-            assertEquals(
-                listOf(42L),
-                contexte.modèleFavoris.identifiantsBasculés
-            )
+            assertEquals(listOf("T-shirt côtelé"), contexte.modèleFavoris.titresBasculés)
             assertEquals(2, contexte.vue.articlesAffichés.size)
             assertFalse(
                 contexte.vue.articlesAffichés.first().estFavori
@@ -193,24 +184,18 @@ class PrésentateurDétailTests {
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurPrincipal.exécuterTâches()
-            assertTrue(contexte.modèleFavoris.identifiantsLus.isEmpty())
+            assertTrue(contexte.modèleFavoris.titresLus.isEmpty())
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurArrièrePlan.exécuterTâches()
-            assertEquals(
-                listOf(42L),
-                contexte.modèleFavoris.identifiantsLus
-            )
+            assertEquals(listOf("T-shirt côtelé"), contexte.modèleFavoris.titresLus)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurPrincipal.exécuterTâches()
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurArrièrePlan.exécuterTâches()
-            assertEquals(
-                listOf(42L),
-                contexte.modèlePanier.identifiantsLus
-            )
+            assertEquals(1, contexte.modèlePanier.nombreLectures)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurPrincipal.exécuterTâches()
@@ -262,8 +247,7 @@ class PrésentateurDétailTests {
             répartiteurArrièrePlan = répartiteurArrièrePlan
         )
         val modèlePanier = FauxModèlePanier(
-            répartiteurArrièrePlan = répartiteurArrièrePlan,
-            article = article
+            répartiteurArrièrePlan = répartiteurArrièrePlan
         )
         val présentateur = PrésentateurDétail(
             vue = vue,
@@ -300,7 +284,6 @@ class PrésentateurDétailTests {
      */
     private fun créerArticle(): Article =
         Article(
-            identifiant = 42L,
             titre = "T-shirt côtelé",
             prix = 12.0,
             taille = "S",
@@ -439,33 +422,33 @@ class PrésentateurDétailTests {
         private val répartiteurArrièrePlan: RépartiteurTest
     ) : ModèleFavoris {
 
-        val identifiantsLus = mutableListOf<Long>()
-        val identifiantsBasculés = mutableListOf<Long>()
-        private val identifiantsFavoris = mutableSetOf<Long>()
+        val titresLus = mutableListOf<String>()
+        val titresBasculés = mutableListOf<String>()
+        private val favoris = mutableSetOf<Article>()
 
         /**
          * Indique si l'article figure dans les favoris.
          */
-        override suspend fun estFavori(identifiant: Long): Boolean {
+        override suspend fun estFavori(article: Article): Boolean {
             vérifierRépartiteurArrièrePlan()
-            identifiantsLus.add(identifiant)
-            return identifiant in identifiantsFavoris
+            titresLus.add(article.titre)
+            return article in favoris
         }
 
         /**
          * Bascule le favori et retourne son nouvel état.
          */
-        override suspend fun basculerFavori(identifiant: Long): Boolean {
+        override suspend fun basculerFavori(article: Article): Boolean {
             vérifierRépartiteurArrièrePlan()
-            identifiantsBasculés.add(identifiant)
+            titresBasculés.add(article.titre)
 
-            if (identifiant in identifiantsFavoris) {
-                identifiantsFavoris.remove(identifiant)
+            if (article in favoris) {
+                favoris.remove(article)
             } else {
-                identifiantsFavoris.add(identifiant)
+                favoris.add(article)
             }
 
-            return identifiant in identifiantsFavoris
+            return article in favoris
         }
 
         /**
@@ -477,7 +460,7 @@ class PrésentateurDétailTests {
         /**
          * Signale qu'un retrait direct ne devrait pas être demandé.
          */
-        override suspend fun retirerFavori(identifiant: Long) {
+        override suspend fun retirerFavori(article: Article) {
             throw AssertionError("Le retrait direct ne devrait pas être demandé.")
         }
 
@@ -500,36 +483,30 @@ class PrésentateurDétailTests {
     }
 
     private class FauxModèlePanier(
-        private val répartiteurArrièrePlan: RépartiteurTest,
-        private val article: Article
+        private val répartiteurArrièrePlan: RépartiteurTest
     ) : ModèlePanier {
 
-        val identifiantsAjoutés = mutableListOf<Long>()
-        val identifiantsRetirés = mutableListOf<Long>()
-        val identifiantsLus = mutableListOf<Long>()
+        val titresAjoutés = mutableListOf<String>()
+        val titresRetirés = mutableListOf<String>()
+        var nombreLectures = 0
         private val articlesDansPanier = mutableListOf<Article>()
 
         /**
          * Ajoute l'article au faux panier.
          */
-        override suspend fun ajouterAuPanier(identifiant: Long) {
+        override suspend fun ajouterAuPanier(article: Article) {
             vérifierRépartiteurArrièrePlan()
-            identifiantsAjoutés.add(identifiant)
-
-            if (article.identifiant == identifiant) {
-                articlesDansPanier.add(article)
-            }
+            titresAjoutés.add(article.titre)
+            articlesDansPanier.add(article)
         }
 
         /**
          * Retire l'article du faux panier.
          */
-        override suspend fun retirerDuPanier(identifiant: Long) {
+        override suspend fun retirerDuPanier(article: Article) {
             vérifierRépartiteurArrièrePlan()
-            identifiantsRetirés.add(identifiant)
-            articlesDansPanier.removeAll {
-                it.identifiant == identifiant
-            }
+            titresRetirés.add(article.titre)
+            articlesDansPanier.remove(article)
         }
 
         /**
@@ -537,7 +514,7 @@ class PrésentateurDétailTests {
          */
         override suspend fun listerPanier(): List<Article> {
             vérifierRépartiteurArrièrePlan()
-            identifiantsLus.add(article.identifiant)
+            nombreLectures++
             return articlesDansPanier.toList()
         }
 

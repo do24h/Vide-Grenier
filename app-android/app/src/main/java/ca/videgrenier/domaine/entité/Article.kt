@@ -4,7 +4,6 @@ package ca.videgrenier.domaine.entité
  * Article mis en vente dans l'application.
  */
 data class Article(
-    val identifiant: Long,
     val titre: String,
     val prix: Double,
     val taille: String,

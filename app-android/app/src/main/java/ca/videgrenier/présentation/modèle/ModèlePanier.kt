@@ -8,10 +8,10 @@ import ca.videgrenier.domaine.entité.Article
 interface ModèlePanier {
 
     /** Ajoute l'article au panier. */
-    suspend fun ajouterAuPanier(identifiant: Long)
+    suspend fun ajouterAuPanier(article: Article)
 
     /** Retire l'article du panier s'il y figure. */
-    suspend fun retirerDuPanier(identifiant: Long)
+    suspend fun retirerDuPanier(article: Article)
 
     /** Retourne les articles du panier. */
     suspend fun listerPanier(): List<Article>

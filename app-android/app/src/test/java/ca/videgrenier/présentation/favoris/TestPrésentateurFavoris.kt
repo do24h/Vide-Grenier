@@ -93,7 +93,7 @@ class TestPrésentateurFavoris {
         exécuterTâches()
 
         Assert.assertFalse(vue.listesAffichées.single().single().baisseDePrix)
-        Assert.assertEquals(listOf(1L), modèle.baissesDemandées)
+        Assert.assertEquals(listOf("Veste"), modèle.baissesDemandées)
     }
 
     /** Vérifie le passage effectif par les deux répartiteurs injectés. */
@@ -156,7 +156,7 @@ class TestPrésentateurFavoris {
         présentateur.retirerFavori(0)
         exécuterTâches()
 
-        Assert.assertEquals(listOf(1L), modèle.retraitsDemandés)
+        Assert.assertEquals(listOf("Veste"), modèle.retraitsDemandés)
         Assert.assertEquals(2, modèle.nombreLectures)
         Assert.assertEquals(emptyList<ArticleFavoriAffichage>(), vue.listesAffichées.last())
         Assert.assertEquals(true, vue.étatsVides.last())
@@ -272,7 +272,6 @@ class TestPrésentateurFavoris {
 
     /** Crée les données de l’article utilisé dans les scénarios. */
     fun créerArticle(): Article = Article(
-        identifiant = 1L,
         titre = "Veste",
         prix = 12.0,
         taille = "M",
@@ -366,8 +365,8 @@ class TestPrésentateurFavoris {
 
     class FauxModèle(private val répartiteurArrièrePlan: RépartiteurTest) : ModèleFavoris {
         val favoris = mutableListOf<Article>()
-        val retraitsDemandés = mutableListOf<Long>()
-        val baissesDemandées = mutableListOf<Long>()
+        val retraitsDemandés = mutableListOf<String>()
+        val baissesDemandées = mutableListOf<String>()
         var nombreLectures = 0
         var lectureEnÉchec = false
         var retraitEnÉchec = false
@@ -395,31 +394,31 @@ class TestPrésentateurFavoris {
         }
 
         /** Vérifie le répartiteur et retire l’article demandé s’il existe. */
-        override suspend fun retirerFavori(identifiant: Long) {
+        override suspend fun retirerFavori(article: Article) {
             Assert.assertSame(
                 répartiteurArrièrePlan,
                 currentCoroutineContext()[ContinuationInterceptor]
             )
             Assert.assertTrue(répartiteurArrièrePlan.enExécution)
-            retraitsDemandés.add(identifiant)
+            retraitsDemandés.add(article.titre)
             if (retraitEnÉchec) {
                 throw IllegalStateException()
             }
-            favoris.removeAll { article -> article.identifiant == identifiant }
+            favoris.remove(article)
         }
 
         /** Signale une vérification métier inattendue dans le Présentateur. */
-        override suspend fun estFavori(identifiant: Long): Boolean =
+        override suspend fun estFavori(article: Article): Boolean =
             throw AssertionError()
 
         /** Signale un basculement inattendu dans les scénarios de retrait. */
-        override suspend fun basculerFavori(identifiant: Long): Boolean =
+        override suspend fun basculerFavori(article: Article): Boolean =
             throw AssertionError()
 
         /** Fournit la décision de baisse de prix sans la recalculer. */
         override fun aBaisseDePrix(article: Article): Boolean {
             Assert.assertTrue(répartiteurArrièrePlan.enExécution)
-            baissesDemandées.add(article.identifiant)
+            baissesDemandées.add(article.titre)
             return baissePrévue
         }
     }

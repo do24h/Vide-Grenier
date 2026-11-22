@@ -74,7 +74,7 @@ class PrésentateurFavoris(
         portée.launch {
             try {
                 withContext(répartiteurArrièrePlan) {
-                    modèleFavoris.retirerFavori(article.identifiant)
+                    modèleFavoris.retirerFavori(article)
                 }
             } catch (annulation: CancellationException) {
                 throw annulation

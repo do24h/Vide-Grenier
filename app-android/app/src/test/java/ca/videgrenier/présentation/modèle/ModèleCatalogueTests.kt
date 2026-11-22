@@ -13,7 +13,7 @@ class ModèleCatalogueTests {
 
     /** Crée un article de test avec les caractéristiques demandées. */
     public fun créerArticle(
-        identifiant: Long,
+        numéro: Long,
         prix: Double = 20.0,
         taille: String = "M",
         catégorie: String = "Chandails",
@@ -22,8 +22,7 @@ class ModèleCatalogueTests {
         prixPrécédent: Double? = null
     ): Article {
         return Article(
-            identifiant = identifiant,
-            titre = "Article $identifiant",
+            titre = "Article $numéro",
             prix = prix,
             taille = taille,
             catégorie = catégorie,
@@ -519,13 +518,13 @@ class ModèleCatalogueTests {
         assertTrue(résultat.none { it.estFavori })
     }
 
-    /** Vérifie que les favoris sont reconnus par leur identifiant. */
+    /** Vérifie qu'un favori égal à un article du catalogue est reconnu. */
     @Test
-    public fun `étant donné un favori ayant le même identifiant qu'un article lorsqu'on liste les articles alors cet article est favori`() = runTest {
+    public fun `étant donné un favori égal à un article lorsqu'on liste les articles alors cet article est favori`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
         val article = créerArticle(1L, prix = 20.0)
-        val favori = article.copy(prix = 30.0)
+        val favori = article.copy()
 
         Mockito.`when`(sourceDonnées.listerArticles(false))
             .thenReturn(listOf(article))
@@ -655,13 +654,13 @@ class ModèleCatalogueTests {
         assertTrue(résultat.none { it.estDansPanier })
     }
 
-    /** Vérifie que le panier reconnaît un article par son identifiant. */
+    /** Vérifie qu'un article du panier égal à un article du catalogue est reconnu. */
     @Test
-    public fun `étant donné un article du panier avec le même identifiant lorsqu'on liste les articles alors il est marqué dans le panier`() = runTest {
+    public fun `étant donné un article du panier égal à un article lorsqu'on liste les articles alors il est marqué dans le panier`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
         val article = créerArticle(1L, prix = 20.0)
-        val articlePanier = article.copy(prix = 30.0)
+        val articlePanier = article.copy()
 
         Mockito.`when`(sourceDonnées.listerArticles(false))
             .thenReturn(listOf(article))

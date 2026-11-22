@@ -39,22 +39,18 @@ class ModèleCatalogueStandard(
             null -> compareBy<Article> { 0 }
         }
 
-        val identifiantsFavoris = sourceDonnées.listerFavoris()
-            .map { it.identifiant }
-            .toSet()
+        val favoris = sourceDonnées.listerFavoris().toSet()
 
-        val identifiantsPanier = sourceDonnées.listerPanier()
-            .map { it.identifiant }
-            .toSet()
+        val articlesDuPanier = sourceDonnées.listerPanier().toSet()
 
         return articles
             .sortedWith(comparateurCritère.then(comparateurPrix))
             .map { article ->
                 ArticleCatalogue(
                     article = article,
-                    estFavori = article.identifiant in identifiantsFavoris,
+                    estFavori = article in favoris,
                     aBaisseDePrix = aBaisseDePrix(article),
-                    estDansPanier = article.identifiant in identifiantsPanier
+                    estDansPanier = article in articlesDuPanier
                 )
             }
     }
