@@ -13,11 +13,6 @@ interface ContratDétail {
     interface Vue {
 
         /**
-         * Retourne l'identifiant de l'article à afficher, reçu en argument de l'écran.
-         */
-        fun obtenirIdentifiantArticleDemande(): Long
-
-        /**
          * Affiche les informations de l'article.
          */
         fun afficherArticle(article: ModèleArticleDétail)

@@ -14,6 +14,8 @@ import org.junit.After
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
+import ca.videgrenier.présentation.modèle.ModèleDétail
+import ca.videgrenier.présentation.modèle.RésultatArticle
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TestPrésentateurFavoris {
@@ -22,6 +24,7 @@ class TestPrésentateurFavoris {
     private lateinit var répartiteurArrièrePlan: RépartiteurTest
     private lateinit var vue: FausseVue
     private lateinit var modèle: FauxModèle
+    private lateinit var modèleDétail: FauxModèleDétail
     private lateinit var présentateur: PrésentateurFavoris
 
     /** Prépare les doubles et deux répartiteurs contrôlés avant chaque test. */
@@ -31,9 +34,11 @@ class TestPrésentateurFavoris {
         répartiteurArrièrePlan = RépartiteurTest()
         vue = FausseVue(répartiteurPrincipal)
         modèle = FauxModèle(répartiteurArrièrePlan)
+        modèleDétail = FauxModèleDétail()
         présentateur = PrésentateurFavoris(
             vue,
             modèle,
+            modèleDétail,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
@@ -124,7 +129,7 @@ class TestPrésentateurFavoris {
         Assert.assertTrue(vue.étatsVides.isEmpty())
     }
 
-    /** Vérifie l’ouverture du détail de l’article affiché à la position choisie. */
+    /** Vérifie que l’article choisi est retenu, puis que le détail s’ouvre. */
     @Test
     fun étant_donné_un_favori_affiché_lorsquon_sélectionne_sa_position_la_vue_ouvre_son_détail() {
         modèle.favoris.add(créerArticle())
@@ -132,11 +137,12 @@ class TestPrésentateurFavoris {
         exécuterTâches()
 
         présentateur.selectionnerArticle(0)
-        Assert.assertTrue(vue.articlesOuverts.isEmpty())
+        Assert.assertEquals(0, vue.nombreOuverturesDétail)
 
         répartiteurPrincipal.exécuterTâches()
 
-        Assert.assertEquals(listOf(1L), vue.articlesOuverts)
+        Assert.assertEquals(listOf("Veste"), modèleDétail.articlesSélectionnés.map { it.titre })
+        Assert.assertEquals(1, vue.nombreOuverturesDétail)
         Assert.assertEquals(1, modèle.nombreLectures)
     }
 
@@ -316,7 +322,7 @@ class TestPrésentateurFavoris {
     class FausseVue(private val répartiteurPrincipal: RépartiteurTest) : ContratFavoris.Vue {
         val listesAffichées = mutableListOf<List<ArticleFavoriAffichage>>()
         val étatsVides = mutableListOf<Boolean>()
-        val articlesOuverts = mutableListOf<Long>()
+        var nombreOuverturesDétail = 0
         var nombreErreurs = 0
 
         /** Vérifie le répartiteur et mémorise les cartes reçues. */
@@ -331,10 +337,10 @@ class TestPrésentateurFavoris {
             étatsVides.add(estVide)
         }
 
-        /** Vérifie le répartiteur et mémorise l’identifiant sélectionné. */
-        override fun ouvrirDétailArticle(identifiant: Long) {
+        /** Vérifie le répartiteur et compte les ouvertures du détail. */
+        override fun ouvrirDétailArticle() {
             Assert.assertTrue(répartiteurPrincipal.enExécution)
-            articlesOuverts.add(identifiant)
+            nombreOuverturesDétail++
         }
 
         /** Vérifie le répartiteur et compte les erreurs signalées. */
@@ -342,6 +348,20 @@ class TestPrésentateurFavoris {
             Assert.assertTrue(répartiteurPrincipal.enExécution)
             nombreErreurs++
         }
+    }
+
+    /** Faux modèle du détail qui retient les articles choisis depuis les favoris. */
+    class FauxModèleDétail : ModèleDétail {
+        val articlesSélectionnés = mutableListOf<Article>()
+
+        /** Retient l’article choisi. */
+        override fun sélectionnerArticle(article: Article) {
+            articlesSélectionnés.add(article)
+        }
+
+        /** Les favoris ne lisent jamais l’article du détail. */
+        override suspend fun obtenirArticle(): RésultatArticle =
+            throw AssertionError("Les favoris ne lisent pas l’article du détail.")
     }
 
     class FauxModèle(private val répartiteurArrièrePlan: RépartiteurTest) : ModèleFavoris {

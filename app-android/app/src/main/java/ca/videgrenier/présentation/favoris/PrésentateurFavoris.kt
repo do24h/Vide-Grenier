@@ -9,10 +9,12 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.présentation.modèle.ModèleDétail
 
 class PrésentateurFavoris(
     private var vue: ContratFavoris.Vue?,
     private val modèleFavoris: ModèleFavoris,
+    private val modèleDétail : ModèleDétail,
     private val répartiteurPrincipal: CoroutineDispatcher,
     private val répartiteurArrièrePlan: CoroutineDispatcher
 ) : ContratFavoris.Présentateur {
@@ -57,11 +59,12 @@ class PrésentateurFavoris(
         }
     }
 
-    /** Demande à la vue d’ouvrir le détail de l’article affiché à cette position. */
+    /** Retient l’article affiché à cette position, puis demande à la vue d’ouvrir son détail. */
     override fun selectionnerArticle(position: Int) {
         val article = favorisAffichés.getOrNull(position) ?: return
         portée.launch {
-            vue?.ouvrirDétailArticle(article.identifiant)
+            modèleDétail.sélectionnerArticle(article)
+            vue?.ouvrirDétailArticle()
         }
     }
 

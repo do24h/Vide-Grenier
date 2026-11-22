@@ -1,20 +1,17 @@
 package ca.videgrenier.présentation.modèle
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.mockito.Mockito
 
 class ModèleDétailTests {
 
-    public fun créerArticle(identifiant: Long): Article {
+    public fun créerArticle(titre: String): Article {
         return Article(
-            identifiant = identifiant,
-            titre = "Article $identifiant",
+            identifiant = 1L,
+            titre = titre,
             prix = 20.0,
             taille = "M",
             catégorie = "Chandails",
@@ -31,152 +28,46 @@ class ModèleDétailTests {
     }
 
     @Test
-    public fun `étant donné un article existant lorsqu'on recherche son identifiant alors le résultat est trouvé`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val article = créerArticle(1L)
+    public fun `étant donné aucun article choisi lorsqu'on obtient l'article alors le résultat est introuvable`() = runTest {
+        val modèle = ModèleDétailStandard()
 
-        Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(1L))
-            .thenReturn(article)
-
-        val modèle = ModèleDétailStandard(sourceDonnées)
-
-        val résultat = modèle.obtenirArticle(1L)
-
-        assertTrue(résultat is RésultatArticle.Trouve)
-    }
-
-    @Test
-    public fun `étant donné un article existant lorsqu'on le recherche alors le bon article est retourné`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val article = créerArticle(2L)
-
-        Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(2L))
-            .thenReturn(article)
-
-        val modèle = ModèleDétailStandard(sourceDonnées)
-
-        val résultat = modèle.obtenirArticle(2L)
-
-        assertEquals(
-            RésultatArticle.Trouve(article),
-            résultat
-        )
-    }
-
-    @Test
-    public fun `étant donné un article inexistant lorsqu'on recherche son identifiant alors le résultat est introuvable`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-
-        Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(99L))
-            .thenReturn(null)
-
-        val modèle = ModèleDétailStandard(sourceDonnées)
-
-        val résultat = modèle.obtenirArticle(99L)
+        val résultat = modèle.obtenirArticle()
 
         assertSame(RésultatArticle.Introuvable, résultat)
     }
 
     @Test
-    public fun `étant donné un article existant lorsqu'on le recherche alors son identifiant est transmis à la source`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val article = créerArticle(5L)
+    public fun `étant donné un article choisi lorsqu'on obtient l'article alors cet article est retourné`() = runTest {
+        val modèle = ModèleDétailStandard()
+        val article = créerArticle("Manteau d'hiver")
 
-        Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(5L))
-            .thenReturn(article)
+        modèle.sélectionnerArticle(article)
+        val résultat = modèle.obtenirArticle()
 
-        val modèle = ModèleDétailStandard(sourceDonnées)
-
-        modèle.obtenirArticle(5L)
-
-        Mockito.verify(sourceDonnées)
-            .trouverArticleParIdentifiant(5L)
+        assertEquals(RésultatArticle.Trouve(article), résultat)
     }
 
     @Test
-    public fun `étant donné un article inexistant lorsqu'on le recherche alors son identifiant est transmis à la source`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+    public fun `étant donné deux articles choisis l'un après l'autre lorsqu'on obtient l'article alors le dernier est retourné`() = runTest {
+        val modèle = ModèleDétailStandard()
+        val premier = créerArticle("Veste")
+        val second = créerArticle("Jupe")
 
-        Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(100L))
-            .thenReturn(null)
+        modèle.sélectionnerArticle(premier)
+        modèle.sélectionnerArticle(second)
+        val résultat = modèle.obtenirArticle()
 
-        val modèle = ModèleDétailStandard(sourceDonnées)
-
-        modèle.obtenirArticle(100L)
-
-        Mockito.verify(sourceDonnées)
-            .trouverArticleParIdentifiant(100L)
+        assertEquals(RésultatArticle.Trouve(second), résultat)
     }
 
     @Test
-    public fun `étant donné un article trouvé lorsqu'on obtient le résultat alors toutes ses informations sont conservées`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+    public fun `étant donné un article choisi lorsqu'on l'obtient deux fois alors le même article est retourné`() = runTest {
+        val modèle = ModèleDétailStandard()
+        val article = créerArticle("Chemise")
 
-        val article = créerArticle(10L).copy(
-            titre = "Manteau d'hiver",
-            prix = 45.0,
-            taille = "L",
-            marque = "Adidas"
-        )
+        modèle.sélectionnerArticle(article)
 
-        Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(10L))
-            .thenReturn(article)
-
-        val modèle = ModèleDétailStandard(sourceDonnées)
-
-        val résultat = modèle.obtenirArticle(10L)
-
-        assertTrue(résultat is RésultatArticle.Trouve)
-
-        val articleRetourné = (résultat as RésultatArticle.Trouve).article
-
-        assertEquals(article, articleRetourné)
-        assertEquals("Manteau d'hiver", articleRetourné.titre)
-        assertEquals(45.0, articleRetourné.prix, 0.0)
-        assertEquals("L", articleRetourné.taille)
-        assertEquals("Adidas", articleRetourné.marque)
-    }
-
-    @Test
-    public fun `étant donné deux identifiants différents lorsqu'on recherche les articles alors chaque résultat correspond à son identifiant`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-
-        val article1 = créerArticle(1L)
-        val article2 = créerArticle(2L)
-
-        Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(1L))
-            .thenReturn(article1)
-
-        Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(2L))
-            .thenReturn(article2)
-
-        val modèle = ModèleDétailStandard(sourceDonnées)
-
-        val résultat1 = modèle.obtenirArticle(1L)
-        val résultat2 = modèle.obtenirArticle(2L)
-
-        assertEquals(RésultatArticle.Trouve(article1), résultat1)
-        assertEquals(RésultatArticle.Trouve(article2), résultat2)
-    }
-
-    @Test
-    public fun `étant donné un article trouvé puis absent lorsqu'on effectue deux recherches alors les résultats sont indépendants`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-
-        val article = créerArticle(1L)
-
-        Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(1L))
-            .thenReturn(article)
-
-        Mockito.`when`(sourceDonnées.trouverArticleParIdentifiant(99L))
-            .thenReturn(null)
-
-        val modèle = ModèleDétailStandard(sourceDonnées)
-
-        val résultatTrouvé = modèle.obtenirArticle(1L)
-        val résultatIntrouvable = modèle.obtenirArticle(99L)
-
-        assertEquals(RésultatArticle.Trouve(article), résultatTrouvé)
-        assertSame(RésultatArticle.Introuvable, résultatIntrouvable)
+        assertEquals(RésultatArticle.Trouve(article), modèle.obtenirArticle())
+        assertEquals(RésultatArticle.Trouve(article), modèle.obtenirArticle())
     }
 }

@@ -29,10 +29,6 @@
         android:label="Détail">
 
         <argument
-            android:name="articleId"
-            app:argType="long" />
-
-        <argument
             android:name="origin"
             android:defaultValue="catalog"
             app:argType="string" />

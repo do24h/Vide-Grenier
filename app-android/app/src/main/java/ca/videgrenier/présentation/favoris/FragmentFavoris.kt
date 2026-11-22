@@ -81,15 +81,12 @@ class FragmentFavoris :
     }
 
     /**
-     * Ouvre le détail avec l'identifiant et l'origine de navigation.
+     * Ouvre le détail de l'article choisi en indiquant l'origine de navigation.
      */
-    public override fun ouvrirDétailArticle(identifiant: Long) {
+    public override fun ouvrirDétailArticle() {
         findNavController().navigate(
             R.id.action_favorites_to_detail,
-            bundleOf(
-                "articleId" to identifiant,
-                "origin" to "favorites"
-            )
+            bundleOf("origin" to "favorites")
         )
     }
 

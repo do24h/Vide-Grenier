@@ -12,12 +12,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ca.videgrenier.présentation.modèle.CritèreClassement
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
+import ca.videgrenier.présentation.modèle.ModèleDétail
 
 class PrésentateurCatalogue(
     private var vue: ContratCatalogue.Vue?,
     private val modèleCatalogue: ModèleCatalogue,
     private val modèleFavoris: ModèleFavoris,
     private val modèlePanier: ModèlePanier,
+    private val modèleDétail: ModèleDétail,
     private val répartiteurPrincipal: CoroutineDispatcher,
     private val répartiteurArrièrePlan: CoroutineDispatcher
 ) : ContratCatalogue.Présentateur {
@@ -64,11 +66,13 @@ class PrésentateurCatalogue(
         chargerArticles()
     }
 
-    /** Demande à la vue d'ouvrir le détail de l'article affiché à cette position. */
+    /** Retient l'article affiché à cette position, puis demande à la vue d'ouvrir son détail. */
     public override fun choisirArticle(position: Int) {
         val article = articlesAffichés.getOrNull(position)?.article ?: return
-        vue?.ouvrirDétailArticle(article.identifiant)
+        modèleDétail.sélectionnerArticle(article)
+        vue?.ouvrirDétailArticle()
     }
+
     /** Demande à la vue d'ouvrir l'écran Profil. */
     public override fun choisirProfil() {
         vue?.ouvrirProfil()

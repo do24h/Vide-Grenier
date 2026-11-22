@@ -35,10 +35,7 @@ class PrésentateurDétailTests {
             contexte.présentateur.demarrer()
             contexte.exécuterTâches()
 
-            assertEquals(
-                listOf(42L),
-                contexte.modèleDétail.identifiantsDemandés
-            )
+            assertEquals(1, contexte.modèleDétail.nombreLectures)
             assertEquals(1, contexte.vue.articlesAffichés.size)
             assertEquals(
                 "T-shirt côtelé",
@@ -73,10 +70,7 @@ class PrésentateurDétailTests {
             )
             assertEquals(1, contexte.vue.nombreFermetures)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
-            assertEquals(
-                listOf(42L),
-                contexte.modèleDétail.identifiantsDemandés
-            )
+            assertEquals(1, contexte.modèleDétail.nombreLectures)
 
             contexte.présentateur.détacherVue()
         }
@@ -175,10 +169,7 @@ class PrésentateurDétailTests {
                 listOf("vendeur@example.com" to "T-shirt côtelé"),
                 contexte.vue.courrielsOuverts
             )
-            assertEquals(
-                listOf(42L, 42L),
-                contexte.modèleDétail.identifiantsDemandés
-            )
+            assertEquals(2, contexte.modèleDétail.nombreLectures)
 
             contexte.présentateur.détacherVue()
         }
@@ -194,14 +185,11 @@ class PrésentateurDétailTests {
             contexte.présentateur.demarrer()
 
             contexte.répartiteurPrincipal.exécuterTâches()
-            assertTrue(contexte.modèleDétail.identifiantsDemandés.isEmpty())
+            assertEquals(0, contexte.modèleDétail.nombreLectures)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurArrièrePlan.exécuterTâches()
-            assertEquals(
-                listOf(42L),
-                contexte.modèleDétail.identifiantsDemandés
-            )
+            assertEquals(1, contexte.modèleDétail.nombreLectures)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurPrincipal.exécuterTâches()
@@ -244,10 +232,7 @@ class PrésentateurDétailTests {
             contexte.répartiteurPrincipal.exécuterTâches()
             contexte.répartiteurArrièrePlan.exécuterTâches()
 
-            assertEquals(
-                listOf(42L),
-                contexte.modèleDétail.identifiantsDemandés
-            )
+            assertEquals(1, contexte.modèleDétail.nombreLectures)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.présentateur.détacherVue()
@@ -267,8 +252,7 @@ class PrésentateurDétailTests {
         val répartiteurArrièrePlan = RépartiteurTest()
         val article = créerArticle()
         val vue = FausseVue(
-            répartiteurPrincipal = répartiteurPrincipal,
-            identifiantArticle = article.identifiant
+            répartiteurPrincipal = répartiteurPrincipal
         )
         val modèleDétail = FauxModèleDétail(
             répartiteurArrièrePlan = répartiteurArrièrePlan,
@@ -362,20 +346,13 @@ class PrésentateurDétailTests {
     }
 
     private class FausseVue(
-        private val répartiteurPrincipal: RépartiteurTest,
-        private val identifiantArticle: Long
+        private val répartiteurPrincipal: RépartiteurTest
     ) : ContratDétail.Vue {
 
         val articlesAffichés = mutableListOf<ModèleArticleDétail>()
         val messagesAffichés = mutableListOf<String>()
         val courrielsOuverts = mutableListOf<Pair<String, String>>()
         var nombreFermetures = 0
-
-        /**
-         * Retourne l'identifiant prévu pour le scénario.
-         */
-        override fun obtenirIdentifiantArticleDemande(): Long =
-            identifiantArticle
 
         /**
          * Enregistre l'article reçu sur le répartiteur principal.
@@ -413,12 +390,13 @@ class PrésentateurDétailTests {
         }
     }
 
+
     private class FauxModèleDétail(
         private val répartiteurArrièrePlan: RépartiteurTest,
         private val article: Article
     ) : ModèleDétail {
 
-        val identifiantsDemandés = mutableListOf<Long>()
+        var nombreLectures = 0
         var résultat: RésultatArticle = RésultatArticle.Trouve(article)
         var attenteArticle: CompletableDeferred<Unit>? = null
         var lectureTerminée = false
@@ -426,11 +404,9 @@ class PrésentateurDétailTests {
         /**
          * Retourne le résultat prévu et vérifie le répartiteur arrière-plan.
          */
-        override suspend fun obtenirArticle(
-            identifiant: Long
-        ): RésultatArticle {
+        override suspend fun obtenirArticle(): RésultatArticle {
             vérifierRépartiteurArrièrePlan()
-            identifiantsDemandés.add(identifiant)
+            nombreLectures++
 
             try {
                 attenteArticle?.await()
@@ -441,22 +417,10 @@ class PrésentateurDétailTests {
         }
 
         /**
-         * Signale qu'une vérification du favori ne devrait pas utiliser ce modèle.
+         * Signale qu'un choix d'article ne devrait pas venir de l'écran de détail.
          */
-        override suspend fun estFavori(identifiant: Long): Boolean =
-            throw AssertionError("Le Présentateur doit utiliser ModèleFavoris.")
-
-        /**
-         * Signale qu'un basculement de favori ne devrait pas utiliser ce modèle.
-         */
-        override suspend fun basculerFavori(identifiant: Long): Boolean =
-            throw AssertionError("Le Présentateur doit utiliser ModèleFavoris.")
-
-        /**
-         * Signale qu'un ajout au panier ne devrait pas utiliser ce modèle.
-         */
-        override suspend fun ajouterAuPanier(identifiant: Long) {
-            throw AssertionError("Le Présentateur doit utiliser ModèlePanier.")
+        override fun sélectionnerArticle(article: Article) {
+            throw AssertionError("Le détail ne choisit pas d'article.")
         }
 
         /**

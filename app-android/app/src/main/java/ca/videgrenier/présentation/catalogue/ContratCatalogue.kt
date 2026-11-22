@@ -19,7 +19,7 @@ interface ContratCatalogue {
         /**
          * Ouvre l'écran de détail de l'article choisi.
          */
-        fun ouvrirDétailArticle(identifiant: Long)
+        fun ouvrirDétailArticle()
 
         /**
          * Indique si un classement ou un tri des prix est actif.

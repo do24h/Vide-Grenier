@@ -17,6 +17,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.coroutines.ContinuationInterceptor
+import ca.videgrenier.présentation.modèle.ModèleDétail
+import ca.videgrenier.présentation.modèle.RésultatArticle
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TestPrésentateurCatalogue {
@@ -145,7 +147,8 @@ class TestPrésentateurCatalogue {
         advanceUntilIdle()
         environnement.présentateur.choisirArticle(0)
 
-        assertEquals(listOf(7L), environnement.vue.détailsOuverts)
+        assertEquals(listOf("Veste"), environnement.modèleDétail.articlesSélectionnés.map { it.titre })
+        assertEquals(1, environnement.vue.nombreOuverturesDétail)
         environnement.présentateur.détacherVue()
     }
 
@@ -215,11 +218,13 @@ class EnvironnementCatalogue(portéeTest: TestScope, articles: List<ArticleCatal
     val modèleCatalogue = FauxModèleCatalogue(articles)
     val modèleFavoris = FauxModèleFavoris()
     val modèlePanier = FauxModèlePanier()
+    val modèleDétail = FauxModèleDétailCatalogue()
     val présentateur = PrésentateurCatalogue(
         vue = vue,
         modèleCatalogue = modèleCatalogue,
         modèleFavoris = modèleFavoris,
         modèlePanier = modèlePanier,
+        modèleDétail = modèleDétail,
         répartiteurPrincipal = répartiteurPrincipal,
         répartiteurArrièrePlan = répartiteurArrièrePlan
     )
@@ -231,7 +236,7 @@ class EnvironnementCatalogue(portéeTest: TestScope, articles: List<ArticleCatal
 class FausseVueCatalogue : ContratCatalogue.Vue {
     val listesAffichées = mutableListOf<List<ArticleCatalogue>>()
     val étatsClassement = mutableListOf<Boolean>()
-    val détailsOuverts = mutableListOf<Long>()
+    var nombreOuverturesDétail = 0
     var nombreOuverturesProfil = 0
 
     /** Retient la liste d'articles affichée. */
@@ -239,9 +244,9 @@ class FausseVueCatalogue : ContratCatalogue.Vue {
         listesAffichées.add(articles)
     }
 
-    /** Retient l'identifiant de l'article dont le détail est ouvert. */
-    public override fun ouvrirDétailArticle(identifiant: Long) {
-        détailsOuverts.add(identifiant)
+    /** Compte les ouvertures de l'écran de détail. */
+    public override fun ouvrirDétailArticle() {
+        nombreOuverturesDétail += 1
     }
 
     /** Retient si un classement est actif. */
@@ -323,4 +328,20 @@ class FauxModèlePanier : ModèlePanier {
 
     /** Retourne un total nul. */
     public override suspend fun calculerTotal(): Double = 0.0
+}
+
+/**
+ * Faux modèle du détail qui retient les articles choisis depuis le catalogue.
+ */
+class FauxModèleDétailCatalogue : ModèleDétail {
+    val articlesSélectionnés = mutableListOf<Article>()
+
+    /** Retient l'article choisi. */
+    public override fun sélectionnerArticle(article: Article) {
+        articlesSélectionnés.add(article)
+    }
+
+    /** Le catalogue ne lit jamais l'article du détail. */
+    public override suspend fun obtenirArticle(): RésultatArticle =
+        throw AssertionError("Le catalogue ne lit pas l'article du détail.")
 }

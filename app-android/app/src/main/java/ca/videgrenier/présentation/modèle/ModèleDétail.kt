@@ -13,33 +13,23 @@ sealed class RésultatArticle {
     data class Trouve(val article: Article) : RésultatArticle()
 
     /**
-     * Aucun article ne correspond à l'identifiant demandé.
+     * Aucun article n'a été choisi.
      */
     object Introuvable : RésultatArticle()
 }
 
 /**
- * Règles de l'écran de détail : obtenir un article, gérer ses favoris et l'ajouter au panier.
+ * Règles de l'écran de détail : retenir l'article choisi dans une liste et le fournir à l'écran.
  */
 interface ModèleDétail {
 
     /**
-     * Retourne l'article demandé, ou [RésultatArticle.Introuvable] s'il n'existe pas.
+     * Retient l'article choisi dans le catalogue ou les favoris.
      */
-    suspend fun obtenirArticle(identifiant: Long): RésultatArticle
+    fun sélectionnerArticle(article: Article)
 
     /**
-     * Indique si l'article figure dans les favoris.
+     * Retourne l'article choisi, ou [RésultatArticle.Introuvable] si aucun article n'a été choisi.
      */
-    suspend fun estFavori(identifiant: Long): Boolean
-
-    /**
-     * Ajoute l'article aux favoris ou l'en retire.
-     */
-    suspend fun basculerFavori(identifiant: Long): Boolean
-
-    /**
-     * Ajoute l'article au panier.
-     */
-    suspend fun ajouterAuPanier(identifiant: Long)
+    suspend fun obtenirArticle(): RésultatArticle
 }

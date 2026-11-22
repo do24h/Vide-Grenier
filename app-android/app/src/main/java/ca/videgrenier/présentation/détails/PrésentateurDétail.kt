@@ -37,7 +37,7 @@ class PrésentateurDétail(
     private var portée =
         CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
-    private var identifiantArticle = 0L
+    private var articleCourant: Article? = null
 
     /**
      * Associe la vue au présentateur et renouvelle sa portée de tâches.
@@ -49,12 +49,11 @@ class PrésentateurDétail(
     }
 
     /**
-     * Récupère l'identifiant demandé et charge l'article.
-     */
+     * Charge l'article choisi dans l'écran précédent.
+    */
     public override fun demarrer() {
-        val vueActuelle = vue ?: return
-        identifiantArticle = vueActuelle.obtenirIdentifiantArticleDemande()
-        afficherArticleCourant()
+    if (vue == null) return
+    afficherArticleCourant()
     }
 
     /**
@@ -71,11 +70,12 @@ class PrésentateurDétail(
      */
     public suspend fun afficherArticleCourantEnCours() {
         val résultat = withContext(répartiteurArrièrePlan) {
-            modèleDétail.obtenirArticle(identifiantArticle)
+            modèleDétail.obtenirArticle()
         }
 
         when (résultat) {
             is RésultatArticle.Trouve -> {
+                articleCourant = résultat.article
                 val détail = construireDétail(résultat.article)
                 vue?.afficherArticle(détail)
             }
@@ -153,18 +153,19 @@ class PrésentateurDétail(
      * Ajoute l'article courant au panier ou l'en retire, puis actualise l'écran.
      */
     public override fun basculerPanier() {
+        val article = articleCourant ?: return
         portée.launch {
             val estDansPanier = withContext(répartiteurArrièrePlan) {
                 modèlePanier.listerPanier().any {
-                    it.identifiant == identifiantArticle
+                    it.identifiant == article.identifiant
                 }
             }
 
             withContext(répartiteurArrièrePlan) {
                 if (estDansPanier) {
-                    modèlePanier.retirerDuPanier(identifiantArticle)
+                    modèlePanier.retirerDuPanier(article.identifiant)
                 } else {
-                    modèlePanier.ajouterAuPanier(identifiantArticle)
+                    modèlePanier.ajouterAuPanier(article.identifiant)
                 }
             }
 
@@ -173,12 +174,13 @@ class PrésentateurDétail(
     }
 
     /**
-     * Ajoute ou retire le favori, puis recharge le détail.
+     * Ajoute ou retire le favori de l'article courant, puis recharge le détail.
      */
     public override fun basculerFavori() {
+        val article = articleCourant ?: return
         portée.launch {
             withContext(répartiteurArrièrePlan) {
-                modèleFavoris.basculerFavori(identifiantArticle)
+                modèleFavoris.basculerFavori(article.identifiant)
             }
 
             afficherArticleCourantEnCours()
@@ -191,7 +193,7 @@ class PrésentateurDétail(
     public override fun contacterVendeur() {
         portée.launch {
             val résultat = withContext(répartiteurArrièrePlan) {
-                modèleDétail.obtenirArticle(identifiantArticle)
+                modèleDétail.obtenirArticle()
             }
 
             if (résultat is RésultatArticle.Trouve) {

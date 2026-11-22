@@ -28,7 +28,7 @@ interface ContratFavoris {
         /**
          * Ouvre le détail de l'article sélectionné.
          */
-        fun ouvrirDétailArticle(identifiant: Long)
+        fun ouvrirDétailArticle()
     }
 
     interface Présentateur {

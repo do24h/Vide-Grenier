@@ -23,13 +23,6 @@ class FragmentDétail :
     private var liaison: FragmentDetailBinding? = null
     private var présentateur: ContratDétail.Présentateur? = null
 
-    companion object {
-
-        /**
-         * Clé de l'argument qui transporte l'identifiant de l'article à afficher.
-         */
-        const val CLÉ_IDENTIFIANT_ARTICLE = "articleId"
-    }
 
     /**
      * Relie la vue au présentateur, branche les boutons et démarre le chargement.
@@ -90,12 +83,6 @@ class FragmentDétail :
 
         présentateurCréé.demarrer()
     }
-
-    /**
-     * Retourne l'identifiant de l'article reçu en argument de l'écran.
-     */
-    public override fun obtenirIdentifiantArticleDemande(): Long =
-        requireArguments().getLong(CLÉ_IDENTIFIANT_ARTICLE)
 
     /**
      * Affiche les informations de l'article et l'état de ses boutons.

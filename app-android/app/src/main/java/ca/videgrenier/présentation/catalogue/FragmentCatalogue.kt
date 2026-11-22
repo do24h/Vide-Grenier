@@ -80,10 +80,10 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
     }
 
     /**
-     * Navigue vers le détail de l'article choisi, avec l'argument articleId.
+     * Navigue vers le détail de l'article choisi.
      */
-    public override fun ouvrirDétailArticle(identifiant: Long) {
-        val arguments = bundleOf("articleId" to identifiant, "origin" to "catalog")
+    public override fun ouvrirDétailArticle() {
+        val arguments = bundleOf("origin" to "catalog")
         findNavController().navigate(R.id.action_catalog_to_detail, arguments)
     }
 

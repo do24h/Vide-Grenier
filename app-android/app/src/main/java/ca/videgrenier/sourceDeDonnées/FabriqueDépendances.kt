@@ -100,7 +100,7 @@ object FabriqueDépendances {
         modèleFavoris = ModèleFavorisStandard(sourceDonnées)
         modèleCatalogue = ModèleCatalogueStandard(sourceDonnées)
         modèlePanier = ModèlePanierStandard(sourceDonnées)
-        modèleDétail = ModèleDétailStandard(sourceDonnées)
+        modèleDétail = ModèleDétailStandard()
         modèleProfil = ModèleProfilStandard(sourceDonnées)
     }
 
@@ -113,6 +113,7 @@ object FabriqueDépendances {
         PrésentateurFavoris(
             vue = vue,
             modèleFavoris = modèleFavoris,
+            modèleDétail = modèleDétail,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
@@ -128,6 +129,7 @@ object FabriqueDépendances {
             modèleCatalogue = modèleCatalogue,
             modèleFavoris = modèleFavoris,
             modèlePanier = modèlePanier,
+            modèleDétail = modèleDétail,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
