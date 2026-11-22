@@ -9,7 +9,6 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
-import ca.videgrenier.domaine.entité.ModèleArticleDétail
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.snackbar.Snackbar
 
@@ -87,7 +86,7 @@ class FragmentDétail :
     /**
      * Affiche les informations de l'article et l'état de ses boutons.
      */
-    public override fun afficherArticle(article: ModèleArticleDétail) {
+    public override fun afficherArticle(article: `ModèleDétailAffichage`) {
         liaison?.apply {
             titre.text = article.titre
             prix.text = article.prix

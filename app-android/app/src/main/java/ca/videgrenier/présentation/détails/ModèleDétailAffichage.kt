@@ -1,9 +1,9 @@
-package ca.videgrenier.domaine.entité
+package ca.videgrenier.`présentation`.`détails`
 
 /**
- * Informations formatées à afficher sur l'écran de détail d'un article.
+ * Informations formatées que l'écran de détail affiche pour un article.
  */
-data class ModèleArticleDétail(
+data class `ModèleDétailAffichage`(
     val titre: String,
     val prix: String,
     val attributs: String,

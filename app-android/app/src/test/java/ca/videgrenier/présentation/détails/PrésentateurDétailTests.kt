@@ -1,7 +1,6 @@
 package ca.videgrenier.présentation.détails
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.domaine.entité.ModèleArticleDétail
 import ca.videgrenier.présentation.modèle.ModèleDétail
 import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.présentation.modèle.ModèlePanier
@@ -332,7 +331,7 @@ class PrésentateurDétailTests {
         private val répartiteurPrincipal: RépartiteurTest
     ) : ContratDétail.Vue {
 
-        val articlesAffichés = mutableListOf<ModèleArticleDétail>()
+        val articlesAffichés = mutableListOf<`ModèleDétailAffichage`>()
         val messagesAffichés = mutableListOf<String>()
         val courrielsOuverts = mutableListOf<Pair<String, String>>()
         var nombreFermetures = 0
@@ -340,7 +339,7 @@ class PrésentateurDétailTests {
         /**
          * Enregistre l'article reçu sur le répartiteur principal.
          */
-        override fun afficherArticle(article: ModèleArticleDétail) {
+        override fun afficherArticle(article: `ModèleDétailAffichage`) {
             assertTrue(répartiteurPrincipal.enExécution)
             articlesAffichés.add(article)
         }

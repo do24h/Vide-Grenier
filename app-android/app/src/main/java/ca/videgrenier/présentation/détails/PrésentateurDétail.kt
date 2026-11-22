@@ -1,7 +1,6 @@
 package ca.videgrenier.présentation.détails
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.domaine.entité.ModèleArticleDétail
 import ca.videgrenier.présentation.modèle.ModèleDétail
 import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.présentation.modèle.ModèlePanier
@@ -92,7 +91,7 @@ class PrésentateurDétail(
      */
     public suspend fun construireDétail(
         article: Article
-    ): ModèleArticleDétail {
+    ): `ModèleDétailAffichage` {
         val estFavori = withContext(répartiteurArrièrePlan) {
             modèleFavoris.estFavori(article)
         }
@@ -101,7 +100,7 @@ class PrésentateurDétail(
             article in modèlePanier.listerPanier()
         }
 
-        return ModèleArticleDétail(
+        return `ModèleDétailAffichage`(
             titre = article.titre,
             prix = formaterPrix(article.prix),
             attributs = String.format(
