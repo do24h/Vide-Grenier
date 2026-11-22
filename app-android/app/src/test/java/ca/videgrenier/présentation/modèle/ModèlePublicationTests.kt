@@ -1,7 +1,5 @@
 package ca.videgrenier.présentation.modèle
 
-import ca.videgrenier.présentation.modèle.OptionsPublication
-import ca.videgrenier.domaine.entité.Publication
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -10,10 +8,54 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.mockito.Mockito
+import ca.videgrenier.domaine.entité.Article
 
 class ModèlePublicationTests {
 
-    /** Vérifie que les options de publication sont retournées. */
+
+    private val optionsVides = OptionsPublication(
+        catégories = emptyList(),
+        tailles = emptyList(),
+        états = emptyList(),
+        genres = emptyList()
+    )
+
+    /** Crée le modèle avec des valeurs de test pour les options, la marque par défaut et le vendeur. */
+    public fun créerModèle(
+        sourceDonnées: SourceDonnées,
+        optionsPublication: OptionsPublication = optionsVides
+    ): ModèlePublicationStandard =
+        ModèlePublicationStandard(
+            sourceDonnées = sourceDonnées,
+            optionsPublication = optionsPublication,
+            marqueParDéfaut = "Sans marque",
+            nomVendeur = "Camille"
+        )
+
+    /** Crée l'article que le modèle doit construire à partir du formulaire de test. */
+    public fun créerArticleAttendu(
+        description: String = "Bon état",
+        prix: Double = 20.0,
+        photos: List<String> = listOf("1.jpg")
+    ): Article = Article(
+        titre = "Chandail",
+        prix = prix,
+        taille = "M",
+        catégorie = "Chandails",
+        état = "Bon état",
+        marque = "Nike",
+        genre = "Femme",
+        description = description,
+        vendeur = "Camille",
+        quartier = "Rosemont · La Petite-Patrie",
+        largeurCm = 45,
+        longueurCm = 60,
+        prixLivraison = 5.0,
+        photoUri = photos.firstOrNull(),
+        photosUri = photos
+    )
+
+    /** Vérifie que les options de publication sont retournées sans passer par la source. */
     @Test
     public fun `étant donné des options disponibles lorsqu'on demande les options alors elles sont retournées`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
@@ -25,13 +67,10 @@ class ModèlePublicationTests {
             genres = listOf("Femme", "Homme")
         )
 
-        Mockito.`when`(sourceDonnées.obtenirOptionsPublication())
-            .thenReturn(options)
-
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées, options)
 
         assertEquals(options, modèle.obtenirOptionsPublication())
-        Mockito.verify(sourceDonnées).obtenirOptionsPublication()
+        Mockito.verifyNoInteractions(sourceDonnées)
     }
 
     /** Vérifie que les options peuvent être vides. */
@@ -39,26 +78,15 @@ class ModèlePublicationTests {
     public fun `étant donné des options vides lorsqu'on demande les options alors les listes sont vides`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
-        val options = OptionsPublication(
-            catégories = emptyList(),
-            tailles = emptyList(),
-            états = emptyList(),
-            genres = emptyList()
-        )
+        val modèle = créerModèle(sourceDonnées, optionsVides)
 
-        Mockito.`when`(sourceDonnées.obtenirOptionsPublication())
-            .thenReturn(options)
-
-        val modèle = ModèlePublicationStandard(sourceDonnées)
-
-        assertEquals(options, modèle.obtenirOptionsPublication())
+        assertEquals(optionsVides, modèle.obtenirOptionsPublication())
     }
-
     /** Vérifie que la liste initiale des photos est vide. */
     @Test
     public fun `étant donné un nouveau modèle lorsqu'on demande les photos alors la liste est vide`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         assertTrue(modèle.obtenirPhotosSélectionnées().isEmpty())
     }
@@ -67,7 +95,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné aucune photo lorsqu'on vérifie la possibilité d'ajout alors l'ajout est permis`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         assertTrue(modèle.peutAjouterPhotos())
     }
@@ -76,7 +104,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné une photo valide lorsqu'on la sélectionne alors elle est acceptée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         val résultat = modèle.sélectionnerPhoto("photo1.jpg")
 
@@ -91,7 +119,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné une photo sélectionnée lorsqu'on la sélectionne de nouveau alors le doublon est refusé`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("photo1.jpg")
 
@@ -108,7 +136,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné un nom de photo vide lorsqu'on sélectionne la photo alors elle est invalide`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         val résultat = modèle.sélectionnerPhoto("")
 
@@ -120,7 +148,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné un nom de photo composé d'espaces lorsqu'on sélectionne la photo alors elle est invalide`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         val résultat = modèle.sélectionnerPhoto("   ")
 
@@ -132,7 +160,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné quatre photos lorsqu'on vérifie la possibilité d'ajout alors l'ajout est permis`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhotos(
             listOf("1.jpg", "2.jpg", "3.jpg", "4.jpg")
@@ -145,7 +173,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné cinq photos valides lorsqu'on les sélectionne alors la limite est atteinte`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         val photos = listOf(
             "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg"
@@ -165,7 +193,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné cinq photos sélectionnées lorsqu'on ajoute une sixième photo alors elle est refusée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         val photos = listOf(
             "1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg"
@@ -186,7 +214,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné plusieurs photos valides et invalides lorsqu'on les sélectionne alors chaque résultat est retourné`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         val résultats = modèle.sélectionnerPhotos(
             listOf("1.jpg", "", "1.jpg", "2.jpg")
@@ -212,7 +240,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné une liste de photos vide lorsqu'on la sélectionne alors aucun résultat n'est retourné`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -229,7 +257,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné six photos lorsqu'on les sélectionne ensemble alors seules les cinq premières sont acceptées`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         val photos = listOf(
             "1.jpg", "2.jpg", "3.jpg",
@@ -254,7 +282,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné deux photos sélectionnées lorsqu'on en supprime une alors seule l'autre reste`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhotos(
             listOf("1.jpg", "2.jpg")
@@ -272,7 +300,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné une photo inexistante lorsqu'on la supprime alors les photos sélectionnées restent inchangées`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -288,7 +316,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné cinq photos lorsqu'on en supprime une alors une nouvelle photo peut être ajoutée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhotos(
             listOf("1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg")
@@ -312,7 +340,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné une liste de photos récupérée lorsqu'on ajoute une photo alors la liste précédente reste inchangée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -332,7 +360,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné une publication valide lorsqu'on la valide alors aucune erreur n'est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -349,7 +377,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné un titre vide lorsqu'on valide la publication alors une erreur de titre est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -371,7 +399,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné une description vide lorsqu'on valide la publication alors une erreur de description est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -395,7 +423,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné un prix vide lorsqu'on valide la publication alors une erreur de prix est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -413,7 +441,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné un prix non numérique lorsqu'on valide la publication alors une erreur de prix est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -431,7 +459,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné un prix négatif lorsqu'on valide la publication alors une erreur de prix est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -449,7 +477,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné un prix égal à zéro lorsqu'on valide la publication alors une erreur de prix est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -467,7 +495,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné un prix non fini lorsqu'on valide la publication alors une erreur de prix est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -487,7 +515,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné un prix décimal avec un point lorsqu'on valide la publication alors aucune erreur n'est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -502,7 +530,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné un prix décimal avec une virgule lorsqu'on valide la publication alors aucune erreur n'est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -517,7 +545,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné un prix entouré d'espaces lorsqu'on valide la publication alors aucune erreur n'est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -532,7 +560,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné aucune photo lorsqu'on valide la publication alors une erreur de photos est retournée`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         val erreurs = modèle.validerPublication(
             "Chandail", "Bon état", "20"
@@ -548,7 +576,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné tous les champs invalides lorsqu'on valide la publication alors toutes les erreurs sont retournées`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         val erreurs = modèle.validerPublication(
             titre = "",
@@ -571,7 +599,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné une publication valide lorsqu'on publie l'article alors il est transmis à la source de données`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -586,28 +614,17 @@ class ModèlePublicationTests {
             genre = "Femme"
         )
 
-        val publicationAttendue = Publication(
-            titre = "Chandail",
-            description = "Chandail en bon état",
-            prix = 20.0,
-            catégorie = "Chandails",
-            taille = "M",
-            état = "Bon état",
-            marque = "Nike",
-            genre = "Femme",
-            photoUri = "1.jpg",
-            photosUri = listOf("1.jpg")
-        )
+        val articleAttendu = créerArticleAttendu(description = "Chandail en bon état")
 
         Mockito.verify(sourceDonnées)
-            .publierArticle(publicationAttendue)
+            .publierArticle(articleAttendu)
     }
 
     /** Vérifie que les espaces superflus sont retirés avant la publication. */
     @Test
     public fun `étant donné des champs entourés d'espaces lorsqu'on publie l'article alors les espaces sont retirés`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -622,28 +639,17 @@ class ModèlePublicationTests {
             genre = "Femme"
         )
 
-        val publicationAttendue = Publication(
-            titre = "Chandail",
-            description = "Bon état",
-            prix = 20.0,
-            catégorie = "Chandails",
-            taille = "M",
-            état = "Bon état",
-            marque = "Nike",
-            genre = "Femme",
-            photoUri = "1.jpg",
-            photosUri = listOf("1.jpg")
-        )
+        val articleAttendu = créerArticleAttendu()
 
         Mockito.verify(sourceDonnées)
-            .publierArticle(publicationAttendue)
+            .publierArticle(articleAttendu)
     }
 
     /** Vérifie que le prix décimal est correctement converti. */
     @Test
     public fun `étant donné un prix avec une virgule lorsqu'on publie l'article alors le prix numérique est correctement transmis`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -658,28 +664,17 @@ class ModèlePublicationTests {
             genre = "Femme"
         )
 
-        val publicationAttendue = Publication(
-            titre = "Chandail",
-            description = "Bon état",
-            prix = 19.99,
-            catégorie = "Chandails",
-            taille = "M",
-            état = "Bon état",
-            marque = "Nike",
-            genre = "Femme",
-            photoUri = "1.jpg",
-            photosUri = listOf("1.jpg")
-        )
+        val articleAttendu = créerArticleAttendu(prix = 19.99)
 
         Mockito.verify(sourceDonnées)
-            .publierArticle(publicationAttendue)
+            .publierArticle(articleAttendu)
     }
 
     /** Vérifie que toutes les photos sont transmises dans leur ordre de sélection. */
     @Test
     public fun `étant donné plusieurs photos lorsqu'on publie l'article alors toutes les photos sont transmises et la première est principale`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         val photos = listOf("1.jpg", "2.jpg", "3.jpg")
 
@@ -696,28 +691,17 @@ class ModèlePublicationTests {
             genre = "Femme"
         )
 
-        val publicationAttendue = Publication(
-            titre = "Chandail",
-            description = "Bon état",
-            prix = 20.0,
-            catégorie = "Chandails",
-            taille = "M",
-            état = "Bon état",
-            marque = "Nike",
-            genre = "Femme",
-            photoUri = "1.jpg",
-            photosUri = photos
-        )
+        val articleAttendu = créerArticleAttendu(photos = photos)
 
         Mockito.verify(sourceDonnées)
-            .publierArticle(publicationAttendue)
+            .publierArticle(articleAttendu)
     }
 
     /** Vérifie qu'une publication avec un prix invalide est refusée. */
     @Test
     public fun `étant donné un prix invalide lorsqu'on publie l'article alors une exception est levée et rien n'est enregistré`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         modèle.sélectionnerPhoto("1.jpg")
 
@@ -743,7 +727,7 @@ class ModèlePublicationTests {
     @Test
     public fun `étant donné une publication sans photo lorsqu'on publie l'article alors une exception est levée et rien n'est enregistré`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        val modèle = ModèlePublicationStandard(sourceDonnées)
+        val modèle = créerModèle(sourceDonnées)
 
         try {
             modèle.publierArticle(
@@ -761,5 +745,29 @@ class ModèlePublicationTests {
         } catch (exception: IllegalArgumentException) {
             Mockito.verifyNoInteractions(sourceDonnées)
         }
+    }
+
+
+    /** Vérifie qu'une marque vide est remplacée par la marque par défaut. */
+    @Test
+    public fun `étant donné une marque vide lorsqu'on publie l'article alors la marque par défaut est utilisée`() = runTest {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val modèle = créerModèle(sourceDonnées)
+
+        modèle.sélectionnerPhoto("1.jpg")
+
+        modèle.publierArticle(
+            titre = "Chandail",
+            description = "Bon état",
+            prix = "20",
+            catégorie = "Chandails",
+            taille = "M",
+            état = "Bon état",
+            marque = "   ",
+            genre = "Femme"
+        )
+
+        Mockito.verify(sourceDonnées)
+            .publierArticle(créerArticleAttendu().copy(marque = "Sans marque"))
     }
 }
