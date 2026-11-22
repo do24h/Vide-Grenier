@@ -22,7 +22,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
-import ca.videgrenier.domaine.entité.OptionsPublication
+import ca.videgrenier.présentation.modèle.OptionsPublication
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.textfield.TextInputLayout
 import java.util.Locale

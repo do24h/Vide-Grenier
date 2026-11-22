@@ -22,29 +22,3 @@ data class Article(
     val photoUri: String? = null,
     val photosUri: List<String> = emptyList()
 )
-
-/**
- * Données saisies par le vendeur dans l'écran de publication.
- */
-data class Publication(
-    val titre: String,
-    val description: String,
-    val prix: Double,
-    val catégorie: String,
-    val taille: String,
-    val état: String,
-    val marque: String,
-    val genre: String,
-    val photoUri: String? = null,
-    val photosUri: List<String> = emptyList()
-)
-
-/**
- * Choix proposés dans les listes déroulantes de l'écran de publication.
- */
-data class OptionsPublication(
-    val catégories: List<String>,
-    val tailles: List<String>,
-    val états: List<String>,
-    val genres: List<String>
-)

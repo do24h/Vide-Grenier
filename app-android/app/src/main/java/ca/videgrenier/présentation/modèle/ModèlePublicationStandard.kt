@@ -1,11 +1,13 @@
 package ca.videgrenier.présentation.modèle
 
-import ca.videgrenier.domaine.entité.OptionsPublication
-import ca.videgrenier.domaine.entité.Publication
+import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 
 class ModèlePublicationStandard(
-    private val sourceDonnées: SourceDonnées
+    private val sourceDonnées: SourceDonnées,
+    private val optionsPublication: OptionsPublication,
+    private val marqueParDéfaut: String,
+    private val nomVendeur: String
 ) : ModèlePublication {
 
     private val photosSélectionnées = mutableListOf<String>()
@@ -13,7 +15,7 @@ class ModèlePublicationStandard(
 
     /** Retourne les options disponibles pour la publication. */
     override suspend fun obtenirOptionsPublication(): OptionsPublication {
-        return sourceDonnées.obtenirOptionsPublication()
+        return optionsPublication
     }
 
     /** Indique si de nouvelles photos peuvent être ajoutées. */
@@ -94,7 +96,7 @@ class ModèlePublicationStandard(
         return erreurs
     }
 
-    /** Crée et enregistre une publication valide. */
+    /** Construit l'article à partir du formulaire valide, puis l'enregistre */
     override suspend fun publierArticle(
         titre: String,
         description: String,
@@ -113,19 +115,24 @@ class ModèlePublicationStandard(
             .replace(',', '.')
             .toDouble()
 
-        val publication = Publication(
+        val article = Article(
             titre = titre.trim(),
-            description = description.trim(),
             prix = prixNumérique,
-            catégorie = catégorie,
             taille = taille,
+            catégorie = catégorie,
             état = état,
-            marque = marque.trim(),
+            marque = marque.trim().ifBlank { marqueParDéfaut },
             genre = genre,
+            description = description.trim(),
+            vendeur = nomVendeur,
+            quartier = "Rosemont · La Petite-Patrie",
+            largeurCm = 45,
+            longueurCm = 60,
+            prixLivraison = 5.0,
             photoUri = photosSélectionnées.firstOrNull(),
             photosUri = photosSélectionnées.toList()
         )
 
-        sourceDonnées.publierArticle(publication)
+        sourceDonnées.publierArticle(article)
     }
 }

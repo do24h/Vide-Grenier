@@ -1,6 +1,6 @@
 package ca.videgrenier.présentation.publication
 
-import ca.videgrenier.domaine.entité.OptionsPublication
+import ca.videgrenier.présentation.modèle.OptionsPublication
 
 interface ContratPublication {
 

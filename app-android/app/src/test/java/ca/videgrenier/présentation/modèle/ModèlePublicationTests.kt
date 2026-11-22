@@ -1,6 +1,6 @@
 package ca.videgrenier.présentation.modèle
 
-import ca.videgrenier.domaine.entité.OptionsPublication
+import ca.videgrenier.présentation.modèle.OptionsPublication
 import ca.videgrenier.domaine.entité.Publication
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import kotlinx.coroutines.test.runTest

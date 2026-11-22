@@ -1,6 +1,5 @@
 package ca.videgrenier.présentation.modèle
 
-import ca.videgrenier.domaine.entité.OptionsPublication
 
 enum class RésultatSélectionPhoto {
     ACCEPTÉE,
@@ -8,6 +7,16 @@ enum class RésultatSélectionPhoto {
     LIMITE_ATTEINTE,
     INVALIDE
 }
+
+/**
+ * Choix proposés dans les listes déroulantes de l'écran de publication.
+ */
+data class OptionsPublication(
+    val catégories: List<String>,
+    val tailles: List<String>,
+    val états: List<String>,
+    val genres: List<String>
+)
 
 interface ModèlePublication {
 

@@ -2,7 +2,7 @@ package ca.videgrenier.sourceDeDonnées
 
 import android.content.Context
 import ca.videgrenier.R
-import ca.videgrenier.domaine.entité.OptionsPublication
+import ca.videgrenier.présentation.modèle.OptionsPublication
 import ca.videgrenier.présentation.catalogue.ContratCatalogue
 import ca.videgrenier.présentation.catalogue.PrésentateurCatalogue
 import ca.videgrenier.présentation.détails.ContratDétail
@@ -49,6 +49,12 @@ object FabriqueDépendances {
     lateinit var modèleProfil: ModèleProfil
         private set
 
+    private lateinit var optionsPublication: OptionsPublication
+
+    private lateinit var marqueParDéfaut: String
+
+    private lateinit var nomVendeur: String
+
     /**
      * Initialise une seule source partagée avec les textes des ressources.
      */
@@ -59,7 +65,7 @@ object FabriqueDépendances {
 
         val ressources = contexte.resources
 
-        val optionsPublication = OptionsPublication(
+        optionsPublication = OptionsPublication(
             catégories = ressources.getStringArray(
                 R.array.publication_categories
             ).toList(),
@@ -74,25 +80,21 @@ object FabriqueDépendances {
             ).toList()
         )
 
-        val marqueParDéfaut = contexte.getString(
+        marqueParDéfaut = contexte.getString(
             R.string.publication_marque_par_defaut
         )
 
-        val nomVendeur = contexte.getString(
+        nomVendeur = contexte.getString(
             R.string.publication_vendeur_actuel
         )
 
         sourceDonnées = if (UTILISER_SOURCE_LOCALE) {
             SourceDonnéesLocale(
                 contexte = contexte.applicationContext,
-                optionsPublication = optionsPublication,
-                marqueParDéfaut = marqueParDéfaut,
                 nomVendeur = nomVendeur
             )
         } else {
             SourceDonnéesBidon(
-                optionsPublication = optionsPublication,
-                marqueParDéfaut = marqueParDéfaut,
                 nomVendeur = nomVendeur
             )
         }
@@ -142,7 +144,12 @@ object FabriqueDépendances {
     ): ContratPublication.Présentateur =
         PrésentateurPublication(
             vue = vue,
-            modèlePublication = ModèlePublicationStandard(sourceDonnées),
+            modèlePublication = ModèlePublicationStandard(
+                sourceDonnées = sourceDonnées,
+                optionsPublication = optionsPublication,
+                marqueParDéfaut = marqueParDéfaut,
+                nomVendeur = nomVendeur
+            ),
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )

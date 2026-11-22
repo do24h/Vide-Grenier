@@ -1,9 +1,7 @@
 package ca.videgrenier.sourceDeDonnées
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.domaine.entité.OptionsPublication
 import ca.videgrenier.domaine.entité.Portefeuille
-import ca.videgrenier.domaine.entité.Publication
 import ca.videgrenier.domaine.entité.Utilisateur
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -13,8 +11,6 @@ import kotlinx.coroutines.sync.withLock
  * Source en mémoire : garde directement les articles dans ses listes de favoris et de panier.
  */
 class SourceDonnéesBidon(
-    private val optionsPublication: OptionsPublication,
-    private val marqueParDéfaut: String,
     private val nomVendeur: String
 ) : SourceDonnées {
 
@@ -119,43 +115,15 @@ class SourceDonnéesBidon(
         }
     }
 
-    /** Retourne les choix disponibles pour la publication. */
-    public override suspend fun obtenirOptionsPublication(): OptionsPublication {
-        delay(200)
-
-        return optionsPublication
-    }
 
     /** Ajoute l'article publié en tête du catalogue. */
     public override suspend fun publierArticle(
-        publication: Publication
+        article: Article
     ) {
         delay(200)
 
         verrou.withLock {
-            val photos = publication.photosUri.ifEmpty {
-                listOfNotNull(publication.photoUri)
-            }
-
-            val nouvelArticle = Article(
-                titre = publication.titre,
-                prix = publication.prix,
-                taille = publication.taille,
-                catégorie = publication.catégorie,
-                état = publication.état,
-                marque = publication.marque.ifBlank { marqueParDéfaut },
-                genre = publication.genre,
-                description = publication.description,
-                vendeur = nomVendeur,
-                quartier = "Rosemont · La Petite-Patrie",
-                largeurCm = 45,
-                longueurCm = 60,
-                prixLivraison = 5.0,
-                photoUri = photos.firstOrNull(),
-                photosUri = photos
-            )
-
-            articles.add(0, nouvelArticle)
+            articles.add(0, article)
         }
     }
 

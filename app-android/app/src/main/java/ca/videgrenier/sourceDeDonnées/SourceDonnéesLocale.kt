@@ -3,9 +3,7 @@ package ca.videgrenier.sourceDeDonnées
 import android.content.Context
 import android.util.AtomicFile
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.domaine.entité.OptionsPublication
 import ca.videgrenier.domaine.entité.Portefeuille
-import ca.videgrenier.domaine.entité.Publication
 import ca.videgrenier.domaine.entité.Utilisateur
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -22,8 +20,6 @@ import java.io.FileNotFoundException
  */
 class SourceDonnéesLocale(
     contexte: Context,
-    private val optionsPublication: OptionsPublication,
-    private val marqueParDéfaut: String,
     private val nomVendeur: String
 ) : SourceDonnées {
 
@@ -230,15 +226,10 @@ class SourceDonnéesLocale(
         }
     }
 
-    /** Retourne les choix disponibles pour la publication. */
-    public override suspend fun obtenirOptionsPublication():
-            OptionsPublication {
-        return optionsPublication
-    }
 
-    /** Ajoute et enregistre l'article publié en tête du catalogue, avec une nouvelle clé interne. */
+    /** Enregistre l'article publié en tête du catalogue, avec une nouvelle clé interne. */
     public override suspend fun publierArticle(
-        publication: Publication
+        article: Article
     ): Unit = withContext(Dispatchers.IO) {
         verrou.withLock {
             val données = lireDonnées()
@@ -247,30 +238,8 @@ class SourceDonnéesLocale(
             val nouvelleClé =
                 (objetsArticles.maxOfOrNull { ConvertisseurArticleJson.lireClé(it) } ?: 0L) + 1L
 
-            val photos = publication.photosUri.ifEmpty {
-                listOfNotNull(publication.photoUri)
-            }
-
-            val nouvelArticle = Article(
-                titre = publication.titre,
-                prix = publication.prix,
-                taille = publication.taille,
-                catégorie = publication.catégorie,
-                état = publication.état,
-                marque = publication.marque.ifBlank { marqueParDéfaut },
-                genre = publication.genre,
-                description = publication.description,
-                vendeur = nomVendeur,
-                quartier = "Rosemont · La Petite-Patrie",
-                largeurCm = 45,
-                longueurCm = 60,
-                prixLivraison = 5.0,
-                photoUri = photos.firstOrNull(),
-                photosUri = photos
-            )
-
             val tableauArticles = JSONArray().apply {
-                put(ConvertisseurArticleJson.convertirEnJson(nouvelArticle, nouvelleClé))
+                put(ConvertisseurArticleJson.convertirEnJson(article, nouvelleClé))
                 objetsArticles.forEach { objetJson -> put(objetJson) }
             }
 

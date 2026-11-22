@@ -1,9 +1,7 @@
 package ca.videgrenier.sourceDeDonnées
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.domaine.entité.OptionsPublication
 import ca.videgrenier.domaine.entité.Portefeuille
-import ca.videgrenier.domaine.entité.Publication
 import ca.videgrenier.domaine.entité.Utilisateur
 
 /**
@@ -34,11 +32,8 @@ interface SourceDonnées {
     /** Retire un article du panier s'il y figure. */
     suspend fun retirerDuPanier(article: Article)
 
-    /** Retourne les choix disponibles pour la publication. */
-    suspend fun obtenirOptionsPublication(): OptionsPublication
-
     /** Ajoute l'article publié au catalogue. */
-    suspend fun publierArticle(publication: Publication)
+    suspend fun publierArticle(article: Article)
 
     /**
      * Retourne l'utilisateur connecté (GET /utilisateurs/{utilisateurId}).
