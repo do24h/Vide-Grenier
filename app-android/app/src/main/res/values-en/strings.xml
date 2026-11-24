@@ -117,4 +117,15 @@
 
     <string name="catalogue_titre">Vide Grenier</string>
 
+    <string name="categorie_hauts">Tops</string>
+    <string name="categorie_pantalons">Pants</string>
+    <string name="categorie_robes">Dresses</string>
+    <string name="categorie_accessoires">Accessories</string>
+    <string name="etat_neuf">New</string>
+    <string name="etat_tres_bon">Very good</string>
+    <string name="etat_bon">Good</string>
+    <string name="genre_femme">Women</string>
+    <string name="genre_homme">Men</string>
+    <string name="genre_unisexe">Unisex</string>
+
 </resources>

@@ -119,4 +119,15 @@
     <string name="publication_vendeur_actuel">Vous</string>
     <string name="erreur_operation_favoris">Une erreur est survenue avec les favoris.</string>
 
+    <string name="categorie_hauts">Hauts</string>
+    <string name="categorie_pantalons">Pantalons</string>
+    <string name="categorie_robes">Robes</string>
+    <string name="categorie_accessoires">Accessoires</string>
+    <string name="etat_neuf">Neuf</string>
+    <string name="etat_tres_bon">Très bon</string>
+    <string name="etat_bon">Bon</string>
+    <string name="genre_femme">Femme</string>
+    <string name="genre_homme">Homme</string>
+    <string name="genre_unisexe">Unisexe</string>
+
 </resources>

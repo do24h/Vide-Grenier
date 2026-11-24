@@ -117,4 +117,15 @@
         <item>Unisex</item>
     </string-array>
 
+    <string name="categorie_hauts">Prendas superiores</string>
+    <string name="categorie_pantalons">Pantalones</string>
+    <string name="categorie_robes">Vestidos</string>
+    <string name="categorie_accessoires">Accesorios</string>
+    <string name="etat_neuf">Nuevo</string>
+    <string name="etat_tres_bon">Muy bueno</string>
+    <string name="etat_bon">Bueno</string>
+    <string name="genre_femme">Mujer</string>
+    <string name="genre_homme">Hombre</string>
+    <string name="genre_unisexe">Unisex</string>
+
 </resources>

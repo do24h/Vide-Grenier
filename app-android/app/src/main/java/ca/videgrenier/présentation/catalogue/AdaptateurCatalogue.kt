@@ -65,7 +65,7 @@ class AdaptateurCatalogue(
 
             tailleArticle.text = contexte.getString(
                 R.string.catalogue_taille,
-                article.taille
+                article.taille.name
             )
 
             val formatNombre = NumberFormat.getNumberInstance(

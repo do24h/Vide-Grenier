@@ -10,7 +10,6 @@ class ModèleCatalogueStandard(
     private val sourceDonnées: SourceDonnées
 ) : ModèleCatalogue {
 
-    private val ordreTailles = listOf("XS", "S", "M", "L", "XL")
 
     /**
      * Retourne les articles classés par critère, puis triés par prix si un ordre est demandé,
@@ -24,10 +23,7 @@ class ModèleCatalogueStandard(
 
         val comparateurCritère: Comparator<Article> = when (critère) {
             CritèreClassement.CATÉGORIE -> compareBy<Article> { it.catégorie }
-            CritèreClassement.TAILLE -> compareBy<Article> {
-                val position = ordreTailles.indexOf(it.taille)
-                if (position == -1) ordreTailles.size else position
-            }
+            CritèreClassement.TAILLE -> compareBy<Article> { it.taille }
             CritèreClassement.MARQUE -> compareBy<Article> { it.marque }
             CritèreClassement.GENRE -> compareBy<Article> { it.genre }
             null -> compareBy<Article> { 0 }
