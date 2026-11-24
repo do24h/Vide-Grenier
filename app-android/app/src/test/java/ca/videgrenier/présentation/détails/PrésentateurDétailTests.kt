@@ -19,6 +19,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PrésentateurDétailTests {
@@ -285,11 +289,11 @@ class PrésentateurDétailTests {
         Article(
             titre = "T-shirt côtelé",
             prix = 12.0,
-            taille = "S",
-            catégorie = "Hauts",
-            état = "Très bon",
+            taille = Taille.S,
+            catégorie = Catégorie.HAUTS,
+            état = État.TRÈS_BON,
             marque = "Simons",
-            genre = "Femme",
+            genre = Genre.FEMME,
             description = "T-shirt blanc",
             vendeur = "Camille",
             quartier = "Rosemont",

@@ -9,6 +9,10 @@ import org.junit.Assert.fail
 import org.junit.Test
 import org.mockito.Mockito
 import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 class ModèlePublicationTests {
 
@@ -40,11 +44,11 @@ class ModèlePublicationTests {
     ): Article = Article(
         titre = "Chandail",
         prix = prix,
-        taille = "M",
-        catégorie = "Chandails",
-        état = "Bon état",
+        taille = Taille.M,
+        catégorie = Catégorie.HAUTS,
+        état = État.BON,
         marque = "Nike",
-        genre = "Femme",
+        genre = Genre.FEMME,
         description = description,
         vendeur = "Camille",
         quartier = "Rosemont · La Petite-Patrie",
@@ -61,10 +65,10 @@ class ModèlePublicationTests {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
         val options = OptionsPublication(
-            catégories = listOf("Chandails", "Pantalons"),
-            tailles = listOf("S", "M", "L"),
-            états = listOf("Neuf", "Bon état"),
-            genres = listOf("Femme", "Homme")
+            catégories = listOf(Catégorie.HAUTS, Catégorie.PANTALONS),
+            tailles = listOf(Taille.S, Taille.M, Taille.L),
+            états = listOf(État.NEUF, État.BON),
+            genres = listOf(Genre.FEMME, Genre.HOMME)
         )
 
         val modèle = créerModèle(sourceDonnées, options)
@@ -607,11 +611,11 @@ class ModèlePublicationTests {
             titre = "Chandail",
             description = "Chandail en bon état",
             prix = "20",
-            catégorie = "Chandails",
-            taille = "M",
-            état = "Bon état",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
             marque = "Nike",
-            genre = "Femme"
+            genre = Genre.FEMME
         )
 
         val articleAttendu = créerArticleAttendu(description = "Chandail en bon état")
@@ -632,11 +636,11 @@ class ModèlePublicationTests {
             titre = "  Chandail  ",
             description = "  Bon état  ",
             prix = "  20  ",
-            catégorie = "Chandails",
-            taille = "M",
-            état = "Bon état",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
             marque = "  Nike  ",
-            genre = "Femme"
+            genre = Genre.FEMME
         )
 
         val articleAttendu = créerArticleAttendu()
@@ -657,11 +661,11 @@ class ModèlePublicationTests {
             titre = "Chandail",
             description = "Bon état",
             prix = "19,99",
-            catégorie = "Chandails",
-            taille = "M",
-            état = "Bon état",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
             marque = "Nike",
-            genre = "Femme"
+            genre = Genre.FEMME
         )
 
         val articleAttendu = créerArticleAttendu(prix = 19.99)
@@ -684,11 +688,11 @@ class ModèlePublicationTests {
             titre = "Chandail",
             description = "Bon état",
             prix = "20",
-            catégorie = "Chandails",
-            taille = "M",
-            état = "Bon état",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
             marque = "Nike",
-            genre = "Femme"
+            genre = Genre.FEMME
         )
 
         val articleAttendu = créerArticleAttendu(photos = photos)
@@ -710,11 +714,11 @@ class ModèlePublicationTests {
                 titre = "Chandail",
                 description = "Bon état",
                 prix = "-10",
-                catégorie = "Chandails",
-                taille = "M",
-                état = "Bon état",
+                catégorie = Catégorie.HAUTS,
+                taille = Taille.M,
+                état = État.BON,
                 marque = "Nike",
-                genre = "Femme"
+                genre = Genre.FEMME
             )
 
             fail("Une IllegalArgumentException était attendue")
@@ -734,11 +738,11 @@ class ModèlePublicationTests {
                 titre = "Chandail",
                 description = "Bon état",
                 prix = "20",
-                catégorie = "Chandails",
-                taille = "M",
-                état = "Bon état",
+                catégorie = Catégorie.HAUTS,
+                taille = Taille.M,
+                état = État.BON,
                 marque = "Nike",
-                genre = "Femme"
+                genre = Genre.FEMME
             )
 
             fail("Une IllegalArgumentException était attendue")
@@ -760,14 +764,50 @@ class ModèlePublicationTests {
             titre = "Chandail",
             description = "Bon état",
             prix = "20",
-            catégorie = "Chandails",
-            taille = "M",
-            état = "Bon état",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
             marque = "   ",
-            genre = "Femme"
+            genre = Genre.FEMME
         )
 
         Mockito.verify(sourceDonnées)
             .publierArticle(créerArticleAttendu().copy(marque = "Sans marque"))
+    }
+
+
+    /** Vérifie qu'une erreur est retournée pour chaque liste sans valeur choisie. */
+    @Test
+    public fun `étant donné aucune valeur choisie lorsqu'on valide les sélections alors chaque liste a une erreur`() {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val modèle = créerModèle(sourceDonnées)
+
+        val erreurs = modèle.validerSélections(null, null, null, null)
+
+        assertEquals(
+            mapOf(
+                "catégorie" to "publication_erreur_selection",
+                "taille" to "publication_erreur_selection",
+                "état" to "publication_erreur_selection",
+                "genre" to "publication_erreur_selection"
+            ),
+            erreurs
+        )
+    }
+
+    /** Vérifie qu'aucune erreur n'est retournée quand chaque liste a une valeur. */
+    @Test
+    public fun `étant donné une valeur dans chaque liste lorsqu'on valide les sélections alors il n'y a aucune erreur`() {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val modèle = créerModèle(sourceDonnées)
+
+        val erreurs = modèle.validerSélections(
+            Catégorie.HAUTS,
+            Taille.M,
+            État.BON,
+            Genre.FEMME
+        )
+
+        assertTrue(erreurs.isEmpty())
     }
 }

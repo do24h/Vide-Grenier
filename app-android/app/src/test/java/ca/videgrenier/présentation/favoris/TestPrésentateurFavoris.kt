@@ -16,6 +16,10 @@ import org.junit.Before
 import org.junit.Test
 import ca.videgrenier.présentation.modèle.ModèleDétail
 import ca.videgrenier.présentation.modèle.RésultatArticle
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TestPrésentateurFavoris {
@@ -274,11 +278,11 @@ class TestPrésentateurFavoris {
     fun créerArticle(): Article = Article(
         titre = "Veste",
         prix = 12.0,
-        taille = "M",
-        catégorie = "Hauts",
-        état = "Bon",
+        taille = Taille.M,
+        catégorie = Catégorie.HAUTS,
+        état = État.BON,
         marque = "Simons",
-        genre = "Unisexe",
+        genre = Genre.UNISEXE,
         description = "Veste bleue",
         vendeur = "Camille",
         quartier = "Verdun",

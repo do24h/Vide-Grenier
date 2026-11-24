@@ -1,6 +1,7 @@
 package ca.videgrenier.présentation.modèle
 
 import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -8,6 +9,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 class ModèleCatalogueTests {
 
@@ -15,10 +19,10 @@ class ModèleCatalogueTests {
     public fun créerArticle(
         numéro: Long,
         prix: Double = 20.0,
-        taille: String = "M",
-        catégorie: String = "Chandails",
+        taille: Taille = Taille.M,
+        catégorie: Catégorie = Catégorie.HAUTS,
         marque: String = "Nike",
-        genre: String = "Femme",
+        genre: Genre = Genre.FEMME,
         prixPrécédent: Double? = null
     ): Article {
         return Article(
@@ -26,7 +30,7 @@ class ModèleCatalogueTests {
             prix = prix,
             taille = taille,
             catégorie = catégorie,
-            état = "Bon état",
+            état = État.BON,
             marque = marque,
             genre = genre,
             description = "Article en bon état",
@@ -87,14 +91,14 @@ class ModèleCatalogueTests {
         assertEquals(articles, résultat.map { it.article })
     }
 
-    /** Vérifie le classement alphabétique des catégories. */
+    /** Vérifie que les catégories suivent l'ordre de l'enum : hauts, pantalons, robes. */
     @Test
-    public fun `étant donné plusieurs catégories lorsqu'on classe les articles par catégorie alors elles sont en ordre alphabétique`() = runTest {
+    public fun `étant donné plusieurs catégories lorsqu'on classe les articles par catégorie alors elles suivent l'ordre de l'enum`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
-        val article1 = créerArticle(1L, catégorie = "Pantalons")
-        val article2 = créerArticle(2L, catégorie = "Chandails")
-        val article3 = créerArticle(3L, catégorie = "Manteaux")
+        val article1 = créerArticle(1L, catégorie = Catégorie.PANTALONS)
+        val article2 = créerArticle(2L, catégorie = Catégorie.HAUTS)
+        val article3 = créerArticle(3L, catégorie = Catégorie.ROBES)
 
         Mockito.`when`(sourceDonnées.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3))
@@ -112,7 +116,7 @@ class ModèleCatalogueTests {
         )
 
         assertEquals(
-            listOf(article2, article3, article1),
+            listOf(article2, article1, article3),
             résultat.map { it.article }
         )
     }
@@ -122,11 +126,11 @@ class ModèleCatalogueTests {
     public fun `étant donné plusieurs tailles lorsqu'on classe les articles par taille alors elles suivent leur ordre naturel`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
-        val article1 = créerArticle(1L, taille = "XL")
-        val article2 = créerArticle(2L, taille = "M")
-        val article3 = créerArticle(3L, taille = "XS")
-        val article4 = créerArticle(4L, taille = "L")
-        val article5 = créerArticle(5L, taille = "S")
+        val article1 = créerArticle(1L, taille = Taille.XL)
+        val article2 = créerArticle(2L, taille = Taille.M)
+        val article3 = créerArticle(3L, taille = Taille.XS)
+        val article4 = créerArticle(4L, taille = Taille.L)
+        val article5 = créerArticle(5L, taille = Taille.S)
 
         Mockito.`when`(sourceDonnées.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3, article4, article5))
@@ -149,36 +153,6 @@ class ModèleCatalogueTests {
         )
     }
 
-    /** Vérifie que les tailles inconnues sont placées à la fin. */
-    @Test
-    public fun `étant donné une taille inconnue lorsqu'on classe les articles par taille alors elle est placée à la fin`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-
-        val article1 = créerArticle(1L, taille = "XXL")
-        val article2 = créerArticle(2L, taille = "M")
-        val article3 = créerArticle(3L, taille = "XS")
-        val article4 = créerArticle(4L, taille = "XL")
-
-        Mockito.`when`(sourceDonnées.listerArticles(false))
-            .thenReturn(listOf(article1, article2, article3, article4))
-
-        Mockito.`when`(sourceDonnées.listerFavoris())
-            .thenReturn(emptyList())
-
-        Mockito.`when`(sourceDonnées.listerPanier())
-            .thenReturn(emptyList())
-
-        val modèle = ModèleCatalogueStandard(sourceDonnées)
-
-        val résultat = modèle.listerArticles(
-            critère = CritèreClassement.TAILLE
-        )
-
-        assertEquals(
-            listOf(article3, article2, article4, article1),
-            résultat.map { it.article }
-        )
-    }
 
     /** Vérifie le classement alphabétique des marques. */
     @Test
@@ -210,14 +184,14 @@ class ModèleCatalogueTests {
         )
     }
 
-    /** Vérifie le classement alphabétique des genres. */
+    /** Vérifie que les genres suivent l'ordre de l'enum : femme, homme, unisexe. */
     @Test
-    public fun `étant donné plusieurs genres lorsqu'on classe les articles par genre alors ils sont en ordre alphabétique`() = runTest {
+    public fun `étant donné plusieurs genres lorsqu'on classe les articles par genre alors ils suivent l'ordre de l'enum`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
-        val article1 = créerArticle(1L, genre = "Homme")
-        val article2 = créerArticle(2L, genre = "Unisexe")
-        val article3 = créerArticle(3L, genre = "Femme")
+        val article1 = créerArticle(1L, genre = Genre.HOMME)
+        val article2 = créerArticle(2L, genre = Genre.UNISEXE)
+        val article3 = créerArticle(3L, genre = Genre.FEMME)
 
         Mockito.`when`(sourceDonnées.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3))
@@ -334,10 +308,10 @@ class ModèleCatalogueTests {
     public fun `étant donné plusieurs catégories et prix lorsqu'on classe puis trie par prix croissant alors chaque catégorie est triée`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
-        val article1 = créerArticle(1L, prix = 40.0, catégorie = "Chandails")
-        val article2 = créerArticle(2L, prix = 5.0, catégorie = "Pantalons")
-        val article3 = créerArticle(3L, prix = 20.0, catégorie = "Chandails")
-        val article4 = créerArticle(4L, prix = 10.0, catégorie = "Pantalons")
+        val article1 = créerArticle(1L, prix = 40.0, catégorie = Catégorie.HAUTS)
+        val article2 = créerArticle(2L, prix = 5.0, catégorie = Catégorie.PANTALONS)
+        val article3 = créerArticle(3L, prix = 20.0, catégorie = Catégorie.HAUTS)
+        val article4 = créerArticle(4L, prix = 10.0, catégorie = Catégorie.PANTALONS)
 
         Mockito.`when`(sourceDonnées.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3, article4))
@@ -366,10 +340,10 @@ class ModèleCatalogueTests {
     public fun `étant donné plusieurs catégories et prix lorsqu'on classe puis trie par prix décroissant alors chaque catégorie est triée`() = runTest {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
 
-        val article1 = créerArticle(1L, prix = 20.0, catégorie = "Chandails")
-        val article2 = créerArticle(2L, prix = 50.0, catégorie = "Pantalons")
-        val article3 = créerArticle(3L, prix = 40.0, catégorie = "Chandails")
-        val article4 = créerArticle(4L, prix = 60.0, catégorie = "Pantalons")
+        val article1 = créerArticle(1L, prix = 20.0, catégorie = Catégorie.HAUTS)
+        val article2 = créerArticle(2L, prix = 50.0, catégorie = Catégorie.PANTALONS)
+        val article3 = créerArticle(3L, prix = 40.0, catégorie = Catégorie.HAUTS)
+        val article4 = créerArticle(4L, prix = 60.0, catégorie = Catégorie.PANTALONS)
 
         Mockito.`when`(sourceDonnées.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3, article4))

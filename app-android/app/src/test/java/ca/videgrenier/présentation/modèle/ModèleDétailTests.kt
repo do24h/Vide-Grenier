@@ -5,6 +5,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 class ModèleDétailTests {
 
@@ -12,11 +16,11 @@ class ModèleDétailTests {
         return Article(
             titre = titre,
             prix = 20.0,
-            taille = "M",
-            catégorie = "Chandails",
-            état = "Bon état",
+            taille = Taille.M,
+            catégorie = Catégorie.HAUTS,
+            état = État.BON,
             marque = "Nike",
-            genre = "Femme",
+            genre = Genre.FEMME,
             description = "Article en bon état",
             vendeur = "Vendeur",
             quartier = "Rosemont",

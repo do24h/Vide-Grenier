@@ -7,6 +7,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 class ModèlePanierTests {
 
@@ -18,11 +22,11 @@ class ModèlePanierTests {
         return Article(
             titre = "Article $numéro",
             prix = prix,
-            taille = "M",
-            catégorie = "Chandails",
-            état = "Bon état",
+            taille = Taille.M,
+            catégorie = Catégorie.HAUTS,
+            état = État.BON,
             marque = "Nike",
-            genre = "Femme",
+            genre = Genre.FEMME,
             description = "Article en bon état",
             vendeur = "Vendeur",
             quartier = "Rosemont",
