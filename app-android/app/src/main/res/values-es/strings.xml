@@ -80,6 +80,7 @@
 
     <string name="publication_marque_par_defaut">Sin marca</string>
     <string name="publication_vendeur_actuel">Tú</string>
+    <string name="publication_erreur_selection">Elige un valor.</string>
 
     <string-array name="articles_fictifs_titres">
         <item>Camiseta acanalada</item>
@@ -90,32 +91,6 @@
         <item>Camiseta clásica</item>
     </string-array>
 
-    <string-array name="publication_categories">
-        <item>Prendas superiores</item>
-        <item>Pantalones</item>
-        <item>Vestidos</item>
-        <item>Accesorios</item>
-    </string-array>
-
-    <string-array name="publication_tailles">
-        <item>XS</item>
-        <item>S</item>
-        <item>M</item>
-        <item>L</item>
-        <item>XL</item>
-    </string-array>
-
-    <string-array name="publication_etats">
-        <item>Nuevo</item>
-        <item>Muy bueno</item>
-        <item>Bueno</item>
-    </string-array>
-
-    <string-array name="publication_genres">
-        <item>Mujer</item>
-        <item>Hombre</item>
-        <item>Unisex</item>
-    </string-array>
 
     <string name="categorie_hauts">Prendas superiores</string>
     <string name="categorie_pantalons">Pantalones</string>

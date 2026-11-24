@@ -25,6 +25,10 @@ import ca.videgrenier.présentation.modèle.ModèleProfilStandard
 import ca.videgrenier.présentation.profil.ContratProfil
 import ca.videgrenier.présentation.profil.PrésentateurProfil
 import kotlinx.coroutines.Dispatchers
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 object FabriqueDépendances {
 
@@ -63,21 +67,11 @@ object FabriqueDépendances {
             return
         }
 
-        val ressources = contexte.resources
-
         optionsPublication = OptionsPublication(
-            catégories = ressources.getStringArray(
-                R.array.publication_categories
-            ).toList(),
-            tailles = ressources.getStringArray(
-                R.array.publication_tailles
-            ).toList(),
-            états = ressources.getStringArray(
-                R.array.publication_etats
-            ).toList(),
-            genres = ressources.getStringArray(
-                R.array.publication_genres
-            ).toList()
+            catégories = Catégorie.entries,
+            tailles = Taille.entries,
+            états = État.entries,
+            genres = Genre.entries
         )
 
         marqueParDéfaut = contexte.getString(

@@ -2,6 +2,10 @@ package ca.videgrenier.présentation.modèle
 
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 class ModèlePublicationStandard(
     private val sourceDonnées: SourceDonnées,
@@ -96,16 +100,45 @@ class ModèlePublicationStandard(
         return erreurs
     }
 
+
+    /** Vérifie qu'une valeur a été choisie dans chaque liste et retourne les erreurs. */
+    override fun validerSélections(
+        catégorie: Catégorie?,
+        taille: Taille?,
+        état: État?,
+        genre: Genre?
+    ): Map<String, String> {
+        val erreurs = mutableMapOf<String, String>()
+
+        if (catégorie == null) {
+            erreurs["catégorie"] = "publication_erreur_selection"
+        }
+
+        if (taille == null) {
+            erreurs["taille"] = "publication_erreur_selection"
+        }
+
+        if (état == null) {
+            erreurs["état"] = "publication_erreur_selection"
+        }
+
+        if (genre == null) {
+            erreurs["genre"] = "publication_erreur_selection"
+        }
+
+        return erreurs
+    }
+
     /** Construit l'article à partir du formulaire valide, puis l'enregistre */
     override suspend fun publierArticle(
         titre: String,
         description: String,
         prix: String,
-        catégorie: String,
-        taille: String,
-        état: String,
+        catégorie: Catégorie,
+        taille: Taille,
+        état: État,
         marque: String,
-        genre: String
+        genre: Genre
     ) {
         require(
             validerPublication(titre, description, prix).isEmpty()

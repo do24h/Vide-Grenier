@@ -78,6 +78,7 @@
 
     <string name="publication_marque_par_defaut">No brand</string>
     <string name="publication_vendeur_actuel">You</string>
+    <string name="publication_erreur_selection">Please choose a value.</string>
 
     <string-array name="articles_fictifs_titres">
         <item>Ribbed T-shirt</item>
@@ -86,33 +87,6 @@
         <item>Casual T-shirt</item>
         <item>Lightweight top</item>
         <item>Classic T-shirt</item>
-    </string-array>
-
-    <string-array name="publication_categories">
-        <item>Tops</item>
-        <item>Pants</item>
-        <item>Dresses</item>
-        <item>Accessories</item>
-    </string-array>
-
-    <string-array name="publication_tailles">
-        <item>XS</item>
-        <item>S</item>
-        <item>M</item>
-        <item>L</item>
-        <item>XL</item>
-    </string-array>
-
-    <string-array name="publication_etats">
-        <item>New</item>
-        <item>Very good</item>
-        <item>Good</item>
-    </string-array>
-
-    <string-array name="publication_genres">
-        <item>Women</item>
-        <item>Men</item>
-        <item>Unisex</item>
     </string-array>
 
     <string name="catalogue_titre">Vide Grenier</string>

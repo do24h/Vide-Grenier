@@ -1,5 +1,9 @@
 package ca.videgrenier.présentation.modèle
 
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 enum class RésultatSélectionPhoto {
     ACCEPTÉE,
@@ -12,10 +16,10 @@ enum class RésultatSélectionPhoto {
  * Choix proposés dans les listes déroulantes de l'écran de publication.
  */
 data class OptionsPublication(
-    val catégories: List<String>,
-    val tailles: List<String>,
-    val états: List<String>,
-    val genres: List<String>
+    val catégories: List<Catégorie>,
+    val tailles: List<Taille>,
+    val états: List<État>,
+    val genres: List<Genre>
 )
 
 interface ModèlePublication {
@@ -45,15 +49,23 @@ interface ModèlePublication {
         prix: String
     ): Map<String, String>
 
+    /** Vérifie qu'une valeur a été choisie dans chaque liste et retourne les erreurs. */
+    fun validerSélections(
+        catégorie: Catégorie?,
+        taille: Taille?,
+        état: État?,
+        genre: Genre?
+    ): Map<String, String>
+
     /** Crée et enregistre une publication valide. */
     suspend fun publierArticle(
         titre: String,
         description: String,
         prix: String,
-        catégorie: String,
-        taille: String,
-        état: String,
+        catégorie: Catégorie,
+        taille: Taille,
+        état: État,
         marque: String,
-        genre: String
+        genre: Genre
     )
 }

@@ -2,7 +2,6 @@ package ca.videgrenier.présentation.publication
 
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
@@ -22,10 +21,10 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
+import ca.videgrenier.présentation.LibellésArticle
 import ca.videgrenier.présentation.modèle.OptionsPublication
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.textfield.TextInputLayout
-import java.util.Locale
 
 class FragmentPublication : Fragment(R.layout.fragment_publication),
     ContratPublication.Vue {
@@ -60,32 +59,6 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
         }
     }
 
-    /**
-     * Retourne la valeur sélectionnée dans la liste déroulante en français.
-     */
-    fun obtenirValeurPublication(
-        listeDéroulante: Spinner,
-        tableau: Int
-    ): String {
-        val position = listeDéroulante.selectedItemPosition
-
-        if (position <= 0) {
-            return ""
-        }
-
-        val configuration = Configuration(
-            resources.configuration
-        ).apply {
-            setLocale(Locale.FRENCH)
-        }
-
-        val contexteFrançais = requireContext()
-            .createConfigurationContext(configuration)
-
-        return contexteFrançais.resources
-            .getStringArray(tableau)
-            .getOrElse(position - 1) { "" }
-    }
 
     /**
      * Initialise le formulaire et les événements.
@@ -119,38 +92,30 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             val prix = view.findViewById<EditText>(R.id.prix)
                 .text.toString()
 
-            val catégorie = obtenirValeurPublication(
-                view.findViewById(R.id.categorie),
-                R.array.publication_categories
-            )
+            val positionCatégorie = view.findViewById<Spinner>(R.id.categorie)
+                .selectedItemPosition - 1
 
-            val taille = obtenirValeurPublication(
-                view.findViewById(R.id.taille),
-                R.array.publication_tailles
-            )
+            val positionTaille = view.findViewById<Spinner>(R.id.taille)
+                .selectedItemPosition - 1
 
-            val état = obtenirValeurPublication(
-                view.findViewById(R.id.etat),
-                R.array.publication_etats
-            )
+            val positionÉtat = view.findViewById<Spinner>(R.id.etat)
+                .selectedItemPosition - 1
 
             val marque = view.findViewById<EditText>(R.id.marque)
                 .text.toString()
 
-            val genre = obtenirValeurPublication(
-                view.findViewById(R.id.genre),
-                R.array.publication_genres
-            )
+            val positionGenre = view.findViewById<Spinner>(R.id.genre)
+                .selectedItemPosition - 1
 
             présentateur.publier(
                 titre,
                 description,
                 prix,
-                catégorie,
-                taille,
-                état,
+                positionCatégorie,
+                positionTaille,
+                positionÉtat,
                 marque,
-                genre
+                positionGenre
             )
         }
     }
@@ -223,25 +188,25 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
         remplirListe(
             R.id.categorie,
             listOf(getString(R.string.publication_categorie)) +
-                    resources.getStringArray(R.array.publication_categories).toList()
+                    options.catégories.map { catégorie -> getString(LibellésArticle.libellé(catégorie)) }
         )
 
         remplirListe(
             R.id.taille,
             listOf(getString(R.string.publication_taille)) +
-                    resources.getStringArray(R.array.publication_tailles).toList()
+                    options.tailles.map { taille -> taille.name }
         )
 
         remplirListe(
             R.id.etat,
             listOf(getString(R.string.publication_etat)) +
-                    resources.getStringArray(R.array.publication_etats).toList()
+                    options.états.map { état -> getString(LibellésArticle.libellé(état)) }
         )
 
         remplirListe(
             R.id.genre,
             listOf(getString(R.string.publication_genre)) +
-                    resources.getStringArray(R.array.publication_genres).toList()
+                    options.genres.map { genre -> getString(LibellésArticle.libellé(genre)) }
         )
     }
 
@@ -262,6 +227,9 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
 
             "publication_erreur_photos" ->
                 getString(R.string.publication_erreur_photos)
+
+            "publication_erreur_selection" ->
+                getString(R.string.publication_erreur_selection)
 
             else -> return
         }
@@ -290,6 +258,19 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
                 etatPhotos.setTextColor(couleurErreur)
                 etatPhotos.text = messageAffiche
                 etatPhotos.visibility = View.VISIBLE
+            }
+
+
+            "catégorie", "taille", "état", "genre" -> {
+                val idListe = when (champ) {
+                    "catégorie" -> R.id.categorie
+                    "taille" -> R.id.taille
+                    "état" -> R.id.etat
+                    else -> R.id.genre
+                }
+
+                val listeDéroulante = requireView().findViewById<Spinner>(idListe)
+                (listeDéroulante.selectedView as? TextView)?.error = messageAffiche
             }
         }
     }

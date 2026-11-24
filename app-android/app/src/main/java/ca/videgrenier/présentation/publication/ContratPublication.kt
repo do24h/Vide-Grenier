@@ -54,16 +54,16 @@ interface ContratPublication {
         /** Retourne les photos sélectionnées dans le modèle. */
         fun obtenirPhotosSélectionnées(): List<String>
 
-        /** Valide les données et publie l'article. */
+        /** Valide les données et publie l'article ; chaque position vaut -1 si rien n'a été choisi. */
         fun publier(
             titre: String,
             description: String,
             prix: String,
-            catégorie: String,
-            taille: String,
-            état: String,
+            positionCatégorie: Int,
+            positionTaille: Int,
+            positionÉtat: Int,
             marque: String,
-            genre: String
+            positionGenre: Int
         )
 
         /** Libère la référence à la vue. */

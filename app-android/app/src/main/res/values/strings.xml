@@ -88,36 +88,10 @@
         <item>T-shirt classique</item>
     </string-array>
 
-    <string-array name="publication_categories">
-        <item>Hauts</item>
-        <item>Pantalons</item>
-        <item>Robes</item>
-        <item>Accessoires</item>
-    </string-array>
-
-    <string-array name="publication_tailles">
-        <item>XS</item>
-        <item>S</item>
-        <item>M</item>
-        <item>L</item>
-        <item>XL</item>
-    </string-array>
-
-    <string-array name="publication_etats">
-        <item>Neuf</item>
-        <item>Très bon</item>
-        <item>Bon</item>
-    </string-array>
-
-    <string-array name="publication_genres">
-        <item>Femme</item>
-        <item>Homme</item>
-        <item>Unisexe</item>
-    </string-array>
-
     <string name="publication_marque_par_defaut">Sans marque</string>
     <string name="publication_vendeur_actuel">Vous</string>
     <string name="erreur_operation_favoris">Une erreur est survenue avec les favoris.</string>
+    <string name="publication_erreur_selection">Veuillez choisir une valeur.</string>
 
     <string name="categorie_hauts">Hauts</string>
     <string name="categorie_pantalons">Pantalons</string>
@@ -129,5 +103,6 @@
     <string name="genre_femme">Femme</string>
     <string name="genre_homme">Homme</string>
     <string name="genre_unisexe">Unisexe</string>
+
 
 </resources>
