@@ -3,7 +3,7 @@ package ca.videgrenier.présentation.profil
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 
 /**
- * Contrat de l'écran Profil : ce que la vue affiche et ce que l'utilisateur déclenche.
+ * Contrat de l'écran Profil : ce que la vue affiche et les événements qu'elle signale au Présentateur.
  */
 interface ContratProfil {
 
@@ -42,40 +42,40 @@ interface ContratProfil {
         /**
          * Ouvre les paramètres de l'application.
          */
-        fun ouvrirParametres()
+        fun ouvrirParamètres()
     }
 
     interface Présentateur {
 
         /**
-         * Charge le profil de l'utilisateur connecté et l'envoie à la vue.
+         * Réagit à l'affichage de l'écran en chargeant le profil de l'utilisateur connecté.
          */
-        fun chargerProfil()
+        fun traiterDémarrage()
 
         /**
-         * Demande à la vue d'ouvrir l'écran Mes annonces.
+         * Réagit au toucher de la carte de l'utilisateur.
          */
-        fun choisirMesAnnonces()
+        fun traiterSélectionMesAnnonces()
 
         /**
-         * Demande à la vue d'ouvrir l'écran Mon porte-monnaie.
+         * Réagit au toucher de la ligne Mon porte-monnaie.
          */
-        fun choisirPorteMonnaie()
+        fun traiterSélectionPorteMonnaie()
 
         /**
-         * Demande à la vue d'ouvrir l'écran Mes ventes et achats.
+         * Réagit au toucher de la ligne Mes ventes et achats.
          */
-        fun choisirVentesAchats()
+        fun traiterSélectionVentesAchats()
 
         /**
-         * Demande à la vue d'ouvrir l'écran Mode vacances.
+         * Réagit au toucher de la ligne Mode vacances.
          */
-        fun choisirModeVacances()
+        fun traiterSélectionModeVacances()
 
         /**
-         * Demande à la vue d'ouvrir les paramètres.
+         * Réagit au toucher de la ligne Paramètres.
          */
-        fun choisirParametres()
+        fun traiterSélectionParamètres()
 
         /**
          * Annule les tâches en cours et libère la référence à la vue.

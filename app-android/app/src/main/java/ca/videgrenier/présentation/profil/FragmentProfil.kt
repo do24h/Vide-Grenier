@@ -34,14 +34,13 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
         liaison = liaisonCreee
         présentateur = présentateurCréé
 
-        liaisonCreee.boutonRetour.setOnClickListener { findNavController().popBackStack() }
-        liaisonCreee.carteUtilisateur.setOnClickListener { présentateurCréé.choisirMesAnnonces() }
-        liaisonCreee.lignePorteMonnaie.setOnClickListener { présentateurCréé.choisirPorteMonnaie() }
-        liaisonCreee.ligneVentesAchats.setOnClickListener { présentateurCréé.choisirVentesAchats() }
-        liaisonCreee.ligneModeVacances.setOnClickListener { présentateurCréé.choisirModeVacances() }
-        liaisonCreee.ligneParametres.setOnClickListener { présentateurCréé.choisirParametres() }
+        liaisonCreee.carteUtilisateur.setOnClickListener { présentateurCréé.traiterSélectionMesAnnonces() }
+        liaisonCreee.lignePorteMonnaie.setOnClickListener { présentateurCréé.traiterSélectionPorteMonnaie() }
+        liaisonCreee.ligneVentesAchats.setOnClickListener { présentateurCréé.traiterSélectionVentesAchats() }
+        liaisonCreee.ligneModeVacances.setOnClickListener { présentateurCréé.traiterSélectionModeVacances() }
+        liaisonCreee.ligneParametres.setOnClickListener { présentateurCréé.traiterSélectionParamètres() }
 
-        présentateurCréé.chargerProfil()
+        présentateurCréé.traiterDémarrage()
     }
 
     /**
@@ -122,7 +121,7 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
     /**
      * Ouvre le réglage de langue de l'application dans Android, ou le réglage de langue du téléphone avant Android 13.
      */
-    public override fun ouvrirParametres() {
+    public override fun ouvrirParamètres() {
         val intention = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Intent(
                 Settings.ACTION_APP_LOCALE_SETTINGS,
