@@ -19,7 +19,7 @@ class PrésentateurProfil(
     private val portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
     /** Charge le profil en arrière-plan, puis l'affiche, ou affiche l'erreur s'il ne peut pas être chargé. */
-    public override fun chargerProfil() {
+    public override fun traiterDémarrage() {
         portée.launch {
             try {
                 val profil = withContext(répartiteurArrièrePlan) {
@@ -35,28 +35,28 @@ class PrésentateurProfil(
     }
 
     /** Demande à la vue d'ouvrir l'écran Mes annonces. */
-    public override fun choisirMesAnnonces() {
+    public override fun traiterSélectionMesAnnonces() {
         vue?.ouvrirMesAnnonces()
     }
 
     /** Demande à la vue d'ouvrir l'écran Mon porte-monnaie. */
-    public override fun choisirPorteMonnaie() {
+    public override fun traiterSélectionPorteMonnaie() {
         vue?.ouvrirPorteMonnaie()
     }
 
     /** Demande à la vue d'ouvrir l'écran Mes ventes et achats. */
-    public override fun choisirVentesAchats() {
+    public override fun traiterSélectionVentesAchats() {
         vue?.ouvrirVentesAchats()
     }
 
     /** Demande à la vue d'ouvrir l'écran Mode vacances. */
-    public override fun choisirModeVacances() {
+    public override fun traiterSélectionModeVacances() {
         vue?.ouvrirModeVacances()
     }
 
     /** Demande à la vue d'ouvrir les paramètres. */
-    public override fun choisirParametres() {
-        vue?.ouvrirParametres()
+    public override fun traiterSélectionParamètres() {
+        vue?.ouvrirParamètres()
     }
 
     /** Annule les tâches en cours et libère la référence à la vue. */
