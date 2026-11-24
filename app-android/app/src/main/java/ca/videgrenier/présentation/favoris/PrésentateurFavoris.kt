@@ -39,7 +39,7 @@ class PrésentateurFavoris(
                         ArticleFavoriAffichage(
                             titre = article.titre,
                             prix = article.prix,
-                            taille = article.taille,
+                            taille = article.taille.name,
                             quartier = article.quartier,
                             prixPrécédent = article.prixPrécédent,
                             baisseDePrix = modèleFavoris.aBaisseDePrix(article),

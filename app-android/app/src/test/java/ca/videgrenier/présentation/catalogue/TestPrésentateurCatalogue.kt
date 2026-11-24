@@ -19,6 +19,10 @@ import org.junit.Test
 import kotlin.coroutines.ContinuationInterceptor
 import ca.videgrenier.présentation.modèle.ModèleDétail
 import ca.videgrenier.présentation.modèle.RésultatArticle
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TestPrésentateurCatalogue {
@@ -29,11 +33,11 @@ class TestPrésentateurCatalogue {
             article = Article(
                 titre = titre,
                 prix = prix,
-                taille = "M",
-                catégorie = "Hauts",
-                état = "Bon",
+                taille = Taille.M,
+                catégorie = Catégorie.HAUTS,
+                état = État.BON,
                 marque = "Simons",
-                genre = "Femme",
+                genre = Genre.FEMME,
                 description = "Description",
                 vendeur = "Camille",
                 quartier = "Rosemont",

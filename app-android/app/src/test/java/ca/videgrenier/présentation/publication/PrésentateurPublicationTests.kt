@@ -8,8 +8,20 @@ import org.junit.Test
 import org.mockito.Mockito
 import ca.videgrenier.présentation.modèle.OptionsPublication
 import kotlinx.coroutines.test.TestCoroutineScheduler
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 class PrésentateurPublicationTests {
+
+    /** Crée les options de publication avec toutes les valeurs des enums, dans leur ordre. */
+    fun créerOptions(): OptionsPublication = OptionsPublication(
+        catégories = Catégorie.entries,
+        tailles = Taille.entries,
+        états = État.entries,
+        genres = Genre.entries
+    )
 
     /** Vérifie que le sélecteur est ouvert lorsque l'ajout est autorisé. */
     @Test
@@ -451,7 +463,7 @@ class PrésentateurPublicationTests {
         présentateur.détacherVue()
     }
 
-    /** Vérifie qu'une publication valide est enregistrée et que la vue retourne au catalogue. */
+    /** Vérifie qu'un formulaire valide est enregistré avec les valeurs choisies, puis que la vue retourne au catalogue. */
     @Test
     fun `étant donné un formulaire valide lorsque le présentateur publie alors le modèle enregistre et la vue retourne au catalogue`() = runTest {
 
@@ -464,11 +476,10 @@ class PrésentateurPublicationTests {
         val titre = "Chandail"
         val description = "Chandail en bon état"
         val prix = "15"
-        val catégorie = "Vêtements"
-        val taille = "M"
-        val état = "Bon état"
         val marque = "Nike"
-        val genre = "Femme"
+
+        Mockito.`when`(modèle.obtenirOptionsPublication())
+            .thenReturn(créerOptions())
 
         Mockito.`when`(
             modèle.validerPublication(titre, description, prix)
@@ -481,36 +492,33 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.publier(
-            titre,
-            description,
-            prix,
-            catégorie,
-            taille,
-            état,
-            marque,
-            genre
-        )
+        présentateur.demarrer()
+        testScheduler.advanceUntilIdle()
+
+        présentateur.publier(titre, description, prix, 0, 2, 2, marque, 0)
 
         testScheduler.advanceUntilIdle()
 
         Mockito.verify(vue).effacerErreurs()
 
-        Mockito.verify(modèle).validerPublication(
-            titre,
-            description,
-            prix
+        Mockito.verify(modèle).validerPublication(titre, description, prix)
+
+        Mockito.verify(modèle).validerSélections(
+            Catégorie.HAUTS,
+            Taille.M,
+            État.BON,
+            Genre.FEMME
         )
 
         Mockito.verify(modèle).publierArticle(
             titre,
             description,
             prix,
-            catégorie,
-            taille,
-            état,
+            Catégorie.HAUTS,
+            Taille.M,
+            État.BON,
             marque,
-            genre
+            Genre.FEMME
         )
 
         Mockito.verify(vue).retournerAuCatalogue()
@@ -518,7 +526,7 @@ class PrésentateurPublicationTests {
         présentateur.détacherVue()
     }
 
-    /** Vérifie que les erreurs de validation sont affichées sans enregistrer la publication. */
+    /** Vérifie que les erreurs des champs et des listes sont affichées sans enregistrer la publication. */
     @Test
     fun `étant donné un formulaire invalide lorsque le présentateur publie alors la vue affiche les erreurs`() = runTest {
 
@@ -528,16 +536,27 @@ class PrésentateurPublicationTests {
         val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
         val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
 
-        val erreurs = mapOf(
+        val erreursChamps = mapOf(
             "titre" to "publication_erreur_titre",
             "description" to "publication_erreur_description",
             "prix" to "publication_erreur_prix",
             "photos" to "publication_erreur_photos"
         )
 
+        val erreursSélections = mapOf(
+            "catégorie" to "publication_erreur_selection",
+            "taille" to "publication_erreur_selection",
+            "état" to "publication_erreur_selection",
+            "genre" to "publication_erreur_selection"
+        )
+
         Mockito.`when`(
             modèle.validerPublication("", "", "0")
-        ).thenReturn(erreurs)
+        ).thenReturn(erreursChamps)
+
+        Mockito.`when`(
+            modèle.validerSélections(null, null, null, null)
+        ).thenReturn(erreursSélections)
 
         val présentateur = PrésentateurPublication(
             vue,
@@ -546,23 +565,15 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.publier(
-            "",
-            "",
-            "0",
-            "",
-            "",
-            "",
-            "",
-            ""
-        )
+        présentateur.publier("", "", "0", -1, -1, -1, "", -1)
 
         testScheduler.advanceUntilIdle()
 
         Mockito.verify(vue).effacerErreurs()
         Mockito.verify(modèle).validerPublication("", "", "0")
+        Mockito.verify(modèle).validerSélections(null, null, null, null)
 
-        erreurs.forEach { (champ, message) ->
+        (erreursChamps + erreursSélections).forEach { (champ, message) ->
             Mockito.verify(vue).afficherErreur(champ, message)
         }
 
@@ -585,11 +596,10 @@ class PrésentateurPublicationTests {
         val titre = "Chandail"
         val description = "Chandail en bon état"
         val prix = "15"
-        val catégorie = "Vêtements"
-        val taille = "M"
-        val état = "Bon état"
         val marque = "Nike"
-        val genre = "Femme"
+
+        Mockito.`when`(modèle.obtenirOptionsPublication())
+            .thenReturn(créerOptions())
 
         Mockito.`when`(
             modèle.validerPublication(titre, description, prix)
@@ -602,17 +612,11 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
+        présentateur.demarrer()
+        testScheduler.advanceUntilIdle()
+
         repeat(2) {
-            présentateur.publier(
-                titre,
-                description,
-                prix,
-                catégorie,
-                taille,
-                état,
-                marque,
-                genre
-            )
+            présentateur.publier(titre, description, prix, 0, 2, 2, marque, 0)
         }
 
         testScheduler.advanceUntilIdle()
@@ -621,11 +625,11 @@ class PrésentateurPublicationTests {
             titre,
             description,
             prix,
-            catégorie,
-            taille,
-            état,
+            Catégorie.HAUTS,
+            Taille.M,
+            État.BON,
             marque,
-            genre
+            Genre.FEMME
         )
 
         Mockito.verify(modèle, Mockito.times(1))
@@ -656,16 +660,7 @@ class PrésentateurPublicationTests {
 
         présentateur.détacherVue()
 
-        présentateur.publier(
-            "Chandail",
-            "Chandail en bon état",
-            "15",
-            "Vêtements",
-            "M",
-            "Bon état",
-            "Nike",
-            "Femme"
-        )
+        présentateur.publier("Chandail", "Chandail en bon état", "15", 0, 2, 2, "Nike", 0)
 
         testScheduler.advanceUntilIdle()
 
@@ -684,10 +679,10 @@ class PrésentateurPublicationTests {
         val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
 
         val options = OptionsPublication(
-            catégories = listOf("Chandails", "Pantalons"),
-            tailles = listOf("S", "M", "L"),
-            états = listOf("Neuf", "Bon état"),
-            genres = listOf("Femme", "Homme")
+            catégories = listOf(Catégorie.HAUTS, Catégorie.PANTALONS),
+            tailles = listOf(Taille.S, Taille.M, Taille.L),
+            états = listOf(État.NEUF, État.BON),
+            genres = listOf(Genre.FEMME, Genre.HOMME)
         )
 
         Mockito.`when`(modèle.obtenirOptionsPublication())
@@ -761,10 +756,10 @@ class PrésentateurPublicationTests {
         val répartiteurArrièrePlan = StandardTestDispatcher(planificateurArrièrePlan)
 
         val options = OptionsPublication(
-            catégories = listOf("Chandails"),
-            tailles = listOf("M"),
-            états = listOf("Bon état"),
-            genres = listOf("Femme")
+            catégories = listOf(Catégorie.HAUTS),
+            tailles = listOf(Taille.M),
+            états = listOf(État.BON),
+            genres = listOf(Genre.FEMME)
         )
 
         Mockito.`when`(modèle.obtenirOptionsPublication())

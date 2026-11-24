@@ -8,6 +8,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ca.videgrenier.présentation.modèle.OptionsPublication
 
 class PrésentateurPublication(
     private var vue: ContratPublication.Vue?,
@@ -21,6 +22,8 @@ class PrésentateurPublication(
 
     private var publicationEnCours = false
 
+    private var optionsAffichées: OptionsPublication? = null
+
     /**
      * Initialise les options du formulaire.
      */
@@ -29,6 +32,7 @@ class PrésentateurPublication(
             val options = withContext(répartiteurArrièrePlan) {
                 modèlePublication.obtenirOptionsPublication()
             }
+            optionsAffichées = options
             vue?.afficherOptions(options)
         }
     }
@@ -109,17 +113,17 @@ class PrésentateurPublication(
     }
 
     /**
-     * Demande au modèle de valider et de publier l'article.
+     * Retrouve les valeurs choisies, puis demande au modèle de valider et de publier l'article.
      */
     override fun publier(
         titre: String,
         description: String,
         prix: String,
-        catégorie: String,
-        taille: String,
-        état: String,
+        positionCatégorie: Int,
+        positionTaille: Int,
+        positionÉtat: Int,
         marque: String,
-        genre: String
+        positionGenre: Int
     ) {
         if (publicationEnCours || vue == null) {
             return
@@ -127,13 +131,15 @@ class PrésentateurPublication(
 
         vue?.effacerErreurs()
 
-        val erreurs = modèlePublication.validerPublication(
-            titre,
-            description,
-            prix
-        )
+        val catégorie = optionsAffichées?.catégories?.getOrNull(positionCatégorie)
+        val taille = optionsAffichées?.tailles?.getOrNull(positionTaille)
+        val état = optionsAffichées?.états?.getOrNull(positionÉtat)
+        val genre = optionsAffichées?.genres?.getOrNull(positionGenre)
 
-        if (erreurs.isNotEmpty()) {
+        val erreurs = modèlePublication.validerPublication(titre, description, prix) +
+                modèlePublication.validerSélections(catégorie, taille, état, genre)
+
+        if (erreurs.isNotEmpty() || catégorie == null || taille == null || état == null || genre == null) {
             erreurs.forEach { (champ, message) ->
                 vue?.afficherErreur(champ, message)
             }
