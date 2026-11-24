@@ -31,7 +31,7 @@ class TestPrésentateurProfil {
         val profil = créerProfil()
         val environnement = EnvironnementProfil(this, FauxModèleProfil(profil))
 
-        environnement.présentateur.chargerProfil()
+        environnement.présentateur.traiterDémarrage()
         advanceUntilIdle()
 
         assertEquals(listOf(profil), environnement.vue.profilsAffichés)
@@ -45,7 +45,7 @@ class TestPrésentateurProfil {
         val modèle = FauxModèleProfil(créerProfil(), IllegalStateException("source indisponible"))
         val environnement = EnvironnementProfil(this, modèle)
 
-        environnement.présentateur.chargerProfil()
+        environnement.présentateur.traiterDémarrage()
         advanceUntilIdle()
 
         assertEquals(1, environnement.vue.nombreErreurs)
@@ -58,7 +58,7 @@ class TestPrésentateurProfil {
     fun `étant donné un chargement lorsque les tâches ne sont pas exécutées alors rien n'est affiché et le modèle tourne en arrière-plan`() = runTest {
         val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
 
-        environnement.présentateur.chargerProfil()
+        environnement.présentateur.traiterDémarrage()
 
         assertTrue(environnement.vue.profilsAffichés.isEmpty())
 
@@ -77,7 +77,7 @@ class TestPrésentateurProfil {
     fun `étant donné le profil lorsque l'on choisit mes annonces alors la vue ouvre mes annonces`() = runTest {
         val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
 
-        environnement.présentateur.choisirMesAnnonces()
+        environnement.présentateur.traiterSélectionMesAnnonces()
 
         assertEquals(listOf("mes annonces"), environnement.vue.écransOuverts)
         environnement.présentateur.détacherVue()
@@ -88,7 +88,7 @@ class TestPrésentateurProfil {
     fun `étant donné le profil lorsque l'on choisit le porte-monnaie alors la vue ouvre le porte-monnaie`() = runTest {
         val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
 
-        environnement.présentateur.choisirPorteMonnaie()
+        environnement.présentateur.traiterSélectionPorteMonnaie()
 
         assertEquals(listOf("porte-monnaie"), environnement.vue.écransOuverts)
         environnement.présentateur.détacherVue()
@@ -99,7 +99,7 @@ class TestPrésentateurProfil {
     fun `étant donné le profil lorsque l'on choisit ventes et achats alors la vue ouvre ventes et achats`() = runTest {
         val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
 
-        environnement.présentateur.choisirVentesAchats()
+        environnement.présentateur.traiterSélectionVentesAchats()
 
         assertEquals(listOf("ventes et achats"), environnement.vue.écransOuverts)
         environnement.présentateur.détacherVue()
@@ -110,7 +110,7 @@ class TestPrésentateurProfil {
     fun `étant donné le profil lorsque l'on choisit le mode vacances alors la vue ouvre le mode vacances`() = runTest {
         val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
 
-        environnement.présentateur.choisirModeVacances()
+        environnement.présentateur.traiterSélectionModeVacances()
 
         assertEquals(listOf("mode vacances"), environnement.vue.écransOuverts)
         environnement.présentateur.détacherVue()
@@ -121,7 +121,7 @@ class TestPrésentateurProfil {
     fun `étant donné le profil lorsque l'on choisit les paramètres alors la vue ouvre les paramètres`() = runTest {
         val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
 
-        environnement.présentateur.choisirParametres()
+        environnement.présentateur.traiterSélectionParamètres()
 
         assertEquals(listOf("paramètres"), environnement.vue.écransOuverts)
         environnement.présentateur.détacherVue()
@@ -132,7 +132,7 @@ class TestPrésentateurProfil {
     fun `étant donné un chargement en cours lorsque la vue est détachée alors la vue ne reçoit rien`() = runTest {
         val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
 
-        environnement.présentateur.chargerProfil()
+        environnement.présentateur.traiterDémarrage()
         environnement.présentateur.détacherVue()
         advanceUntilIdle()
 
@@ -146,7 +146,7 @@ class TestPrésentateurProfil {
         val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
 
         environnement.présentateur.détacherVue()
-        environnement.présentateur.choisirPorteMonnaie()
+        environnement.présentateur.traiterSélectionPorteMonnaie()
 
         assertTrue(environnement.vue.écransOuverts.isEmpty())
     }
@@ -206,7 +206,7 @@ class FausseVueProfil : ContratProfil.Vue {
     }
 
     /** Retient l'ouverture des paramètres. */
-    public override fun ouvrirParametres() {
+    public override fun ouvrirParamètres() {
         écransOuverts.add("paramètres")
     }
 }
