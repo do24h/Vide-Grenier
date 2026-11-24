@@ -3,6 +3,10 @@ package ca.videgrenier.sourceDeDonnées
 import ca.videgrenier.domaine.entité.Article
 import org.json.JSONArray
 import org.json.JSONObject
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.domaine.entité.État
 
 object ConvertisseurArticleJson {
 
@@ -12,11 +16,11 @@ object ConvertisseurArticleJson {
             put("identifiant", clé)
             put("titre", article.titre)
             put("prix", article.prix)
-            put("taille", article.taille)
-            put("categorie", article.catégorie)
-            put("etat", article.état)
+            put("taille", article.taille.name)
+            put("categorie", article.catégorie.name)
+            put("etat", article.état.name)
             put("marque", article.marque)
-            put("genre", article.genre)
+            put("genre", article.genre.name)
             put("description", article.description)
             put("vendeur", article.vendeur)
             put("quartier", article.quartier)
@@ -50,11 +54,11 @@ object ConvertisseurArticleJson {
         return Article(
             titre = objetJson.getString("titre"),
             prix = objetJson.getDouble("prix"),
-            taille = objetJson.getString("taille"),
-            catégorie = objetJson.getString("categorie"),
-            état = objetJson.getString("etat"),
+            taille = lireValeur<Taille>(objetJson.getString("taille")),
+            catégorie = lireValeur<Catégorie>(objetJson.getString("categorie")),
+            état = lireValeur<État>(objetJson.getString("etat")),
             marque = objetJson.getString("marque"),
-            genre = objetJson.getString("genre"),
+            genre = lireValeur<Genre>(objetJson.getString("genre")),
             description = objetJson.getString("description"),
             vendeur = objetJson.getString("vendeur"),
             quartier = objetJson.getString("quartier"),
@@ -74,5 +78,17 @@ object ConvertisseurArticleJson {
             },
             photosUri = photos
         )
+    }
+
+
+    /**
+     * Retrouve une valeur d'enum à partir du texte enregistré.
+     * Accepte le nom de la valeur (« TRÈS_BON ») et l'ancien format en texte français (« Très bon »).
+     * Retourne la première valeur si le texte ne correspond à aucune, par exemple un champ resté vide.
+     */
+    public inline fun <reified T : Enum<T>> lireValeur(texte: String): T {
+        val nom = texte.trim().uppercase().replace(' ', '_')
+        return enumValues<T>().firstOrNull { valeur -> valeur.name == nom }
+            ?: enumValues<T>().first()
     }
 }
