@@ -52,7 +52,7 @@ class TestPrésentateurCatalogue {
         val articles = listOf(créerArticle("Veste", 30.0), créerArticle("Robe", 25.0))
         val environnement = EnvironnementCatalogue(this, articles)
 
-        environnement.présentateur.chargerArticles()
+        environnement.présentateur.traiterDémarrage()
         advanceUntilIdle()
 
         assertEquals(listOf(articles), environnement.vue.listesAffichées)
@@ -65,7 +65,7 @@ class TestPrésentateurCatalogue {
     fun `étant donné aucun article lorsque le catalogue se charge alors la vue reçoit une liste vide`() = runTest {
         val environnement = EnvironnementCatalogue(this, emptyList())
 
-        environnement.présentateur.chargerArticles()
+        environnement.présentateur.traiterDémarrage()
         advanceUntilIdle()
 
         assertEquals(listOf(emptyList<ArticleCatalogue>()), environnement.vue.listesAffichées)
@@ -77,7 +77,7 @@ class TestPrésentateurCatalogue {
     fun `étant donné un chargement lorsque les tâches ne sont pas exécutées alors rien n'est affiché et le modèle tourne en arrière-plan`() = runTest {
         val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 30.0)))
 
-        environnement.présentateur.chargerArticles()
+        environnement.présentateur.traiterDémarrage()
 
         assertTrue(environnement.vue.listesAffichées.isEmpty())
 
@@ -96,7 +96,7 @@ class TestPrésentateurCatalogue {
     fun `étant donné le catalogue lorsque l'on classe par taille alors le modèle reçoit le critère et le classement est actif`() = runTest {
         val environnement = EnvironnementCatalogue(this)
 
-        environnement.présentateur.classerPar(CritèreClassement.TAILLE)
+        environnement.présentateur.traiterClassement(CritèreClassement.TAILLE)
         advanceUntilIdle()
 
         assertEquals(listOf<CritèreClassement?>(CritèreClassement.TAILLE), environnement.modèleCatalogue.critèresReçus)
@@ -110,9 +110,9 @@ class TestPrésentateurCatalogue {
     fun `étant donné un classement par marque lorsque l'on trie les prix alors le critère est conservé`() = runTest {
         val environnement = EnvironnementCatalogue(this)
 
-        environnement.présentateur.classerPar(CritèreClassement.MARQUE)
+        environnement.présentateur.traiterClassement(CritèreClassement.MARQUE)
         advanceUntilIdle()
-        environnement.présentateur.trierPrix(OrdrePrix.DÉCROISSANT)
+        environnement.présentateur.traiterTri(OrdrePrix.DÉCROISSANT)
         advanceUntilIdle()
 
         assertEquals(CritèreClassement.MARQUE, environnement.modèleCatalogue.critèresReçus.last())
@@ -125,10 +125,10 @@ class TestPrésentateurCatalogue {
     fun `étant donné un classement et un tri lorsque l'on réinitialise alors le modèle ne reçoit plus rien et le classement est inactif`() = runTest {
         val environnement = EnvironnementCatalogue(this)
 
-        environnement.présentateur.classerPar(CritèreClassement.GENRE)
-        environnement.présentateur.trierPrix(OrdrePrix.CROISSANT)
+        environnement.présentateur.traiterClassement(CritèreClassement.GENRE)
+        environnement.présentateur.traiterTri(OrdrePrix.CROISSANT)
         advanceUntilIdle()
-        environnement.présentateur.reinitialiserClassement()
+        environnement.présentateur.traiterRéinitialisation()
         advanceUntilIdle()
 
         assertEquals(null, environnement.modèleCatalogue.critèresReçus.last())
@@ -142,9 +142,9 @@ class TestPrésentateurCatalogue {
     fun `étant donné un article affiché lorsque l'on choisit sa position alors la vue ouvre son détail`() = runTest {
         val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 30.0)))
 
-        environnement.présentateur.chargerArticles()
+        environnement.présentateur.traiterDémarrage()
         advanceUntilIdle()
-        environnement.présentateur.choisirArticle(0)
+        environnement.présentateur.traiterSélectionArticle(0)
 
         assertEquals(listOf("Veste"), environnement.modèleDétail.articlesSélectionnés.map { it.titre })
         assertEquals(1, environnement.vue.nombreOuverturesDétail)
@@ -157,7 +157,7 @@ class TestPrésentateurCatalogue {
     fun `étant donné le catalogue lorsque l'on touche l'icône de profil alors la vue ouvre le profil`() = runTest {
         val environnement = EnvironnementCatalogue(this)
 
-        environnement.présentateur.choisirProfil()
+        environnement.présentateur.traiterSélectionProfil()
 
         assertEquals(1, environnement.vue.nombreOuverturesProfil)
         environnement.présentateur.détacherVue()
@@ -168,9 +168,9 @@ class TestPrésentateurCatalogue {
     fun `étant donné un article lorsque l'on bascule son favori alors le modèle des favoris le reçoit et la grille est rechargée`() = runTest {
         val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Jupe", 18.0)))
 
-        environnement.présentateur.chargerArticles()
+        environnement.présentateur.traiterDémarrage()
         advanceUntilIdle()
-        environnement.présentateur.basculerFavori(0)
+        environnement.présentateur.traiterFavori(0)
         advanceUntilIdle()
 
                 assertEquals(listOf("Jupe"), environnement.modèleFavoris.favorisBasculés)
@@ -183,9 +183,9 @@ class TestPrésentateurCatalogue {
     fun `étant donné un classement lorsque l'on ajoute au panier alors le modèle du panier le reçoit et le classement est conservé`() = runTest {
         val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Chemise", 22.0)))
 
-        environnement.présentateur.classerPar(CritèreClassement.CATÉGORIE)
+        environnement.présentateur.traiterClassement(CritèreClassement.CATÉGORIE)
         advanceUntilIdle()
-        environnement.présentateur.ajouterAuPanier(0)
+        environnement.présentateur.traiterAjoutPanier(0)
         advanceUntilIdle()
 
                 assertEquals(listOf("Chemise"), environnement.modèlePanier.articlesAjoutés)
@@ -198,7 +198,7 @@ class TestPrésentateurCatalogue {
     fun `étant donné un chargement en cours lorsque la vue est détachée alors la vue ne reçoit rien`() = runTest {
         val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 30.0)))
 
-        environnement.présentateur.chargerArticles()
+        environnement.présentateur.traiterDémarrage()
         environnement.présentateur.détacherVue()
         advanceUntilIdle()
 
