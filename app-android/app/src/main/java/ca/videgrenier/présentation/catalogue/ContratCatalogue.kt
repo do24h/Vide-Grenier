@@ -5,7 +5,7 @@ import ca.videgrenier.présentation.modèle.CritèreClassement
 import ca.videgrenier.présentation.modèle.OrdrePrix
 
 /**
- * Contrat de l'écran Catalogue ce que la vue affiche et ce que l'utilisateur déclenche.
+ * Contrat de l'écran Catalogue : ce que la vue affiche et les événements qu'elle signale au Présentateur.
  */
 interface ContratCatalogue {
 
@@ -26,7 +26,6 @@ interface ContratCatalogue {
          */
         fun afficherClassementActif(actif: Boolean)
 
-
         /**
          * Ouvre l'écran Profil.
          */
@@ -36,45 +35,44 @@ interface ContratCatalogue {
     interface Présentateur {
 
         /**
-         * Charge les articles depuis le modèle partagé et les envoie à la vue.
+         * Réagit à l'affichage de l'écran en chargeant les articles.
          */
-        fun chargerArticles()
+        fun traiterDémarrage()
 
         /**
-         * Classe les articles selon le critère choisi, en gardant l'ordre des prix choisi.
+         * Réagit au choix d'un critère de classement, en gardant l'ordre des prix choisi.
          */
-        fun classerPar(critère: CritèreClassement)
+        fun traiterClassement(critère: CritèreClassement)
 
         /**
-         * Trie les prix dans l'ordre choisi, en gardant le critère de classement choisi.
+         * Réagit au choix d'un ordre de prix, en gardant le critère de classement choisi.
          */
-        fun trierPrix(ordre: OrdrePrix)
+        fun traiterTri(ordre: OrdrePrix)
 
         /**
-         * Revient à l'ordre de départ, sans classement ni tri des prix.
+         * Réagit à la demande de revenir à l'ordre de départ, sans classement ni tri.
          */
-        fun reinitialiserClassement()
+        fun traiterRéinitialisation()
 
         /**
-         * Demande à la vue d'ouvrir le détail de l'article affiché à cette position.
+         * Réagit au choix de l'article affiché à cette position.
          */
-        fun choisirArticle(position: Int)
-
-
-        /**
-         * Demande à la vue d'ouvrir l'écran Profil.
-         */
-        fun choisirProfil()
+        fun traiterSélectionArticle(position: Int)
 
         /**
-         * Ajoute aux favoris l'article affiché à cette position, ou l'en retire s'il y est déjà.
+         * Réagit au toucher de l'icône du profil.
          */
-        fun basculerFavori(position: Int)
+        fun traiterSélectionProfil()
 
         /**
-         * Ajoute au panier l'article affiché à cette position, puis actualise le catalogue.
+         * Réagit au toucher du cœur de l'article affiché à cette position.
          */
-        fun ajouterAuPanier(position: Int)
+        fun traiterFavori(position: Int)
+
+        /**
+         * Réagit au toucher du bouton Panier de l'article affiché à cette position.
+         */
+        fun traiterAjoutPanier(position: Int)
 
         /**
          * Libère la référence à la vue quand l'écran est détruit.

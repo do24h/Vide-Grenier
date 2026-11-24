@@ -42,9 +42,9 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
         liaisonCreee.listeArticles.layoutManager = GridLayoutManager(requireContext(), nombreColonnes)
         liaisonCreee.listeArticles.adapter = adaptateurCréé
         liaisonCreee.boutonTri.setOnClickListener { ouvrirMenuClassement() }
-        liaisonCreee.iconeProfil.setOnClickListener { présentateurCréé.choisirProfil() }
+        liaisonCreee.iconeProfil.setOnClickListener { présentateurCréé.traiterSélectionProfil() }
 
-        présentateurCréé.chargerArticles()
+        présentateurCréé.traiterDémarrage()
     }
 
     /**
@@ -57,13 +57,13 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
             menuInflater.inflate(R.menu.menu_classement_catalogue, menu)
             setOnMenuItemClickListener { option ->
                 when (option.itemId) {
-                    R.id.classerCategorie -> présentateurActuel.classerPar(CritèreClassement.CATÉGORIE)
-                    R.id.classerTaille -> présentateurActuel.classerPar(CritèreClassement.TAILLE)
-                    R.id.classerMarque -> présentateurActuel.classerPar(CritèreClassement.MARQUE)
-                    R.id.classerGenre -> présentateurActuel.classerPar(CritèreClassement.GENRE)
-                    R.id.prixCroissant -> présentateurActuel.trierPrix(OrdrePrix.CROISSANT)
-                    R.id.prixDecroissant -> présentateurActuel.trierPrix(OrdrePrix.DÉCROISSANT)
-                    R.id.reinitialiserClassement -> présentateurActuel.reinitialiserClassement()
+                    R.id.classerCategorie -> présentateurActuel.traiterClassement(CritèreClassement.CATÉGORIE)
+                    R.id.classerTaille -> présentateurActuel.traiterClassement(CritèreClassement.TAILLE)
+                    R.id.classerMarque -> présentateurActuel.traiterClassement(CritèreClassement.MARQUE)
+                    R.id.classerGenre -> présentateurActuel.traiterClassement(CritèreClassement.GENRE)
+                    R.id.prixCroissant -> présentateurActuel.traiterTri(OrdrePrix.CROISSANT)
+                    R.id.prixDecroissant -> présentateurActuel.traiterTri(OrdrePrix.DÉCROISSANT)
+                    R.id.reinitialiserClassement -> présentateurActuel.traiterRéinitialisation()
                     else -> return@setOnMenuItemClickListener false
                 }
                 true

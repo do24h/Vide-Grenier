@@ -135,15 +135,15 @@ class AdaptateurCatalogue(
             boutonPanier.isEnabled = !articleCatalogue.estDansPanier
 
             carteArticle.setOnClickListener {
-                présentateur.choisirArticle(holder.bindingAdapterPosition)
+                présentateur.traiterSélectionArticle(holder.bindingAdapterPosition)
             }
 
             boutonFavori.setOnClickListener {
-                présentateur.basculerFavori(holder.bindingAdapterPosition)
+                présentateur.traiterFavori(holder.bindingAdapterPosition)
             }
 
             boutonPanier.setOnClickListener {
-                présentateur.ajouterAuPanier(holder.bindingAdapterPosition)
+                présentateur.traiterAjoutPanier(holder.bindingAdapterPosition)
             }
         }
     }
