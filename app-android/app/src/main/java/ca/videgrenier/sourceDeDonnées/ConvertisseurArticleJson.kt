@@ -6,15 +6,15 @@ import org.json.JSONObject
 
 object ConvertisseurArticleJson {
 
-    /** Convertit un article en objet JSON. */
-    public fun convertirEnJson(article: Article): JSONObject {
+    /** Convertit un article en objet JSON, avec la clé interne que la source lui attribue. */
+    public fun convertirEnJson(article: Article, clé: Long): JSONObject {
         return JSONObject().apply {
-            put("identifiant", article.identifiant)
+            put("identifiant", clé)
             put("titre", article.titre)
             put("prix", article.prix)
             put("taille", article.taille)
-            put("categorie", article.categorie)
-            put("etat", article.etat)
+            put("categorie", article.catégorie)
+            put("etat", article.état)
             put("marque", article.marque)
             put("genre", article.genre)
             put("description", article.description)
@@ -25,7 +25,7 @@ object ConvertisseurArticleJson {
             put("prixLivraison", article.prixLivraison)
             put(
                 "prixPrecedent",
-                article.prixPrecedent ?: JSONObject.NULL
+                article.prixPrécédent ?: JSONObject.NULL
             )
             put("courrielVendeur", article.courrielVendeur)
             put("photoUri", article.photoUri ?: JSONObject.NULL)
@@ -33,7 +33,11 @@ object ConvertisseurArticleJson {
         }
     }
 
-    /** Reconstruit un article à partir d'un objet JSON. */
+    /** Retourne la clé interne enregistrée dans un objet JSON. */
+    public fun lireClé(objetJson: JSONObject): Long =
+        objetJson.getLong("identifiant")
+
+    /** Reconstruit un article à partir d'un objet JSON. La clé interne ne fait pas partie de l'article. */
     public fun convertirEnArticle(
         objetJson: JSONObject
     ): Article {
@@ -44,12 +48,11 @@ object ConvertisseurArticleJson {
         }
 
         return Article(
-            identifiant = objetJson.getLong("identifiant"),
             titre = objetJson.getString("titre"),
             prix = objetJson.getDouble("prix"),
             taille = objetJson.getString("taille"),
-            categorie = objetJson.getString("categorie"),
-            etat = objetJson.getString("etat"),
+            catégorie = objetJson.getString("categorie"),
+            état = objetJson.getString("etat"),
             marque = objetJson.getString("marque"),
             genre = objetJson.getString("genre"),
             description = objetJson.getString("description"),
@@ -58,7 +61,7 @@ object ConvertisseurArticleJson {
             largeurCm = objetJson.getInt("largeurCm"),
             longueurCm = objetJson.getInt("longueurCm"),
             prixLivraison = objetJson.getDouble("prixLivraison"),
-            prixPrecedent = if (objetJson.isNull("prixPrecedent")) {
+            prixPrécédent = if (objetJson.isNull("prixPrecedent")) {
                 null
             } else {
                 objetJson.getDouble("prixPrecedent")

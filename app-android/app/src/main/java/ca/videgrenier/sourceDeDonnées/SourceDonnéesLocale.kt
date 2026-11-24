@@ -3,8 +3,8 @@ package ca.videgrenier.sourceDeDonnées
 import android.content.Context
 import android.util.AtomicFile
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.domaine.entité.OptionsPublication
-import ca.videgrenier.domaine.entité.Publication
+import ca.videgrenier.domaine.entité.Portefeuille
+import ca.videgrenier.domaine.entité.Utilisateur
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -13,13 +13,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileNotFoundException
-import ca.videgrenier.domaine.entité.Portefeuille
-import ca.videgrenier.domaine.entité.Utilisateur
 
+/**
+ * Source enregistrée dans un fichier JSON local.
+ * Chaque article y porte une clé interne, qui ne sort jamais de cette classe.
+ */
 class SourceDonnéesLocale(
     contexte: Context,
-    private val optionsPublication: OptionsPublication,
-    private val marqueParDefaut: String,
     private val nomVendeur: String
 ) : SourceDonnées {
 
@@ -28,7 +28,6 @@ class SourceDonnéesLocale(
     private val fichier = AtomicFile(
         File(contexte.filesDir, "vide_grenier.json")
     )
-
 
     private val soldeInitial = 48.0
 
@@ -49,8 +48,8 @@ class SourceDonnéesLocale(
                 put(
                     "articles",
                     JSONArray(
-                        créerArticlesFictifs().map { article ->
-                            ConvertisseurArticleJson.convertirEnJson(article)
+                        créerArticlesFictifs().mapIndexed { indice, article ->
+                            ConvertisseurArticleJson.convertirEnJson(article, indice + 1L)
                         }
                     )
                 )
@@ -80,27 +79,51 @@ class SourceDonnéesLocale(
         }
     }
 
-    /** Reconstruit la liste des articles enregistrés. */
-    public fun lireArticles(données: JSONObject): List<Article> {
+    /** Retourne les objets JSON des articles enregistrés. */
+    public fun lireObjetsArticles(données: JSONObject): List<JSONObject> {
         val tableauArticles = données.getJSONArray("articles")
 
         return List(tableauArticles.length()) { indice ->
-            ConvertisseurArticleJson.convertirEnArticle(
-                tableauArticles.getJSONObject(indice)
-            )
+            tableauArticles.getJSONObject(indice)
         }
     }
 
-    /** Retourne les identifiants enregistrés dans un tableau JSON. */
-    public fun lireIdentifiants(
-        données: JSONObject,
-        clé: String
-    ): MutableSet<Long> {
-        val tableauIdentifiants = données.getJSONArray(clé)
+    /** Reconstruit la liste des articles enregistrés. */
+    public fun lireArticles(données: JSONObject): List<Article> =
+        lireObjetsArticles(données).map { objetJson ->
+            ConvertisseurArticleJson.convertirEnArticle(objetJson)
+        }
 
-        return MutableList(tableauIdentifiants.length()) { indice ->
-            tableauIdentifiants.getLong(indice)
+    /** Retourne les clés internes enregistrées dans une liste JSON (« favoris » ou « panier »). */
+    public fun lireClés(
+        données: JSONObject,
+        nomListe: String
+    ): MutableSet<Long> {
+        val tableauClés = données.getJSONArray(nomListe)
+
+        return MutableList(tableauClés.length()) { indice ->
+            tableauClés.getLong(indice)
         }.toMutableSet()
+    }
+
+    /** Retrouve la clé interne de l'article, ou null s'il n'est pas dans le catalogue. */
+    public fun trouverClé(données: JSONObject, article: Article): Long? =
+        lireObjetsArticles(données)
+            .firstOrNull { objetJson ->
+                ConvertisseurArticleJson.convertirEnArticle(objetJson) == article
+            }
+            ?.let { objetJson -> ConvertisseurArticleJson.lireClé(objetJson) }
+
+    /** Retourne, dans l'ordre du catalogue, les articles dont la clé figure dans la liste JSON. */
+    public fun lireArticlesDeLaListe(
+        données: JSONObject,
+        nomListe: String
+    ): List<Article> {
+        val clés = lireClés(données, nomListe)
+
+        return lireObjetsArticles(données)
+            .filter { objetJson -> ConvertisseurArticleJson.lireClé(objetJson) in clés }
+            .map { objetJson -> ConvertisseurArticleJson.convertirEnArticle(objetJson) }
     }
 
     /** Retourne les articles, triés par prix si demandé. */
@@ -118,51 +141,38 @@ class SourceDonnéesLocale(
         }
     }
 
-    /** Retourne un article selon son identifiant. */
-    public override suspend fun trouverArticleParIdentifiant(
-        identifiant: Long
-    ): Article? = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            lireArticles(lireDonnées()).find {
-                it.identifiant == identifiant
-            }
-        }
-    }
-
     /** Indique si un article est dans les favoris. */
     public override suspend fun estFavori(
-        identifiant: Long
+        article: Article
     ): Boolean = withContext(Dispatchers.IO) {
         verrou.withLock {
             val données = lireDonnées()
+            val clé = trouverClé(données, article) ?: return@withLock false
 
-            identifiant in lireIdentifiants(données, "favoris")
+            clé in lireClés(données, "favoris")
         }
     }
 
     /** Ajoute ou retire un favori et retourne son nouvel état. */
     public override suspend fun basculerFavori(
-        identifiant: Long
+        article: Article
     ): Boolean = withContext(Dispatchers.IO) {
         verrou.withLock {
             val données = lireDonnées()
-            val identifiantsFavoris =
-                lireIdentifiants(données, "favoris")
+            val clé = trouverClé(données, article) ?: return@withLock false
+            val clésFavoris = lireClés(données, "favoris")
 
-            if (identifiant in identifiantsFavoris) {
-                identifiantsFavoris.remove(identifiant)
+            if (clé in clésFavoris) {
+                clésFavoris.remove(clé)
             } else {
-                identifiantsFavoris.add(identifiant)
+                clésFavoris.add(clé)
             }
 
-            données.put(
-                "favoris",
-                JSONArray(identifiantsFavoris.toList())
-            )
+            données.put("favoris", JSONArray(clésFavoris.toList()))
 
             enregistrerDonnées(données)
 
-            identifiant in identifiantsFavoris
+            clé in clésFavoris
         }
     }
 
@@ -170,31 +180,22 @@ class SourceDonnéesLocale(
     public override suspend fun listerFavoris():
             List<Article> = withContext(Dispatchers.IO) {
         verrou.withLock {
-            val données = lireDonnées()
-            val identifiantsFavoris =
-                lireIdentifiants(données, "favoris")
-
-            lireArticles(données).filter {
-                it.identifiant in identifiantsFavoris
-            }
+            lireArticlesDeLaListe(lireDonnées(), "favoris")
         }
     }
 
     /** Ajoute un article au panier sans doublon. */
     public override suspend fun ajouterAuPanier(
-        identifiant: Long
+        article: Article
     ): Unit = withContext(Dispatchers.IO) {
         verrou.withLock {
             val données = lireDonnées()
-            val identifiantsPanier =
-                lireIdentifiants(données, "panier")
+            val clé = trouverClé(données, article) ?: return@withLock
+            val clésPanier = lireClés(données, "panier")
 
-            identifiantsPanier.add(identifiant)
+            clésPanier.add(clé)
 
-            données.put(
-                "panier",
-                JSONArray(identifiantsPanier.toList())
-            )
+            données.put("panier", JSONArray(clésPanier.toList()))
 
             enregistrerDonnées(données)
         }
@@ -202,19 +203,16 @@ class SourceDonnéesLocale(
 
     /** Retire un article du panier et enregistre les modifications. */
     public override suspend fun retirerDuPanier(
-        identifiant: Long
+        article: Article
     ): Unit = withContext(Dispatchers.IO) {
         verrou.withLock {
             val données = lireDonnées()
-            val identifiantsPanier =
-                lireIdentifiants(données, "panier")
+            val clé = trouverClé(données, article) ?: return@withLock
+            val clésPanier = lireClés(données, "panier")
 
-            identifiantsPanier.remove(identifiant)
+            clésPanier.remove(clé)
 
-            données.put(
-                "panier",
-                JSONArray(identifiantsPanier.toList())
-            )
+            données.put("panier", JSONArray(clésPanier.toList()))
 
             enregistrerDonnées(données)
         }
@@ -224,91 +222,46 @@ class SourceDonnéesLocale(
     public override suspend fun listerPanier():
             List<Article> = withContext(Dispatchers.IO) {
         verrou.withLock {
-            val données = lireDonnées()
-            val identifiantsPanier =
-                lireIdentifiants(données, "panier")
-
-            lireArticles(données).filter {
-                it.identifiant in identifiantsPanier
-            }
+            lireArticlesDeLaListe(lireDonnées(), "panier")
         }
     }
 
-    /** Retourne les choix disponibles pour la publication. */
-    public override suspend fun obtenirOptionsPublication():
-            OptionsPublication {
-        return optionsPublication
-    }
 
-    /** Ajoute et enregistre l'article publié en tête du catalogue. */
+    /** Enregistre l'article publié en tête du catalogue, avec une nouvelle clé interne. */
     public override suspend fun publierArticle(
-        publication: Publication
+        article: Article
     ): Unit = withContext(Dispatchers.IO) {
         verrou.withLock {
             val données = lireDonnées()
-            val articles = lireArticles(données).toMutableList()
+            val objetsArticles = lireObjetsArticles(données)
 
-            val nouvelIdentifiant =
-                (articles.maxOfOrNull { it.identifiant } ?: 0L) + 1L
+            val nouvelleClé =
+                (objetsArticles.maxOfOrNull { ConvertisseurArticleJson.lireClé(it) } ?: 0L) + 1L
 
-            val photos = publication.photosUri.ifEmpty {
-                listOfNotNull(publication.photoUri)
+            val tableauArticles = JSONArray().apply {
+                put(ConvertisseurArticleJson.convertirEnJson(article, nouvelleClé))
+                objetsArticles.forEach { objetJson -> put(objetJson) }
             }
 
-            val nouvelArticle = Article(
-                identifiant = nouvelIdentifiant,
-                titre = publication.titre,
-                prix = publication.prix,
-                taille = publication.taille,
-                categorie = publication.categorie,
-                etat = publication.etat,
-                marque = publication.marque.ifBlank { marqueParDefaut },
-                genre = publication.genre,
-                description = publication.description,
-                vendeur = nomVendeur,
-                quartier = "Rosemont · La Petite-Patrie",
-                largeurCm = 45,
-                longueurCm = 60,
-                prixLivraison = 5.0,
-                photoUri = photos.firstOrNull(),
-                photosUri = photos
-            )
-
-            articles.add(0, nouvelArticle)
-
-            données.put(
-                "articles",
-                JSONArray(
-                    articles.map { article ->
-                        ConvertisseurArticleJson.convertirEnJson(article)
-                    }
-                )
-            )
+            données.put("articles", tableauArticles)
 
             enregistrerDonnées(données)
         }
     }
 
-
     /** Retourne l'utilisateur connecté de démonstration (GET /utilisateurs/{utilisateurId}). */
-    public override suspend fun obtenirUtilisateur(identifiant: Long): Utilisateur =
+    public override suspend fun obtenirUtilisateurConnecté(): Utilisateur =
         Utilisateur(
-            identifiant = identifiant,
-            prenom = nomVendeur,
+            prénom = nomVendeur,
             photo = null,
             modeVacances = false
         )
 
     /** Retourne le portefeuille enregistré dans le fichier local (GET /utilisateurs/{utilisateurId}/portefeuille). */
-    public override suspend fun obtenirPortefeuille(
-        utilisateurId: Long
-    ): Portefeuille = withContext(Dispatchers.IO) {
+    public override suspend fun obtenirPortefeuille(): Portefeuille = withContext(Dispatchers.IO) {
         verrou.withLock {
             val données = lireDonnées()
-            Portefeuille(
-                utilisateurId = utilisateurId,
-                solde = données.optDouble("solde", soldeInitial)
-            )
+            Portefeuille(solde = données.optDouble("solde", soldeInitial))
         }
     }
 }

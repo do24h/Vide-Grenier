@@ -14,13 +14,13 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import com.google.android.material.color.MaterialColors
 import android.widget.PopupMenu
-import ca.videgrenier.présentation.modèle.CritereClassement
+import ca.videgrenier.présentation.modèle.CritèreClassement
 import ca.videgrenier.présentation.modèle.OrdrePrix
 
 class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogue.Vue {
 
     private var liaison: FragmentCatalogueBinding? = null
-    private var presentateur: ContratCatalogue.Presentateur? = null
+    private var présentateur: ContratCatalogue.Présentateur? = null
     private var adaptateur: AdaptateurCatalogue? = null
 
     /**
@@ -30,21 +30,21 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
         super.onViewCreated(view, savedInstanceState)
 
         val liaisonCreee = FragmentCatalogueBinding.bind(view)
-        val presentateurCree = FabriqueDépendances.créerPrésentateurCatalogue(this)
+        val présentateurCréé = FabriqueDépendances.créerPrésentateurCatalogue(this)
 
-        val adaptateurCree = AdaptateurCatalogue(presentateurCree)
+        val adaptateurCréé = AdaptateurCatalogue(présentateurCréé)
         val nombreColonnes = 2
 
         liaison = liaisonCreee
-        presentateur = presentateurCree
-        adaptateur = adaptateurCree
+        présentateur = présentateurCréé
+        adaptateur = adaptateurCréé
 
         liaisonCreee.listeArticles.layoutManager = GridLayoutManager(requireContext(), nombreColonnes)
-        liaisonCreee.listeArticles.adapter = adaptateurCree
+        liaisonCreee.listeArticles.adapter = adaptateurCréé
         liaisonCreee.boutonTri.setOnClickListener { ouvrirMenuClassement() }
-        liaisonCreee.iconeProfil.setOnClickListener { presentateurCree.choisirProfil() }
+        liaisonCreee.iconeProfil.setOnClickListener { présentateurCréé.choisirProfil() }
 
-        presentateurCree.chargerArticles()
+        présentateurCréé.chargerArticles()
     }
 
     /**
@@ -52,18 +52,18 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
      */
     public fun ouvrirMenuClassement() {
         val bouton = liaison?.boutonTri ?: return
-        val presentateurActuel = presentateur ?: return
+        val présentateurActuel = présentateur ?: return
         PopupMenu(requireContext(), bouton).apply {
             menuInflater.inflate(R.menu.menu_classement_catalogue, menu)
             setOnMenuItemClickListener { option ->
                 when (option.itemId) {
-                    R.id.classerCategorie -> presentateurActuel.classerPar(CritereClassement.CATEGORIE)
-                    R.id.classerTaille -> presentateurActuel.classerPar(CritereClassement.TAILLE)
-                    R.id.classerMarque -> presentateurActuel.classerPar(CritereClassement.MARQUE)
-                    R.id.classerGenre -> presentateurActuel.classerPar(CritereClassement.GENRE)
-                    R.id.prixCroissant -> presentateurActuel.trierPrix(OrdrePrix.CROISSANT)
-                    R.id.prixDecroissant -> presentateurActuel.trierPrix(OrdrePrix.DECROISSANT)
-                    R.id.reinitialiserClassement -> presentateurActuel.reinitialiserClassement()
+                    R.id.classerCategorie -> présentateurActuel.classerPar(CritèreClassement.CATÉGORIE)
+                    R.id.classerTaille -> présentateurActuel.classerPar(CritèreClassement.TAILLE)
+                    R.id.classerMarque -> présentateurActuel.classerPar(CritèreClassement.MARQUE)
+                    R.id.classerGenre -> présentateurActuel.classerPar(CritèreClassement.GENRE)
+                    R.id.prixCroissant -> présentateurActuel.trierPrix(OrdrePrix.CROISSANT)
+                    R.id.prixDecroissant -> présentateurActuel.trierPrix(OrdrePrix.DÉCROISSANT)
+                    R.id.reinitialiserClassement -> présentateurActuel.reinitialiserClassement()
                     else -> return@setOnMenuItemClickListener false
                 }
                 true
@@ -80,10 +80,10 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
     }
 
     /**
-     * Navigue vers le détail de l'article choisi, avec l'argument articleId.
+     * Navigue vers le détail de l'article choisi.
      */
-    public override fun ouvrirDetailArticle(identifiant: Long) {
-        val arguments = bundleOf("articleId" to identifiant, "origin" to "catalog")
+    public override fun ouvrirDétailArticle() {
+        val arguments = bundleOf("origin" to "catalog")
         findNavController().navigate(R.id.action_catalog_to_detail, arguments)
     }
 
@@ -118,8 +118,8 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
      * Libère le Présentateur, l'adaptateur et la liaison avec la vue.
      */
     public override fun onDestroyView() {
-        presentateur?.detacherVue()
-        presentateur = null
+        présentateur?.détacherVue()
+        présentateur = null
         adaptateur = null
         liaison = null
         super.onDestroyView()

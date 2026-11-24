@@ -9,14 +9,14 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class PresentateurPublication(
+class PrésentateurPublication(
     private var vue: ContratPublication.Vue?,
     private val modèlePublication: ModèlePublication,
     private val répartiteurPrincipal: CoroutineDispatcher,
     private val répartiteurArrièrePlan: CoroutineDispatcher
-) : ContratPublication.Presentateur {
+) : ContratPublication.Présentateur {
 
-    private val portee =
+    private val portée =
         CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
     private var publicationEnCours = false
@@ -25,7 +25,7 @@ class PresentateurPublication(
      * Initialise les options du formulaire.
      */
     override fun demarrer() {
-        portee.launch {
+        portée.launch {
             val options = withContext(répartiteurArrièrePlan) {
                 modèlePublication.obtenirOptionsPublication()
             }
@@ -42,7 +42,7 @@ class PresentateurPublication(
         }
 
         if (modèlePublication.peutAjouterPhotos()) {
-            vue?.ouvrirSelecteurPhotos()
+            vue?.ouvrirSélecteurPhotos()
         } else {
             vue?.afficherLimitePhotos()
         }
@@ -51,14 +51,14 @@ class PresentateurPublication(
     /**
      * Transmet la sélection d'une photo au modèle.
      */
-    override fun selectionnerPhoto(nomPhoto: String) {
+    override fun sélectionnerPhoto(nomPhoto: String) {
         if (publicationEnCours) {
             return
         }
 
-        when (modèlePublication.selectionnerPhoto(nomPhoto)) {
-            RésultatSélectionPhoto.ACCEPTEE ->
-                vue?.afficherPhotoSelectionnee(nomPhoto)
+        when (modèlePublication.sélectionnerPhoto(nomPhoto)) {
+            RésultatSélectionPhoto.ACCEPTÉE ->
+                vue?.afficherPhotoSélectionnée(nomPhoto)
 
             RésultatSélectionPhoto.DOUBLON ->
                 vue?.afficherPhotoDoublon()
@@ -74,18 +74,18 @@ class PresentateurPublication(
     /**
      * Transmet la sélection de plusieurs photos au modèle.
      */
-    override fun selectionnerPhotos(photos: List<String>) {
+    override fun sélectionnerPhotos(photos: List<String>) {
         if (publicationEnCours) {
             return
         }
 
-        val resultats = modèlePublication.selectionnerPhotos(photos)
+        val résultats = modèlePublication.sélectionnerPhotos(photos)
 
-        if (RésultatSélectionPhoto.LIMITE_ATTEINTE in resultats) {
+        if (RésultatSélectionPhoto.LIMITE_ATTEINTE in résultats) {
             vue?.afficherLimitePhotos()
-        } else if (RésultatSélectionPhoto.DOUBLON in resultats) {
+        } else if (RésultatSélectionPhoto.DOUBLON in résultats) {
             vue?.afficherPhotoDoublon()
-        } else if (RésultatSélectionPhoto.INVALIDE in resultats) {
+        } else if (RésultatSélectionPhoto.INVALIDE in résultats) {
             vue?.afficherPhotoInvalide()
         }
     }
@@ -104,8 +104,8 @@ class PresentateurPublication(
     /**
      * Retourne les photos sélectionnées dans le modèle.
      */
-    override fun obtenirPhotosSelectionnees(): List<String> {
-        return modèlePublication.obtenirPhotosSelectionnees()
+    override fun obtenirPhotosSélectionnées(): List<String> {
+        return modèlePublication.obtenirPhotosSélectionnées()
     }
 
     /**
@@ -115,9 +115,9 @@ class PresentateurPublication(
         titre: String,
         description: String,
         prix: String,
-        categorie: String,
+        catégorie: String,
         taille: String,
-        etat: String,
+        état: String,
         marque: String,
         genre: String
     ) {
@@ -142,16 +142,16 @@ class PresentateurPublication(
 
         publicationEnCours = true
 
-        portee.launch {
+        portée.launch {
             try {
                 withContext(répartiteurArrièrePlan) {
                     modèlePublication.publierArticle(
                         titre = titre,
                         description = description,
                         prix = prix,
-                        categorie = categorie,
+                        catégorie = catégorie,
                         taille = taille,
-                        etat = etat,
+                        état = état,
                         marque = marque,
                         genre = genre
                     )
@@ -167,8 +167,8 @@ class PresentateurPublication(
     /**
      * Libère la référence à la vue.
      */
-    override fun detacherVue() {
-        portee.cancel()
+    override fun détacherVue() {
+        portée.cancel()
         vue = null
     }
 }

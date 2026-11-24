@@ -1,13 +1,22 @@
 package ca.videgrenier.présentation.modèle
 
-import ca.videgrenier.domaine.entité.OptionsPublication
 
 enum class RésultatSélectionPhoto {
-    ACCEPTEE,
+    ACCEPTÉE,
     DOUBLON,
     LIMITE_ATTEINTE,
     INVALIDE
 }
+
+/**
+ * Choix proposés dans les listes déroulantes de l'écran de publication.
+ */
+data class OptionsPublication(
+    val catégories: List<String>,
+    val tailles: List<String>,
+    val états: List<String>,
+    val genres: List<String>
+)
 
 interface ModèlePublication {
 
@@ -18,16 +27,16 @@ interface ModèlePublication {
     fun peutAjouterPhotos(): Boolean
 
     /** Ajoute une photo et retourne le résultat de la sélection. */
-    fun selectionnerPhoto(nomPhoto: String): RésultatSélectionPhoto
+    fun sélectionnerPhoto(nomPhoto: String): RésultatSélectionPhoto
 
     /** Ajoute plusieurs photos et retourne le résultat de chaque sélection. */
-    fun selectionnerPhotos(photos: List<String>): List<RésultatSélectionPhoto>
+    fun sélectionnerPhotos(photos: List<String>): List<RésultatSélectionPhoto>
 
     /** Supprime une photo sélectionnée. */
     fun supprimerPhoto(photo: String)
 
     /** Retourne les photos sélectionnées. */
-    fun obtenirPhotosSelectionnees(): List<String>
+    fun obtenirPhotosSélectionnées(): List<String>
 
     /** Valide les champs du formulaire et retourne les erreurs. */
     fun validerPublication(
@@ -41,9 +50,9 @@ interface ModèlePublication {
         titre: String,
         description: String,
         prix: String,
-        categorie: String,
+        catégorie: String,
         taille: String,
-        etat: String,
+        état: String,
         marque: String,
         genre: String
     )

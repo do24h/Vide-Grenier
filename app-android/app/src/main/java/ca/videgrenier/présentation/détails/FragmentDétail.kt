@@ -9,7 +9,6 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
-import ca.videgrenier.domaine.entité.ModèleArticleDétail
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.snackbar.Snackbar
 
@@ -21,15 +20,8 @@ class FragmentDétail :
     ContratDétail.Vue {
 
     private var liaison: FragmentDetailBinding? = null
-    private var presentateur: ContratDétail.Presentateur? = null
+    private var présentateur: ContratDétail.Présentateur? = null
 
-    companion object {
-
-        /**
-         * Clé de l'argument qui transporte l'identifiant de l'article à afficher.
-         */
-        const val CLE_IDENTIFIANT_ARTICLE = "articleId"
-    }
 
     /**
      * Relie la vue au présentateur, branche les boutons et démarre le chargement.
@@ -43,7 +35,7 @@ class FragmentDétail :
         val liaisonCreee = FragmentDetailBinding.bind(view)
         liaison = liaisonCreee
 
-        val presentateurCree =
+        val présentateurCréé =
             FabriqueDépendances.créerPrésentateurDétail(
                 vue = this,
                 messageArticleIntrouvable = getString(
@@ -72,35 +64,29 @@ class FragmentDétail :
                 )
             )
 
-        presentateur = presentateurCree
-        presentateurCree.attacherVue(this)
+        présentateur = présentateurCréé
+        présentateurCréé.attacherVue(this)
 
         liaisonCreee.boutonAcheter.setOnClickListener {
-            presentateurCree.basculerPanier()
+            présentateurCréé.basculerPanier()
         }
         liaisonCreee.iconeProfil.setOnClickListener {
             findNavController().navigate(R.id.action_global_profil)
         }
         liaisonCreee.boutonFavori.setOnClickListener {
-            presentateurCree.basculerFavori()
+            présentateurCréé.basculerFavori()
         }
         liaisonCreee.boutonContacter.setOnClickListener {
-            presentateurCree.contacterVendeur()
+            présentateurCréé.contacterVendeur()
         }
 
-        presentateurCree.demarrer()
+        présentateurCréé.demarrer()
     }
-
-    /**
-     * Retourne l'identifiant de l'article reçu en argument de l'écran.
-     */
-    public override fun obtenirIdentifiantArticleDemande(): Long =
-        requireArguments().getLong(CLE_IDENTIFIANT_ARTICLE)
 
     /**
      * Affiche les informations de l'article et l'état de ses boutons.
      */
-    public override fun afficherArticle(article: ModèleArticleDétail) {
+    public override fun afficherArticle(article: `ModèleDétailAffichage`) {
         liaison?.apply {
             titre.text = article.titre
             prix.text = article.prix
@@ -128,7 +114,7 @@ class FragmentDétail :
                     R.drawable.icone_coeur
                 }
             )
-            boutonFavori.contentDescription = article.libelleFavori
+            boutonFavori.contentDescription = article.libelléFavori
         }
 
         afficherPhoto(article.photoUri)
@@ -195,7 +181,7 @@ class FragmentDétail :
     /**
      * Ferme l'écran et revient à l'écran précédent.
      */
-    public override fun fermerEcran() {
+    public override fun fermerÉcran() {
         findNavController().popBackStack()
     }
 
@@ -203,8 +189,8 @@ class FragmentDétail :
      * Détache le présentateur et libère la liaison avec la vue.
      */
     public override fun onDestroyView() {
-        presentateur?.detacherVue()
-        presentateur = null
+        présentateur?.détacherVue()
+        présentateur = null
         liaison = null
         super.onDestroyView()
     }

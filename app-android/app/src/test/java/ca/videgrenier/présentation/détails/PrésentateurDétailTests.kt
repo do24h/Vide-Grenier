@@ -1,11 +1,10 @@
 package ca.videgrenier.présentation.détails
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.domaine.entité.ModèleArticleDétail
-import ca.videgrenier.présentation.modèle.ModèleDetail
+import ca.videgrenier.présentation.modèle.ModèleDétail
 import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.présentation.modèle.ModèlePanier
-import ca.videgrenier.présentation.modèle.ResultatArticle
+import ca.videgrenier.présentation.modèle.RésultatArticle
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,10 +34,7 @@ class PrésentateurDétailTests {
             contexte.présentateur.demarrer()
             contexte.exécuterTâches()
 
-            assertEquals(
-                listOf(42L),
-                contexte.modèleDetail.identifiantsDemandés
-            )
+            assertEquals(1, contexte.modèleDétail.nombreLectures)
             assertEquals(1, contexte.vue.articlesAffichés.size)
             assertEquals(
                 "T-shirt côtelé",
@@ -52,7 +48,7 @@ class PrésentateurDétailTests {
             )
             assertTrue(contexte.vue.messagesAffichés.isEmpty())
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -62,7 +58,7 @@ class PrésentateurDétailTests {
     fun `étant donné un article introuvable lorsque le détail démarre alors la vue affiche une erreur et ferme l'écran`() =
         runTest {
             val contexte = créerContexte()
-            contexte.modèleDetail.résultat = ResultatArticle.Introuvable
+            contexte.modèleDétail.résultat = RésultatArticle.Introuvable
 
             contexte.présentateur.demarrer()
             contexte.exécuterTâches()
@@ -73,12 +69,9 @@ class PrésentateurDétailTests {
             )
             assertEquals(1, contexte.vue.nombreFermetures)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
-            assertEquals(
-                listOf(42L),
-                contexte.modèleDetail.identifiantsDemandés
-            )
+            assertEquals(1, contexte.modèleDétail.nombreLectures)
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -99,10 +92,7 @@ class PrésentateurDétailTests {
             contexte.présentateur.basculerPanier()
             contexte.exécuterTâches()
 
-            assertEquals(
-                listOf(42L),
-                contexte.modèlePanier.identifiantsAjoutés
-            )
+            assertEquals(listOf("T-shirt côtelé"), contexte.modèlePanier.titresAjoutés)
             assertTrue(
                 contexte.vue.articlesAffichés.last().estDansPanier
             )
@@ -111,16 +101,13 @@ class PrésentateurDétailTests {
             contexte.présentateur.basculerPanier()
             contexte.exécuterTâches()
 
-            assertEquals(
-                listOf(42L),
-                contexte.modèlePanier.identifiantsRetirés
-            )
+            assertEquals(listOf("T-shirt côtelé"), contexte.modèlePanier.titresRetirés)
             assertFalse(
                 contexte.vue.articlesAffichés.last().estDansPanier
             )
             assertTrue(contexte.vue.messagesAffichés.isEmpty())
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -137,10 +124,7 @@ class PrésentateurDétailTests {
             contexte.présentateur.basculerFavori()
             contexte.exécuterTâches()
 
-            assertEquals(
-                listOf(42L),
-                contexte.modèleFavoris.identifiantsBasculés
-            )
+            assertEquals(listOf("T-shirt côtelé"), contexte.modèleFavoris.titresBasculés)
             assertEquals(2, contexte.vue.articlesAffichés.size)
             assertFalse(
                 contexte.vue.articlesAffichés.first().estFavori
@@ -150,10 +134,10 @@ class PrésentateurDétailTests {
             )
             assertEquals(
                 "Retirer des favoris",
-                contexte.vue.articlesAffichés.last().libelleFavori
+                contexte.vue.articlesAffichés.last().libelléFavori
             )
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -175,12 +159,9 @@ class PrésentateurDétailTests {
                 listOf("vendeur@example.com" to "T-shirt côtelé"),
                 contexte.vue.courrielsOuverts
             )
-            assertEquals(
-                listOf(42L, 42L),
-                contexte.modèleDetail.identifiantsDemandés
-            )
+            assertEquals(2, contexte.modèleDétail.nombreLectures)
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -194,41 +175,32 @@ class PrésentateurDétailTests {
             contexte.présentateur.demarrer()
 
             contexte.répartiteurPrincipal.exécuterTâches()
-            assertTrue(contexte.modèleDetail.identifiantsDemandés.isEmpty())
+            assertEquals(0, contexte.modèleDétail.nombreLectures)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurArrièrePlan.exécuterTâches()
-            assertEquals(
-                listOf(42L),
-                contexte.modèleDetail.identifiantsDemandés
-            )
+            assertEquals(1, contexte.modèleDétail.nombreLectures)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurPrincipal.exécuterTâches()
-            assertTrue(contexte.modèleFavoris.identifiantsLus.isEmpty())
+            assertTrue(contexte.modèleFavoris.titresLus.isEmpty())
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurArrièrePlan.exécuterTâches()
-            assertEquals(
-                listOf(42L),
-                contexte.modèleFavoris.identifiantsLus
-            )
+            assertEquals(listOf("T-shirt côtelé"), contexte.modèleFavoris.titresLus)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurPrincipal.exécuterTâches()
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurArrièrePlan.exécuterTâches()
-            assertEquals(
-                listOf(42L),
-                contexte.modèlePanier.identifiantsLus
-            )
+            assertEquals(1, contexte.modèlePanier.nombreLectures)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
             contexte.répartiteurPrincipal.exécuterTâches()
             assertEquals(1, contexte.vue.articlesAffichés.size)
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
         }
 
     /**
@@ -238,25 +210,22 @@ class PrésentateurDétailTests {
     fun `étant donné un chargement suspendu lorsque la vue est détachée alors aucun résultat ne lui est transmis`() =
         runTest {
             val contexte = créerContexte()
-            contexte.modèleDetail.attenteArticle = CompletableDeferred()
+            contexte.modèleDétail.attenteArticle = CompletableDeferred()
 
             contexte.présentateur.demarrer()
             contexte.répartiteurPrincipal.exécuterTâches()
             contexte.répartiteurArrièrePlan.exécuterTâches()
 
-            assertEquals(
-                listOf(42L),
-                contexte.modèleDetail.identifiantsDemandés
-            )
+            assertEquals(1, contexte.modèleDétail.nombreLectures)
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
 
-            contexte.présentateur.detacherVue()
+            contexte.présentateur.détacherVue()
             contexte.exécuterTâches()
 
             assertTrue(contexte.vue.articlesAffichés.isEmpty())
             assertTrue(contexte.vue.messagesAffichés.isEmpty())
             assertEquals(0, contexte.vue.nombreFermetures)
-            assertTrue(contexte.modèleDetail.lectureTerminée)
+            assertTrue(contexte.modèleDétail.lectureTerminée)
         }
 
     /**
@@ -267,10 +236,9 @@ class PrésentateurDétailTests {
         val répartiteurArrièrePlan = RépartiteurTest()
         val article = créerArticle()
         val vue = FausseVue(
-            répartiteurPrincipal = répartiteurPrincipal,
-            identifiantArticle = article.identifiant
+            répartiteurPrincipal = répartiteurPrincipal
         )
-        val modèleDetail = FauxModèleDetail(
+        val modèleDétail = FauxModèleDétail(
             répartiteurArrièrePlan = répartiteurArrièrePlan,
             article = article
         )
@@ -278,12 +246,11 @@ class PrésentateurDétailTests {
             répartiteurArrièrePlan = répartiteurArrièrePlan
         )
         val modèlePanier = FauxModèlePanier(
-            répartiteurArrièrePlan = répartiteurArrièrePlan,
-            article = article
+            répartiteurArrièrePlan = répartiteurArrièrePlan
         )
         val présentateur = PrésentateurDétail(
             vue = vue,
-            modeleDetail = modèleDetail,
+            modèleDétail = modèleDétail,
             modèleFavoris = modèleFavoris,
             modèlePanier = modèlePanier,
             répartiteurPrincipal = répartiteurPrincipal,
@@ -303,7 +270,7 @@ class PrésentateurDétailTests {
         return ContexteTest(
             présentateur = présentateur,
             vue = vue,
-            modèleDetail = modèleDetail,
+            modèleDétail = modèleDétail,
             modèleFavoris = modèleFavoris,
             modèlePanier = modèlePanier,
             répartiteurPrincipal = répartiteurPrincipal,
@@ -316,12 +283,11 @@ class PrésentateurDétailTests {
      */
     private fun créerArticle(): Article =
         Article(
-            identifiant = 42L,
             titre = "T-shirt côtelé",
             prix = 12.0,
             taille = "S",
-            categorie = "Hauts",
-            etat = "Très bon",
+            catégorie = "Hauts",
+            état = "Très bon",
             marque = "Simons",
             genre = "Femme",
             description = "T-shirt blanc",
@@ -336,7 +302,7 @@ class PrésentateurDétailTests {
     private data class ContexteTest(
         val présentateur: PrésentateurDétail,
         val vue: FausseVue,
-        val modèleDetail: FauxModèleDetail,
+        val modèleDétail: FauxModèleDétail,
         val modèleFavoris: FauxModèleFavoris,
         val modèlePanier: FauxModèlePanier,
         val répartiteurPrincipal: RépartiteurTest,
@@ -362,25 +328,18 @@ class PrésentateurDétailTests {
     }
 
     private class FausseVue(
-        private val répartiteurPrincipal: RépartiteurTest,
-        private val identifiantArticle: Long
+        private val répartiteurPrincipal: RépartiteurTest
     ) : ContratDétail.Vue {
 
-        val articlesAffichés = mutableListOf<ModèleArticleDétail>()
+        val articlesAffichés = mutableListOf<`ModèleDétailAffichage`>()
         val messagesAffichés = mutableListOf<String>()
         val courrielsOuverts = mutableListOf<Pair<String, String>>()
         var nombreFermetures = 0
 
         /**
-         * Retourne l'identifiant prévu pour le scénario.
-         */
-        override fun obtenirIdentifiantArticleDemande(): Long =
-            identifiantArticle
-
-        /**
          * Enregistre l'article reçu sur le répartiteur principal.
          */
-        override fun afficherArticle(article: ModèleArticleDétail) {
+        override fun afficherArticle(article: `ModèleDétailAffichage`) {
             assertTrue(répartiteurPrincipal.enExécution)
             articlesAffichés.add(article)
         }
@@ -407,30 +366,29 @@ class PrésentateurDétailTests {
         /**
          * Enregistre la fermeture demandée sur le répartiteur principal.
          */
-        override fun fermerEcran() {
+        override fun fermerÉcran() {
             assertTrue(répartiteurPrincipal.enExécution)
             nombreFermetures++
         }
     }
 
-    private class FauxModèleDetail(
+
+    private class FauxModèleDétail(
         private val répartiteurArrièrePlan: RépartiteurTest,
         private val article: Article
-    ) : ModèleDetail {
+    ) : ModèleDétail {
 
-        val identifiantsDemandés = mutableListOf<Long>()
-        var résultat: ResultatArticle = ResultatArticle.Trouve(article)
+        var nombreLectures = 0
+        var résultat: RésultatArticle = RésultatArticle.Trouve(article)
         var attenteArticle: CompletableDeferred<Unit>? = null
         var lectureTerminée = false
 
         /**
          * Retourne le résultat prévu et vérifie le répartiteur arrière-plan.
          */
-        override suspend fun obtenirArticle(
-            identifiant: Long
-        ): ResultatArticle {
+        override suspend fun obtenirArticle(): RésultatArticle {
             vérifierRépartiteurArrièrePlan()
-            identifiantsDemandés.add(identifiant)
+            nombreLectures++
 
             try {
                 attenteArticle?.await()
@@ -441,22 +399,10 @@ class PrésentateurDétailTests {
         }
 
         /**
-         * Signale qu'une vérification du favori ne devrait pas utiliser ce modèle.
+         * Signale qu'un choix d'article ne devrait pas venir de l'écran de détail.
          */
-        override suspend fun estFavori(identifiant: Long): Boolean =
-            throw AssertionError("Le Présentateur doit utiliser ModèleFavoris.")
-
-        /**
-         * Signale qu'un basculement de favori ne devrait pas utiliser ce modèle.
-         */
-        override suspend fun basculerFavori(identifiant: Long): Boolean =
-            throw AssertionError("Le Présentateur doit utiliser ModèleFavoris.")
-
-        /**
-         * Signale qu'un ajout au panier ne devrait pas utiliser ce modèle.
-         */
-        override suspend fun ajouterAuPanier(identifiant: Long) {
-            throw AssertionError("Le Présentateur doit utiliser ModèlePanier.")
+        override fun sélectionnerArticle(article: Article) {
+            throw AssertionError("Le détail ne choisit pas d'article.")
         }
 
         /**
@@ -475,33 +421,33 @@ class PrésentateurDétailTests {
         private val répartiteurArrièrePlan: RépartiteurTest
     ) : ModèleFavoris {
 
-        val identifiantsLus = mutableListOf<Long>()
-        val identifiantsBasculés = mutableListOf<Long>()
-        private val identifiantsFavoris = mutableSetOf<Long>()
+        val titresLus = mutableListOf<String>()
+        val titresBasculés = mutableListOf<String>()
+        private val favoris = mutableSetOf<Article>()
 
         /**
          * Indique si l'article figure dans les favoris.
          */
-        override suspend fun estFavori(identifiant: Long): Boolean {
+        override suspend fun estFavori(article: Article): Boolean {
             vérifierRépartiteurArrièrePlan()
-            identifiantsLus.add(identifiant)
-            return identifiant in identifiantsFavoris
+            titresLus.add(article.titre)
+            return article in favoris
         }
 
         /**
          * Bascule le favori et retourne son nouvel état.
          */
-        override suspend fun basculerFavori(identifiant: Long): Boolean {
+        override suspend fun basculerFavori(article: Article): Boolean {
             vérifierRépartiteurArrièrePlan()
-            identifiantsBasculés.add(identifiant)
+            titresBasculés.add(article.titre)
 
-            if (identifiant in identifiantsFavoris) {
-                identifiantsFavoris.remove(identifiant)
+            if (article in favoris) {
+                favoris.remove(article)
             } else {
-                identifiantsFavoris.add(identifiant)
+                favoris.add(article)
             }
 
-            return identifiant in identifiantsFavoris
+            return article in favoris
         }
 
         /**
@@ -513,7 +459,7 @@ class PrésentateurDétailTests {
         /**
          * Signale qu'un retrait direct ne devrait pas être demandé.
          */
-        override suspend fun retirerFavori(identifiant: Long) {
+        override suspend fun retirerFavori(article: Article) {
             throw AssertionError("Le retrait direct ne devrait pas être demandé.")
         }
 
@@ -536,36 +482,30 @@ class PrésentateurDétailTests {
     }
 
     private class FauxModèlePanier(
-        private val répartiteurArrièrePlan: RépartiteurTest,
-        private val article: Article
+        private val répartiteurArrièrePlan: RépartiteurTest
     ) : ModèlePanier {
 
-        val identifiantsAjoutés = mutableListOf<Long>()
-        val identifiantsRetirés = mutableListOf<Long>()
-        val identifiantsLus = mutableListOf<Long>()
+        val titresAjoutés = mutableListOf<String>()
+        val titresRetirés = mutableListOf<String>()
+        var nombreLectures = 0
         private val articlesDansPanier = mutableListOf<Article>()
 
         /**
          * Ajoute l'article au faux panier.
          */
-        override suspend fun ajouterAuPanier(identifiant: Long) {
+        override suspend fun ajouterAuPanier(article: Article) {
             vérifierRépartiteurArrièrePlan()
-            identifiantsAjoutés.add(identifiant)
-
-            if (article.identifiant == identifiant) {
-                articlesDansPanier.add(article)
-            }
+            titresAjoutés.add(article.titre)
+            articlesDansPanier.add(article)
         }
 
         /**
          * Retire l'article du faux panier.
          */
-        override suspend fun retirerDuPanier(identifiant: Long) {
+        override suspend fun retirerDuPanier(article: Article) {
             vérifierRépartiteurArrièrePlan()
-            identifiantsRetirés.add(identifiant)
-            articlesDansPanier.removeAll {
-                it.identifiant == identifiant
-            }
+            titresRetirés.add(article.titre)
+            articlesDansPanier.remove(article)
         }
 
         /**
@@ -573,7 +513,7 @@ class PrésentateurDétailTests {
          */
         override suspend fun listerPanier(): List<Article> {
             vérifierRépartiteurArrièrePlan()
-            identifiantsLus.add(article.identifiant)
+            nombreLectures++
             return articlesDansPanier.toList()
         }
 

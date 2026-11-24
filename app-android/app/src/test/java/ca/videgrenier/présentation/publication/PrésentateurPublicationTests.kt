@@ -6,7 +6,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.Mockito
-import ca.videgrenier.domaine.entité.OptionsPublication
+import ca.videgrenier.présentation.modèle.OptionsPublication
 import kotlinx.coroutines.test.TestCoroutineScheduler
 
 class PrésentateurPublicationTests {
@@ -23,7 +23,7 @@ class PrésentateurPublicationTests {
 
         Mockito.`when`(modèle.peutAjouterPhotos()).thenReturn(true)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
@@ -33,9 +33,9 @@ class PrésentateurPublicationTests {
         présentateur.demanderAjoutPhotos()
 
         Mockito.verify(modèle).peutAjouterPhotos()
-        Mockito.verify(vue).ouvrirSelecteurPhotos()
+        Mockito.verify(vue).ouvrirSélecteurPhotos()
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que la limite est affichée lorsque l'ajout est refusé. */
@@ -50,7 +50,7 @@ class PrésentateurPublicationTests {
 
         Mockito.`when`(modèle.peutAjouterPhotos()).thenReturn(false)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
@@ -61,9 +61,9 @@ class PrésentateurPublicationTests {
 
         Mockito.verify(modèle).peutAjouterPhotos()
         Mockito.verify(vue).afficherLimitePhotos()
-        Mockito.verify(vue, Mockito.never()).ouvrirSelecteurPhotos()
+        Mockito.verify(vue, Mockito.never()).ouvrirSélecteurPhotos()
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que la vue affiche une photo acceptée par le modèle. */
@@ -78,22 +78,22 @@ class PrésentateurPublicationTests {
 
         val photo = "photo1.jpg"
 
-        Mockito.`when`(modèle.selectionnerPhoto(photo))
-            .thenReturn(RésultatSélectionPhoto.ACCEPTEE)
+        Mockito.`when`(modèle.sélectionnerPhoto(photo))
+            .thenReturn(RésultatSélectionPhoto.ACCEPTÉE)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        présentateur.selectionnerPhoto(photo)
+        présentateur.sélectionnerPhoto(photo)
 
-        Mockito.verify(modèle).selectionnerPhoto(photo)
-        Mockito.verify(vue).afficherPhotoSelectionnee(photo)
+        Mockito.verify(modèle).sélectionnerPhoto(photo)
+        Mockito.verify(vue).afficherPhotoSélectionnée(photo)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que la vue signale une photo déjà sélectionnée. */
@@ -108,24 +108,24 @@ class PrésentateurPublicationTests {
 
         val photo = "photo1.jpg"
 
-        Mockito.`when`(modèle.selectionnerPhoto(photo))
+        Mockito.`when`(modèle.sélectionnerPhoto(photo))
             .thenReturn(RésultatSélectionPhoto.DOUBLON)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        présentateur.selectionnerPhoto(photo)
+        présentateur.sélectionnerPhoto(photo)
 
-        Mockito.verify(modèle).selectionnerPhoto(photo)
+        Mockito.verify(modèle).sélectionnerPhoto(photo)
         Mockito.verify(vue).afficherPhotoDoublon()
         Mockito.verify(vue, Mockito.never())
-            .afficherPhotoSelectionnee(photo)
+            .afficherPhotoSélectionnée(photo)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que la vue signale la limite de photos atteinte. */
@@ -140,24 +140,24 @@ class PrésentateurPublicationTests {
 
         val photo = "photo6.jpg"
 
-        Mockito.`when`(modèle.selectionnerPhoto(photo))
+        Mockito.`when`(modèle.sélectionnerPhoto(photo))
             .thenReturn(RésultatSélectionPhoto.LIMITE_ATTEINTE)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        présentateur.selectionnerPhoto(photo)
+        présentateur.sélectionnerPhoto(photo)
 
-        Mockito.verify(modèle).selectionnerPhoto(photo)
+        Mockito.verify(modèle).sélectionnerPhoto(photo)
         Mockito.verify(vue).afficherLimitePhotos()
         Mockito.verify(vue, Mockito.never())
-            .afficherPhotoSelectionnee(photo)
+            .afficherPhotoSélectionnée(photo)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que la vue signale une photo invalide. */
@@ -172,24 +172,24 @@ class PrésentateurPublicationTests {
 
         val photo = ""
 
-        Mockito.`when`(modèle.selectionnerPhoto(photo))
+        Mockito.`when`(modèle.sélectionnerPhoto(photo))
             .thenReturn(RésultatSélectionPhoto.INVALIDE)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        présentateur.selectionnerPhoto(photo)
+        présentateur.sélectionnerPhoto(photo)
 
-        Mockito.verify(modèle).selectionnerPhoto(photo)
+        Mockito.verify(modèle).sélectionnerPhoto(photo)
         Mockito.verify(vue).afficherPhotoInvalide()
         Mockito.verify(vue, Mockito.never())
-            .afficherPhotoSelectionnee(photo)
+            .afficherPhotoSélectionnée(photo)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie la transmission de plusieurs photos valides au modèle. */
@@ -204,27 +204,27 @@ class PrésentateurPublicationTests {
 
         val photos = listOf("photo1.jpg", "photo2.jpg")
 
-        Mockito.`when`(modèle.selectionnerPhotos(photos))
+        Mockito.`when`(modèle.sélectionnerPhotos(photos))
             .thenReturn(
                 listOf(
-                    RésultatSélectionPhoto.ACCEPTEE,
-                    RésultatSélectionPhoto.ACCEPTEE
+                    RésultatSélectionPhoto.ACCEPTÉE,
+                    RésultatSélectionPhoto.ACCEPTÉE
                 )
             )
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        présentateur.selectionnerPhotos(photos)
+        présentateur.sélectionnerPhotos(photos)
 
-        Mockito.verify(modèle).selectionnerPhotos(photos)
+        Mockito.verify(modèle).sélectionnerPhotos(photos)
         Mockito.verifyNoInteractions(vue)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie qu'une sélection vide ne provoque aucun affichage. */
@@ -239,22 +239,22 @@ class PrésentateurPublicationTests {
 
         val photos = emptyList<String>()
 
-        Mockito.`when`(modèle.selectionnerPhotos(photos))
+        Mockito.`when`(modèle.sélectionnerPhotos(photos))
             .thenReturn(emptyList())
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        présentateur.selectionnerPhotos(photos)
+        présentateur.sélectionnerPhotos(photos)
 
-        Mockito.verify(modèle).selectionnerPhotos(photos)
+        Mockito.verify(modèle).sélectionnerPhotos(photos)
         Mockito.verifyNoInteractions(vue)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que la limite de photos est prioritaire sur les autres erreurs. */
@@ -269,7 +269,7 @@ class PrésentateurPublicationTests {
 
         val photos = listOf("photo1.jpg", "photo6.jpg", "")
 
-        Mockito.`when`(modèle.selectionnerPhotos(photos))
+        Mockito.`when`(modèle.sélectionnerPhotos(photos))
             .thenReturn(
                 listOf(
                     RésultatSélectionPhoto.DOUBLON,
@@ -278,20 +278,20 @@ class PrésentateurPublicationTests {
                 )
             )
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        présentateur.selectionnerPhotos(photos)
+        présentateur.sélectionnerPhotos(photos)
 
-        Mockito.verify(modèle).selectionnerPhotos(photos)
+        Mockito.verify(modèle).sélectionnerPhotos(photos)
         Mockito.verify(vue).afficherLimitePhotos()
         Mockito.verifyNoMoreInteractions(vue)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que la vue signale les doublons lors d'une sélection multiple. */
@@ -306,28 +306,28 @@ class PrésentateurPublicationTests {
 
         val photos = listOf("photo1.jpg", "photo1.jpg")
 
-        Mockito.`when`(modèle.selectionnerPhotos(photos))
+        Mockito.`when`(modèle.sélectionnerPhotos(photos))
             .thenReturn(
                 listOf(
-                    RésultatSélectionPhoto.ACCEPTEE,
+                    RésultatSélectionPhoto.ACCEPTÉE,
                     RésultatSélectionPhoto.DOUBLON
                 )
             )
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        présentateur.selectionnerPhotos(photos)
+        présentateur.sélectionnerPhotos(photos)
 
-        Mockito.verify(modèle).selectionnerPhotos(photos)
+        Mockito.verify(modèle).sélectionnerPhotos(photos)
         Mockito.verify(vue).afficherPhotoDoublon()
         Mockito.verifyNoMoreInteractions(vue)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que la vue signale les photos invalides lors d'une sélection multiple. */
@@ -342,28 +342,28 @@ class PrésentateurPublicationTests {
 
         val photos = listOf("photo1.jpg", "")
 
-        Mockito.`when`(modèle.selectionnerPhotos(photos))
+        Mockito.`when`(modèle.sélectionnerPhotos(photos))
             .thenReturn(
                 listOf(
-                    RésultatSélectionPhoto.ACCEPTEE,
+                    RésultatSélectionPhoto.ACCEPTÉE,
                     RésultatSélectionPhoto.INVALIDE
                 )
             )
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        présentateur.selectionnerPhotos(photos)
+        présentateur.sélectionnerPhotos(photos)
 
-        Mockito.verify(modèle).selectionnerPhotos(photos)
+        Mockito.verify(modèle).sélectionnerPhotos(photos)
         Mockito.verify(vue).afficherPhotoInvalide()
         Mockito.verifyNoMoreInteractions(vue)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que la demande de suppression est transmise au modèle. */
@@ -378,7 +378,7 @@ class PrésentateurPublicationTests {
 
         val photo = "photo1.jpg"
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
@@ -390,7 +390,7 @@ class PrésentateurPublicationTests {
         Mockito.verify(modèle).supprimerPhoto(photo)
         Mockito.verifyNoInteractions(vue)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que le présentateur retourne les photos fournies par le modèle. */
@@ -405,22 +405,22 @@ class PrésentateurPublicationTests {
 
         val photos = listOf("photo1.jpg", "photo2.jpg")
 
-        Mockito.`when`(modèle.obtenirPhotosSelectionnees())
+        Mockito.`when`(modèle.obtenirPhotosSélectionnées())
             .thenReturn(photos)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        val photosObtenues = présentateur.obtenirPhotosSelectionnees()
+        val photosObtenues = présentateur.obtenirPhotosSélectionnées()
 
         org.junit.Assert.assertEquals(photos, photosObtenues)
-        Mockito.verify(modèle).obtenirPhotosSelectionnees()
+        Mockito.verify(modèle).obtenirPhotosSélectionnées()
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que le présentateur retourne une liste vide lorsqu'aucune photo n'est sélectionnée. */
@@ -433,22 +433,22 @@ class PrésentateurPublicationTests {
         val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
         val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
 
-        Mockito.`when`(modèle.obtenirPhotosSelectionnees())
+        Mockito.`when`(modèle.obtenirPhotosSélectionnées())
             .thenReturn(emptyList())
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        val photosObtenues = présentateur.obtenirPhotosSelectionnees()
+        val photosObtenues = présentateur.obtenirPhotosSélectionnées()
 
         org.junit.Assert.assertTrue(photosObtenues.isEmpty())
-        Mockito.verify(modèle).obtenirPhotosSelectionnees()
+        Mockito.verify(modèle).obtenirPhotosSélectionnées()
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie qu'une publication valide est enregistrée et que la vue retourne au catalogue. */
@@ -464,9 +464,9 @@ class PrésentateurPublicationTests {
         val titre = "Chandail"
         val description = "Chandail en bon état"
         val prix = "15"
-        val categorie = "Vêtements"
+        val catégorie = "Vêtements"
         val taille = "M"
-        val etat = "Bon état"
+        val état = "Bon état"
         val marque = "Nike"
         val genre = "Femme"
 
@@ -474,7 +474,7 @@ class PrésentateurPublicationTests {
             modèle.validerPublication(titre, description, prix)
         ).thenReturn(emptyMap())
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
@@ -485,9 +485,9 @@ class PrésentateurPublicationTests {
             titre,
             description,
             prix,
-            categorie,
+            catégorie,
             taille,
-            etat,
+            état,
             marque,
             genre
         )
@@ -506,16 +506,16 @@ class PrésentateurPublicationTests {
             titre,
             description,
             prix,
-            categorie,
+            catégorie,
             taille,
-            etat,
+            état,
             marque,
             genre
         )
 
         Mockito.verify(vue).retournerAuCatalogue()
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que les erreurs de validation sont affichées sans enregistrer la publication. */
@@ -539,7 +539,7 @@ class PrésentateurPublicationTests {
             modèle.validerPublication("", "", "0")
         ).thenReturn(erreurs)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
@@ -569,7 +569,7 @@ class PrésentateurPublicationTests {
         Mockito.verifyNoMoreInteractions(modèle)
         Mockito.verify(vue, Mockito.never()).retournerAuCatalogue()
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie qu'une deuxième demande de publication est ignorée pendant un enregistrement. */
@@ -585,9 +585,9 @@ class PrésentateurPublicationTests {
         val titre = "Chandail"
         val description = "Chandail en bon état"
         val prix = "15"
-        val categorie = "Vêtements"
+        val catégorie = "Vêtements"
         val taille = "M"
-        val etat = "Bon état"
+        val état = "Bon état"
         val marque = "Nike"
         val genre = "Femme"
 
@@ -595,7 +595,7 @@ class PrésentateurPublicationTests {
             modèle.validerPublication(titre, description, prix)
         ).thenReturn(emptyMap())
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
@@ -607,9 +607,9 @@ class PrésentateurPublicationTests {
                 titre,
                 description,
                 prix,
-                categorie,
+                catégorie,
                 taille,
-                etat,
+                état,
                 marque,
                 genre
             )
@@ -621,9 +621,9 @@ class PrésentateurPublicationTests {
             titre,
             description,
             prix,
-            categorie,
+            catégorie,
             taille,
-            etat,
+            état,
             marque,
             genre
         )
@@ -634,7 +634,7 @@ class PrésentateurPublicationTests {
         Mockito.verify(vue, Mockito.times(1)).effacerErreurs()
         Mockito.verify(vue, Mockito.times(1)).retournerAuCatalogue()
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie qu'une publication est ignorée lorsque la vue est détachée. */
@@ -647,14 +647,14 @@ class PrésentateurPublicationTests {
         val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
         val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
             répartiteurArrièrePlan
         )
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
 
         présentateur.publier(
             "Chandail",
@@ -684,16 +684,16 @@ class PrésentateurPublicationTests {
         val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
 
         val options = OptionsPublication(
-            categories = listOf("Chandails", "Pantalons"),
+            catégories = listOf("Chandails", "Pantalons"),
             tailles = listOf("S", "M", "L"),
-            etats = listOf("Neuf", "Bon état"),
+            états = listOf("Neuf", "Bon état"),
             genres = listOf("Femme", "Homme")
         )
 
         Mockito.`when`(modèle.obtenirOptionsPublication())
             .thenReturn(options)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
@@ -707,7 +707,7 @@ class PrésentateurPublicationTests {
         Mockito.verify(modèle).obtenirOptionsPublication()
         Mockito.verify(vue).afficherOptions(options)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que la vue reçoit les options même lorsque les listes sont vides. */
@@ -721,16 +721,16 @@ class PrésentateurPublicationTests {
         val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
 
         val options = OptionsPublication(
-            categories = emptyList(),
+            catégories = emptyList(),
             tailles = emptyList(),
-            etats = emptyList(),
+            états = emptyList(),
             genres = emptyList()
         )
 
         Mockito.`when`(modèle.obtenirOptionsPublication())
             .thenReturn(options)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
@@ -744,7 +744,7 @@ class PrésentateurPublicationTests {
         Mockito.verify(modèle).obtenirOptionsPublication()
         Mockito.verify(vue).afficherOptions(options)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que le chargement utilise le répartiteur arrière-plan et que l'affichage utilise le répartiteur principal. */
@@ -761,16 +761,16 @@ class PrésentateurPublicationTests {
         val répartiteurArrièrePlan = StandardTestDispatcher(planificateurArrièrePlan)
 
         val options = OptionsPublication(
-            categories = listOf("Chandails"),
+            catégories = listOf("Chandails"),
             tailles = listOf("M"),
-            etats = listOf("Bon état"),
+            états = listOf("Bon état"),
             genres = listOf("Femme")
         )
 
         Mockito.`when`(modèle.obtenirOptionsPublication())
             .thenReturn(options)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
@@ -796,7 +796,7 @@ class PrésentateurPublicationTests {
 
         Mockito.verify(vue).afficherOptions(options)
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
     }
 
     /** Vérifie que le détachement annule le chargement des options avant leur récupération. */
@@ -812,7 +812,7 @@ class PrésentateurPublicationTests {
         val répartiteurPrincipal = StandardTestDispatcher(planificateurPrincipal)
         val répartiteurArrièrePlan = StandardTestDispatcher(planificateurArrièrePlan)
 
-        val présentateur = PresentateurPublication(
+        val présentateur = PrésentateurPublication(
             vue,
             modèle,
             répartiteurPrincipal,
@@ -823,7 +823,7 @@ class PrésentateurPublicationTests {
 
         planificateurPrincipal.runCurrent()
 
-        présentateur.detacherVue()
+        présentateur.détacherVue()
 
         planificateurArrièrePlan.runCurrent()
         planificateurPrincipal.runCurrent()

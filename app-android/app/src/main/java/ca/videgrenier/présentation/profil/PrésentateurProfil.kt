@@ -14,7 +14,7 @@ class PrésentateurProfil(
     private val modèleProfil: ModèleProfil,
     private val répartiteurPrincipal: CoroutineDispatcher,
     private val répartiteurArrièrePlan: CoroutineDispatcher
-) : ContratProfil.Presentateur {
+) : ContratProfil.Présentateur {
 
     private val portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
@@ -60,7 +60,7 @@ class PrésentateurProfil(
     }
 
     /** Annule les tâches en cours et libère la référence à la vue. */
-    public override fun detacherVue() {
+    public override fun détacherVue() {
         portée.cancel()
         vue = null
     }

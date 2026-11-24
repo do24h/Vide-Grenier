@@ -6,18 +6,18 @@ import ca.videgrenier.sourceDeDonnées.SourceDonnées
 /**
  * Applique les règles du panier aux articles fournis par la source de données.
  */
-class ModelePanierStandard(
+class ModèlePanierStandard(
     private val sourceDonnées: SourceDonnées
 ) : ModèlePanier {
 
     /** Ajoute l'article au panier. */
-    public override suspend fun ajouterAuPanier(identifiant: Long) {
-        sourceDonnées.ajouterAuPanier(identifiant)
+    public override suspend fun ajouterAuPanier(article: Article) {
+        sourceDonnées.ajouterAuPanier(article)
     }
 
     /** Retire l'article du panier s'il y figure. */
-    public override suspend fun retirerDuPanier(identifiant: Long) {
-        sourceDonnées.retirerDuPanier(identifiant)
+    public override suspend fun retirerDuPanier(article: Article) {
+        sourceDonnées.retirerDuPanier(article)
     }
 
     /** Retourne les articles du panier. */

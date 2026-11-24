@@ -22,7 +22,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
-import ca.videgrenier.domaine.entité.OptionsPublication
+import ca.videgrenier.présentation.modèle.OptionsPublication
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.textfield.TextInputLayout
 import java.util.Locale
@@ -30,13 +30,13 @@ import java.util.Locale
 class FragmentPublication : Fragment(R.layout.fragment_publication),
     ContratPublication.Vue {
 
-    private lateinit var presentateur: ContratPublication.Presentateur
-    private lateinit var couleurNormaleEtatPhotos: ColorStateList
+    private lateinit var présentateur: ContratPublication.Présentateur
+    private lateinit var couleurNormaleÉtatPhotos: ColorStateList
 
     private val choisirPhotos = registerForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(5)
     ) { uris: List<Uri> ->
-        if (uris.isNotEmpty() && ::presentateur.isInitialized && view != null) {
+        if (uris.isNotEmpty() && ::présentateur.isInitialized && view != null) {
             val photosAccessibles = uris.filter { uri ->
                 try {
                     requireContext().contentResolver
@@ -52,7 +52,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             }
 
             if (photosAccessibles.isNotEmpty()) {
-                presentateur.selectionnerPhotos(
+                présentateur.sélectionnerPhotos(
                     photosAccessibles.map { it.toString() }
                 )
                 actualiserPhotos()
@@ -79,10 +79,10 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             setLocale(Locale.FRENCH)
         }
 
-        val contexteFrancais = requireContext()
+        val contexteFrançais = requireContext()
             .createConfigurationContext(configuration)
 
-        return contexteFrancais.resources
+        return contexteFrançais.resources
             .getStringArray(tableau)
             .getOrElse(position - 1) { "" }
     }
@@ -93,16 +93,16 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        couleurNormaleEtatPhotos = view
+        couleurNormaleÉtatPhotos = view
             .findViewById<TextView>(R.id.etatPhotos)
             .textColors
 
-        presentateur = FabriqueDépendances.créerPrésentateurPublication(this)
+        présentateur = FabriqueDépendances.créerPrésentateurPublication(this)
 
-        presentateur.demarrer()
+        présentateur.demarrer()
 
         view.findViewById<View>(R.id.photos).setOnClickListener {
-            presentateur.demanderAjoutPhotos()
+            présentateur.demanderAjoutPhotos()
         }
 
         view.findViewById<View>(R.id.iconeProfil).setOnClickListener {
@@ -119,7 +119,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             val prix = view.findViewById<EditText>(R.id.prix)
                 .text.toString()
 
-            val categorie = obtenirValeurPublication(
+            val catégorie = obtenirValeurPublication(
                 view.findViewById(R.id.categorie),
                 R.array.publication_categories
             )
@@ -129,7 +129,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
                 R.array.publication_tailles
             )
 
-            val etat = obtenirValeurPublication(
+            val état = obtenirValeurPublication(
                 view.findViewById(R.id.etat),
                 R.array.publication_etats
             )
@@ -142,13 +142,13 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
                 R.array.publication_genres
             )
 
-            presentateur.publier(
+            présentateur.publier(
                 titre,
                 description,
                 prix,
-                categorie,
+                catégorie,
                 taille,
-                etat,
+                état,
                 marque,
                 genre
             )
@@ -158,7 +158,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     /**
      * Ouvre le sélecteur de photos.
      */
-    override fun ouvrirSelecteurPhotos() {
+    override fun ouvrirSélecteurPhotos() {
         choisirPhotos.launch(
             PickVisualMediaRequest(
                 ActivityResultContracts.PickVisualMedia.ImageOnly
@@ -313,7 +313,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     /**
      * Actualise les photos après une sélection.
      */
-    override fun afficherPhotoSelectionnee(nomPhoto: String) {
+    override fun afficherPhotoSélectionnée(nomPhoto: String) {
         actualiserPhotos()
     }
 
@@ -323,7 +323,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     fun actualiserPhotos() {
 
         val vue = view ?: return
-        val photos = presentateur.obtenirPhotosSelectionnees()
+        val photos = présentateur.obtenirPhotosSélectionnées()
         val cadrePhotos = vue.findViewById<View>(R.id.photos)
 
         val hauteurDp = if (photos.isEmpty()) 120 else 240
@@ -341,7 +341,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
         val etatPhotos =
             vue.findViewById<TextView>(R.id.etatPhotos)
 
-        etatPhotos.setTextColor(couleurNormaleEtatPhotos)
+        etatPhotos.setTextColor(couleurNormaleÉtatPhotos)
 
         val conteneur =
             vue.findViewById<LinearLayout>(R.id.photosVignettes)
@@ -369,20 +369,20 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
 
         photos.forEachIndexed { indice, photo ->
 
-            val densite = resources.displayMetrics.density
-            val largeur = (90 * densite).toInt()
-            val hauteur = (90 * densite).toInt()
+            val densité = resources.displayMetrics.density
+            val largeur = (90 * densité).toInt()
+            val hauteur = (90 * densité).toInt()
 
             val cadre = FrameLayout(requireContext())
 
-            val parametresCadre = LinearLayout.LayoutParams(
+            val paramètresCadre = LinearLayout.LayoutParams(
                 largeur,
                 hauteur
             ).apply {
-                marginEnd = (8 * densite).toInt()
+                marginEnd = (8 * densité).toInt()
             }
 
-            cadre.layoutParams = parametresCadre
+            cadre.layoutParams = paramètresCadre
 
             val image = ImageView(requireContext()).apply {
                 layoutParams = FrameLayout.LayoutParams(
@@ -428,13 +428,13 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
                 )
 
                 layoutParams = FrameLayout.LayoutParams(
-                    (32 * densite).toInt(),
-                    (32 * densite).toInt(),
+                    (32 * densité).toInt(),
+                    (32 * densité).toInt(),
                     Gravity.TOP or Gravity.END
                 )
 
                 setOnClickListener {
-                    presentateur.supprimerPhoto(photo)
+                    présentateur.supprimerPhoto(photo)
                     actualiserPhotos()
                 }
             }
@@ -457,8 +457,8 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
      * Libère le Présentateur.
      */
     override fun onDestroyView() {
-        if (::presentateur.isInitialized) {
-            presentateur.detacherVue()
+        if (::présentateur.isInitialized) {
+            présentateur.détacherVue()
         }
         super.onDestroyView()
     }

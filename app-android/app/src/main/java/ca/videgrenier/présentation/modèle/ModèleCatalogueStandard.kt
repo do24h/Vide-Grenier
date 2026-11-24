@@ -7,7 +7,7 @@ import ca.videgrenier.sourceDeDonnées.SourceDonnées
  * Applique les règles du catalogue aux articles fournis par la source de données.
  */
 class ModèleCatalogueStandard(
-    private val sourceDonnees: SourceDonnées
+    private val sourceDonnées: SourceDonnées
 ) : ModèleCatalogue {
 
     private val ordreTailles = listOf("XS", "S", "M", "L", "XL")
@@ -17,44 +17,40 @@ class ModèleCatalogueStandard(
      * chacun avec son état de favori et de baisse de prix.
      */
     public override suspend fun listerArticles(
-        critere: CritereClassement?,
+        critère: CritèreClassement?,
         ordrePrix: OrdrePrix?
     ): List<ArticleCatalogue> {
-        val articles = sourceDonnees.listerArticles(false)
+        val articles = sourceDonnées.listerArticles(false)
 
-        val comparateurCritere: Comparator<Article> = when (critere) {
-            CritereClassement.CATEGORIE -> compareBy<Article> { it.categorie }
-            CritereClassement.TAILLE -> compareBy<Article> {
+        val comparateurCritère: Comparator<Article> = when (critère) {
+            CritèreClassement.CATÉGORIE -> compareBy<Article> { it.catégorie }
+            CritèreClassement.TAILLE -> compareBy<Article> {
                 val position = ordreTailles.indexOf(it.taille)
                 if (position == -1) ordreTailles.size else position
             }
-            CritereClassement.MARQUE -> compareBy<Article> { it.marque }
-            CritereClassement.GENRE -> compareBy<Article> { it.genre }
+            CritèreClassement.MARQUE -> compareBy<Article> { it.marque }
+            CritèreClassement.GENRE -> compareBy<Article> { it.genre }
             null -> compareBy<Article> { 0 }
         }
 
         val comparateurPrix: Comparator<Article> = when (ordrePrix) {
             OrdrePrix.CROISSANT -> compareBy<Article> { it.prix }
-            OrdrePrix.DECROISSANT -> compareByDescending<Article> { it.prix }
+            OrdrePrix.DÉCROISSANT -> compareByDescending<Article> { it.prix }
             null -> compareBy<Article> { 0 }
         }
 
-        val identifiantsFavoris = sourceDonnees.listerFavoris()
-            .map { it.identifiant }
-            .toSet()
+        val favoris = sourceDonnées.listerFavoris().toSet()
 
-        val identifiantsPanier = sourceDonnees.listerPanier()
-            .map { it.identifiant }
-            .toSet()
+        val articlesDuPanier = sourceDonnées.listerPanier().toSet()
 
         return articles
-            .sortedWith(comparateurCritere.then(comparateurPrix))
+            .sortedWith(comparateurCritère.then(comparateurPrix))
             .map { article ->
                 ArticleCatalogue(
                     article = article,
-                    estFavori = article.identifiant in identifiantsFavoris,
+                    estFavori = article in favoris,
                     aBaisseDePrix = aBaisseDePrix(article),
-                    estDansPanier = article.identifiant in identifiantsPanier
+                    estDansPanier = article in articlesDuPanier
                 )
             }
     }
@@ -63,6 +59,6 @@ class ModèleCatalogueStandard(
      * Indique si le prix de l'article a diminué.
      */
     public override fun aBaisseDePrix(article: Article): Boolean =
-        article.prixPrecedent != null && article.prixPrecedent > article.prix
+        article.prixPrécédent != null && article.prixPrécédent > article.prix
 
 }

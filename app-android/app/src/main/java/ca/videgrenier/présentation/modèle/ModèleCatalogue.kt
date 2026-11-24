@@ -5,8 +5,8 @@ import ca.videgrenier.domaine.entité.Article
 /**
  * Critère servant à classer les articles du catalogue.
  */
-enum class CritereClassement {
-    CATEGORIE,
+enum class CritèreClassement {
+    CATÉGORIE,
     TAILLE,
     MARQUE,
     GENRE
@@ -17,7 +17,7 @@ enum class CritereClassement {
  */
 enum class OrdrePrix {
     CROISSANT,
-    DECROISSANT
+    DÉCROISSANT
 }
 
 /**
@@ -41,7 +41,7 @@ interface ModèleCatalogue {
      * chacun avec son état de favori et de baisse de prix.
      */
     suspend fun listerArticles(
-        critere: CritereClassement? = null,
+        critère: CritèreClassement? = null,
         ordrePrix: OrdrePrix? = null
     ): List<ArticleCatalogue>
 

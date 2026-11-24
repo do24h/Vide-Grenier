@@ -10,40 +10,46 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ca.videgrenier.présentation.modèle.CritereClassement
+import ca.videgrenier.présentation.modèle.CritèreClassement
+import ca.videgrenier.présentation.modèle.ArticleCatalogue
+import ca.videgrenier.présentation.modèle.ModèleDétail
 
 class PrésentateurCatalogue(
     private var vue: ContratCatalogue.Vue?,
     private val modèleCatalogue: ModèleCatalogue,
     private val modèleFavoris: ModèleFavoris,
     private val modèlePanier: ModèlePanier,
+    private val modèleDétail: ModèleDétail,
     private val répartiteurPrincipal: CoroutineDispatcher,
     private val répartiteurArrièrePlan: CoroutineDispatcher
-) : ContratCatalogue.Presentateur {
+) : ContratCatalogue.Présentateur {
 
     private val portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
-    private var critereActif: CritereClassement? = null
+    private var critèreActif: CritèreClassement? = null
 
     private var ordrePrixActif: OrdrePrix? = null
+
+    private var articlesAffichés: List<ArticleCatalogue> = emptyList()
 
     /** Charge les articles en arrière-plan selon le classement choisi, puis les affiche. */
     public override fun chargerArticles() {
         portée.launch {
             val articles = withContext(répartiteurArrièrePlan) {
                 modèleCatalogue.listerArticles(
-                    critere = critereActif,
+                    critère = critèreActif,
                     ordrePrix = ordrePrixActif
                 )
             }
+            articlesAffichés = articles
             vue?.afficherArticles(articles)
-            vue?.afficherClassementActif(critereActif != null || ordrePrixActif != null)
+            vue?.afficherClassementActif(critèreActif != null || ordrePrixActif != null)
         }
     }
 
     /** Retient le critère de classement choisi, puis recharge les articles. */
-    public override fun classerPar(critere: CritereClassement) {
-        critereActif = critere
+    public override fun classerPar(critère: CritèreClassement) {
+        critèreActif = critère
         chargerArticles()
     }
 
@@ -55,14 +61,16 @@ class PrésentateurCatalogue(
 
     /** Oublie le classement et le tri des prix, puis recharge les articles. */
     public override fun reinitialiserClassement() {
-        critereActif = null
+        critèreActif = null
         ordrePrixActif = null
         chargerArticles()
     }
 
-    /** Demande à la vue d'ouvrir le détail de l'article choisi. */
-    public override fun choisirArticle(identifiant: Long) {
-        vue?.ouvrirDetailArticle(identifiant)
+    /** Retient l'article affiché à cette position, puis demande à la vue d'ouvrir son détail. */
+    public override fun choisirArticle(position: Int) {
+        val article = articlesAffichés.getOrNull(position)?.article ?: return
+        modèleDétail.sélectionnerArticle(article)
+        vue?.ouvrirDétailArticle()
     }
 
     /** Demande à la vue d'ouvrir l'écran Profil. */
@@ -70,28 +78,30 @@ class PrésentateurCatalogue(
         vue?.ouvrirProfil()
     }
 
-    /** Ajoute ou retire le favori en arrière-plan, puis actualise le catalogue. */
-    public override fun basculerFavori(identifiant: Long) {
+    /** Ajoute ou retire le favori de l'article à cette position, puis actualise le catalogue. */
+    public override fun basculerFavori(position: Int) {
+        val article = articlesAffichés.getOrNull(position)?.article ?: return
         portée.launch {
             withContext(répartiteurArrièrePlan) {
-                modèleFavoris.basculerFavori(identifiant)
+                modèleFavoris.basculerFavori(article)
             }
             chargerArticles()
         }
     }
 
-    /** Ajoute l'article au panier en arrière-plan, puis actualise le catalogue. */
-    public override fun ajouterAuPanier(identifiant: Long) {
+    /** Ajoute l'article à cette position au panier, puis actualise le catalogue. */
+    public override fun ajouterAuPanier(position: Int) {
+        val article = articlesAffichés.getOrNull(position)?.article ?: return
         portée.launch {
             withContext(répartiteurArrièrePlan) {
-                modèlePanier.ajouterAuPanier(identifiant)
+                modèlePanier.ajouterAuPanier(article)
             }
             chargerArticles()
         }
     }
 
     /** Annule les tâches en cours et libère la référence à la vue. */
-    public override fun detacherVue() {
+    public override fun détacherVue() {
         portée.cancel()
         vue = null
     }

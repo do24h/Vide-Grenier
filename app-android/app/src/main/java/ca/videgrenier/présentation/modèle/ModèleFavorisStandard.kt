@@ -11,27 +11,26 @@ class ModèleFavorisStandard(
     private val verrouFavoris = Mutex()
 
     /** Indique si l’article figure dans les favoris. */
-    public override suspend fun estFavori(identifiant: Long): Boolean =
-        sourceDonnées.estFavori(identifiant)
+    public override suspend fun estFavori(article: Article): Boolean =
+        sourceDonnées.estFavori(article)
 
     /** Inverse l’état du favori et retourne son nouvel état. */
-    public override suspend fun basculerFavori(identifiant: Long): Boolean =
-        verrouFavoris.withLock { sourceDonnées.basculerFavori(identifiant) }
-
+    public override suspend fun basculerFavori(article: Article): Boolean =
+        verrouFavoris.withLock { sourceDonnées.basculerFavori(article) }
     /** Retourne les articles favoris. */
     public override suspend fun listerFavoris(): List<Article> =
         sourceDonnées.listerFavoris()
 
     /** Retire l’article des favoris s’il y figure. */
-    public override suspend fun retirerFavori(identifiant: Long) {
+    public override suspend fun retirerFavori(article: Article) {
         verrouFavoris.withLock {
-            if (sourceDonnées.estFavori(identifiant)) {
-                sourceDonnées.basculerFavori(identifiant)
+            if (sourceDonnées.estFavori(article)) {
+                sourceDonnées.basculerFavori(article)
             }
         }
     }
 
     /** Indique si le prix actuel est inférieur au prix précédent. */
     public override fun aBaisseDePrix(article: Article): Boolean =
-        article.prixPrecedent?.let { prixPrécédent -> prixPrécédent > article.prix } ?: false
+        article.prixPrécédent?.let { prixPrécédent -> prixPrécédent > article.prix } ?: false
 }

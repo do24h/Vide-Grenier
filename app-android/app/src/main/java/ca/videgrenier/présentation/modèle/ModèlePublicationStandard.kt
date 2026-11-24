@@ -1,33 +1,35 @@
 package ca.videgrenier.présentation.modèle
 
-import ca.videgrenier.domaine.entité.OptionsPublication
-import ca.videgrenier.domaine.entité.Publication
+import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 
 class ModèlePublicationStandard(
-    private val sourceDonnées: SourceDonnées
+    private val sourceDonnées: SourceDonnées,
+    private val optionsPublication: OptionsPublication,
+    private val marqueParDéfaut: String,
+    private val nomVendeur: String
 ) : ModèlePublication {
 
-    private val photosSelectionnees = mutableListOf<String>()
+    private val photosSélectionnées = mutableListOf<String>()
     private val nombreMaximumPhotos = 5
 
     /** Retourne les options disponibles pour la publication. */
     override suspend fun obtenirOptionsPublication(): OptionsPublication {
-        return sourceDonnées.obtenirOptionsPublication()
+        return optionsPublication
     }
 
     /** Indique si de nouvelles photos peuvent être ajoutées. */
     override fun peutAjouterPhotos(): Boolean {
-        return photosSelectionnees.size < nombreMaximumPhotos
+        return photosSélectionnées.size < nombreMaximumPhotos
     }
 
     /** Ajoute une photo et retourne le résultat de la sélection. */
-    override fun selectionnerPhoto(nomPhoto: String): RésultatSélectionPhoto {
+    override fun sélectionnerPhoto(nomPhoto: String): RésultatSélectionPhoto {
         if (nomPhoto.isBlank()) {
             return RésultatSélectionPhoto.INVALIDE
         }
 
-        if (nomPhoto in photosSelectionnees) {
+        if (nomPhoto in photosSélectionnées) {
             return RésultatSélectionPhoto.DOUBLON
         }
 
@@ -35,28 +37,28 @@ class ModèlePublicationStandard(
             return RésultatSélectionPhoto.LIMITE_ATTEINTE
         }
 
-        photosSelectionnees.add(nomPhoto)
+        photosSélectionnées.add(nomPhoto)
 
-        return RésultatSélectionPhoto.ACCEPTEE
+        return RésultatSélectionPhoto.ACCEPTÉE
     }
 
     /** Ajoute plusieurs photos et retourne le résultat de chaque sélection. */
-    override fun selectionnerPhotos(
+    override fun sélectionnerPhotos(
         photos: List<String>
     ): List<RésultatSélectionPhoto> {
         return photos.map { photo ->
-            selectionnerPhoto(photo)
+            sélectionnerPhoto(photo)
         }
     }
 
     /** Supprime une photo sélectionnée. */
     override fun supprimerPhoto(photo: String) {
-        photosSelectionnees.remove(photo)
+        photosSélectionnées.remove(photo)
     }
 
     /** Retourne les photos sélectionnées. */
-    override fun obtenirPhotosSelectionnees(): List<String> {
-        return photosSelectionnees.toList()
+    override fun obtenirPhotosSélectionnées(): List<String> {
+        return photosSélectionnées.toList()
     }
 
     /** Valide les champs du formulaire et retourne les erreurs. */
@@ -75,33 +77,33 @@ class ModèlePublicationStandard(
             erreurs["description"] = "publication_erreur_description"
         }
 
-        val prixNumerique = prix.trim()
+        val prixNumérique = prix.trim()
             .replace(',', '.')
             .toDoubleOrNull()
 
         if (
-            prixNumerique == null ||
-            !prixNumerique.isFinite() ||
-            prixNumerique <= 0
+            prixNumérique == null ||
+            !prixNumérique.isFinite() ||
+            prixNumérique <= 0
         ) {
             erreurs["prix"] = "publication_erreur_prix"
         }
 
-        if (photosSelectionnees.isEmpty()) {
+        if (photosSélectionnées.isEmpty()) {
             erreurs["photos"] = "publication_erreur_photos"
         }
 
         return erreurs
     }
 
-    /** Crée et enregistre une publication valide. */
+    /** Construit l'article à partir du formulaire valide, puis l'enregistre */
     override suspend fun publierArticle(
         titre: String,
         description: String,
         prix: String,
-        categorie: String,
+        catégorie: String,
         taille: String,
-        etat: String,
+        état: String,
         marque: String,
         genre: String
     ) {
@@ -109,23 +111,28 @@ class ModèlePublicationStandard(
             validerPublication(titre, description, prix).isEmpty()
         )
 
-        val prixNumerique = prix.trim()
+        val prixNumérique = prix.trim()
             .replace(',', '.')
             .toDouble()
 
-        val publication = Publication(
+        val article = Article(
             titre = titre.trim(),
-            description = description.trim(),
-            prix = prixNumerique,
-            categorie = categorie,
+            prix = prixNumérique,
             taille = taille,
-            etat = etat,
-            marque = marque.trim(),
+            catégorie = catégorie,
+            état = état,
+            marque = marque.trim().ifBlank { marqueParDéfaut },
             genre = genre,
-            photoUri = photosSelectionnees.firstOrNull(),
-            photosUri = photosSelectionnees.toList()
+            description = description.trim(),
+            vendeur = nomVendeur,
+            quartier = "Rosemont · La Petite-Patrie",
+            largeurCm = 45,
+            longueurCm = 60,
+            prixLivraison = 5.0,
+            photoUri = photosSélectionnées.firstOrNull(),
+            photosUri = photosSélectionnées.toList()
         )
 
-        sourceDonnées.publierArticle(publication)
+        sourceDonnées.publierArticle(article)
     }
 }

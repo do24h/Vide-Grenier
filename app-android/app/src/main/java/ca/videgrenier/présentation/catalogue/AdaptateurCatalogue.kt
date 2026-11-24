@@ -12,7 +12,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 
 class AdaptateurCatalogue(
-    private val presentateur: ContratCatalogue.Presentateur
+    private val présentateur: ContratCatalogue.Présentateur
 ) : RecyclerView.Adapter<AdaptateurCatalogue.SupportArticle>() {
 
     private var articles: List<ArticleCatalogue> = emptyList()
@@ -135,15 +135,15 @@ class AdaptateurCatalogue(
             boutonPanier.isEnabled = !articleCatalogue.estDansPanier
 
             carteArticle.setOnClickListener {
-                presentateur.choisirArticle(article.identifiant)
+                présentateur.choisirArticle(holder.bindingAdapterPosition)
             }
 
             boutonFavori.setOnClickListener {
-                presentateur.basculerFavori(article.identifiant)
+                présentateur.basculerFavori(holder.bindingAdapterPosition)
             }
 
             boutonPanier.setOnClickListener {
-                presentateur.ajouterAuPanier(article.identifiant)
+                présentateur.ajouterAuPanier(holder.bindingAdapterPosition)
             }
         }
     }

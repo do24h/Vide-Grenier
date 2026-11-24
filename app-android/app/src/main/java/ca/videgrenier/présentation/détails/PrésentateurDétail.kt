@@ -1,11 +1,10 @@
 package ca.videgrenier.présentation.détails
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.domaine.entité.ModèleArticleDétail
-import ca.videgrenier.présentation.modèle.ModèleDetail
+import ca.videgrenier.présentation.modèle.ModèleDétail
 import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.présentation.modèle.ModèlePanier
-import ca.videgrenier.présentation.modèle.ResultatArticle
+import ca.videgrenier.présentation.modèle.RésultatArticle
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -19,7 +18,7 @@ import java.util.Locale
  */
 class PrésentateurDétail(
     private var vue: ContratDétail.Vue?,
-    private val modeleDetail: ModèleDetail,
+    private val modèleDétail: ModèleDétail,
     private val modèleFavoris: ModèleFavoris,
     private val modèlePanier: ModèlePanier,
     private val répartiteurPrincipal: CoroutineDispatcher,
@@ -32,12 +31,12 @@ class PrésentateurDétail(
     private val texteRetirerFavori: String,
     private val texteAjouterFavori: String,
     private val formatPrix: String
-) : ContratDétail.Presentateur {
+) : ContratDétail.Présentateur {
 
     private var portée =
         CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
-    private var identifiantArticle = 0L
+    private var articleCourant: Article? = null
 
     /**
      * Associe la vue au présentateur et renouvelle sa portée de tâches.
@@ -49,12 +48,11 @@ class PrésentateurDétail(
     }
 
     /**
-     * Récupère l'identifiant demandé et charge l'article.
-     */
+     * Charge l'article choisi dans l'écran précédent.
+    */
     public override fun demarrer() {
-        val vueActuelle = vue ?: return
-        identifiantArticle = vueActuelle.obtenirIdentifiantArticleDemande()
-        afficherArticleCourant()
+    if (vue == null) return
+    afficherArticleCourant()
     }
 
     /**
@@ -70,19 +68,20 @@ class PrésentateurDétail(
      * Charge l'article en arrière-plan, puis demande à la vue de l'afficher.
      */
     public suspend fun afficherArticleCourantEnCours() {
-        val resultat = withContext(répartiteurArrièrePlan) {
-            modeleDetail.obtenirArticle(identifiantArticle)
+        val résultat = withContext(répartiteurArrièrePlan) {
+            modèleDétail.obtenirArticle()
         }
 
-        when (resultat) {
-            is ResultatArticle.Trouve -> {
-                val détail = construireDetail(resultat.article)
+        when (résultat) {
+            is RésultatArticle.Trouve -> {
+                articleCourant = résultat.article
+                val détail = construireDétail(résultat.article)
                 vue?.afficherArticle(détail)
             }
 
-            ResultatArticle.Introuvable -> {
+            RésultatArticle.Introuvable -> {
                 vue?.afficherMessage(messageArticleIntrouvable)
-                vue?.fermerEcran()
+                vue?.fermerÉcran()
             }
         }
     }
@@ -90,27 +89,25 @@ class PrésentateurDétail(
     /**
      * Transforme un article en informations prêtes à afficher.
      */
-    public suspend fun construireDetail(
+    public suspend fun construireDétail(
         article: Article
-    ): ModèleArticleDétail {
+    ): `ModèleDétailAffichage` {
         val estFavori = withContext(répartiteurArrièrePlan) {
-            modèleFavoris.estFavori(article.identifiant)
+            modèleFavoris.estFavori(article)
         }
 
         val estDansPanier = withContext(répartiteurArrièrePlan) {
-            modèlePanier.listerPanier().any {
-                it.identifiant == article.identifiant
-            }
+            article in modèlePanier.listerPanier()
         }
 
-        return ModèleArticleDétail(
+        return `ModèleDétailAffichage`(
             titre = article.titre,
             prix = formaterPrix(article.prix),
             attributs = String.format(
                 Locale.getDefault(),
                 formatAttributs,
                 article.taille,
-                article.etat,
+                article.état,
                 article.genre,
                 article.marque
             ),
@@ -133,7 +130,7 @@ class PrésentateurDétail(
                 article.vendeur
             ),
             estFavori = estFavori,
-            libelleFavori = if (estFavori) {
+            libelléFavori = if (estFavori) {
                 texteRetirerFavori
             } else {
                 texteAjouterFavori
@@ -153,18 +150,17 @@ class PrésentateurDétail(
      * Ajoute l'article courant au panier ou l'en retire, puis actualise l'écran.
      */
     public override fun basculerPanier() {
+        val article = articleCourant ?: return
         portée.launch {
             val estDansPanier = withContext(répartiteurArrièrePlan) {
-                modèlePanier.listerPanier().any {
-                    it.identifiant == identifiantArticle
-                }
+                article in modèlePanier.listerPanier()
             }
 
             withContext(répartiteurArrièrePlan) {
                 if (estDansPanier) {
-                    modèlePanier.retirerDuPanier(identifiantArticle)
+                    modèlePanier.retirerDuPanier(article)
                 } else {
-                    modèlePanier.ajouterAuPanier(identifiantArticle)
+                    modèlePanier.ajouterAuPanier(article)
                 }
             }
 
@@ -173,12 +169,13 @@ class PrésentateurDétail(
     }
 
     /**
-     * Ajoute ou retire le favori, puis recharge le détail.
+     * Ajoute ou retire le favori de l'article courant, puis recharge le détail.
      */
     public override fun basculerFavori() {
+        val article = articleCourant ?: return
         portée.launch {
             withContext(répartiteurArrièrePlan) {
-                modèleFavoris.basculerFavori(identifiantArticle)
+                modèleFavoris.basculerFavori(article)
             }
 
             afficherArticleCourantEnCours()
@@ -190,14 +187,14 @@ class PrésentateurDétail(
      */
     public override fun contacterVendeur() {
         portée.launch {
-            val resultat = withContext(répartiteurArrièrePlan) {
-                modeleDetail.obtenirArticle(identifiantArticle)
+            val résultat = withContext(répartiteurArrièrePlan) {
+                modèleDétail.obtenirArticle()
             }
 
-            if (resultat is ResultatArticle.Trouve) {
+            if (résultat is RésultatArticle.Trouve) {
                 vue?.ouvrirCourrielVendeur(
-                    resultat.article.courrielVendeur,
-                    resultat.article.titre
+                    résultat.article.courrielVendeur,
+                    résultat.article.titre
                 )
             }
         }
@@ -206,7 +203,7 @@ class PrésentateurDétail(
     /**
      * Annule les tâches en cours et libère la référence à la vue.
      */
-    public override fun detacherVue() {
+    public override fun détacherVue() {
         portée.cancel()
         vue = null
     }

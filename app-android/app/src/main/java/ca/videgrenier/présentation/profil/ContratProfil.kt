@@ -45,7 +45,7 @@ interface ContratProfil {
         fun ouvrirParametres()
     }
 
-    interface Presentateur {
+    interface Présentateur {
 
         /**
          * Charge le profil de l'utilisateur connecté et l'envoie à la vue.
@@ -80,6 +80,6 @@ interface ContratProfil {
         /**
          * Annule les tâches en cours et libère la référence à la vue.
          */
-        fun detacherVue()
+        fun détacherVue()
     }
 }

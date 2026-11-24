@@ -1,7 +1,7 @@
 package ca.videgrenier.présentation.catalogue
 
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
-import ca.videgrenier.présentation.modèle.CritereClassement
+import ca.videgrenier.présentation.modèle.CritèreClassement
 import ca.videgrenier.présentation.modèle.OrdrePrix
 
 /**
@@ -19,7 +19,7 @@ interface ContratCatalogue {
         /**
          * Ouvre l'écran de détail de l'article choisi.
          */
-        fun ouvrirDetailArticle(identifiant: Long)
+        fun ouvrirDétailArticle()
 
         /**
          * Indique si un classement ou un tri des prix est actif.
@@ -33,7 +33,7 @@ interface ContratCatalogue {
         fun ouvrirProfil()
     }
 
-    interface Presentateur {
+    interface Présentateur {
 
         /**
          * Charge les articles depuis le modèle partagé et les envoie à la vue.
@@ -43,7 +43,7 @@ interface ContratCatalogue {
         /**
          * Classe les articles selon le critère choisi, en gardant l'ordre des prix choisi.
          */
-        fun classerPar(critere: CritereClassement)
+        fun classerPar(critère: CritèreClassement)
 
         /**
          * Trie les prix dans l'ordre choisi, en gardant le critère de classement choisi.
@@ -56,9 +56,9 @@ interface ContratCatalogue {
         fun reinitialiserClassement()
 
         /**
-         * Demande à la vue d'ouvrir le détail de l'article choisi.
+         * Demande à la vue d'ouvrir le détail de l'article affiché à cette position.
          */
-        fun choisirArticle(identifiant: Long)
+        fun choisirArticle(position: Int)
 
 
         /**
@@ -67,18 +67,18 @@ interface ContratCatalogue {
         fun choisirProfil()
 
         /**
-         * Ajoute l'article aux favoris, ou l'en retire s'il y est déjà.
+         * Ajoute aux favoris l'article affiché à cette position, ou l'en retire s'il y est déjà.
          */
-        fun basculerFavori(identifiant: Long)
+        fun basculerFavori(position: Int)
 
         /**
-         * Ajoute l'article au panier, puis actualise le catalogue.
+         * Ajoute au panier l'article affiché à cette position, puis actualise le catalogue.
          */
-        fun ajouterAuPanier(identifiant: Long)
+        fun ajouterAuPanier(position: Int)
 
         /**
          * Libère la référence à la vue quand l'écran est détruit.
          */
-        fun detacherVue()
+        fun détacherVue()
     }
 }
