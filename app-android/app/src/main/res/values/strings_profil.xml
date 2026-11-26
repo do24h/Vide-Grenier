@@ -11,8 +11,6 @@
     <string name="profil_mode_vacances">Mode vacances</string>
     <string name="profil_mode_vacances_active">Activé</string>
     <string name="profil_mode_vacances_desactive">Désactivé</string>
-    <string name="profil_parametres">Paramètres</string>
-    <string name="profil_langue">Langue : %1$s</string>
     <string name="profil_ouvrir">Ouvrir %1$s</string>
     <string name="profil_retour">Retour</string>
     <string name="profil_erreur_chargement">Impossible de charger ton profil. Réessaie plus tard.</string>
