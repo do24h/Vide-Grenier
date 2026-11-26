@@ -20,4 +20,5 @@
     <string name="catalogue_prix_croissant">Precio ascendente</string>
     <string name="catalogue_prix_decroissant">Precio descendente</string>
     <string name="catalogue_reinitialiser">Restablecer</string>
+    <string name="catalogue_description_ancien_prix">Precio anterior: %1$s</string>
 </resources>

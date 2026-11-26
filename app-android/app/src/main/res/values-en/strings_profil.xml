@@ -16,5 +16,4 @@
     <string name="profil_ouvrir">Open %1$s</string>
     <string name="profil_retour">Back</string>
     <string name="profil_erreur_chargement">Your profile couldn\'t be loaded. Please try again later.</string>
-    <string name="catalogue_description_ancien_prix">Precio anterior: %1$s</string>
 </resources>
