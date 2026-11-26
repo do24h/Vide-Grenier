@@ -116,16 +116,6 @@ class TestPrésentateurProfil {
         environnement.présentateur.détacherVue()
     }
 
-    /** Vérifie que le choix des paramètres les ouvre. */
-    @Test
-    fun `étant donné le profil lorsque l'on choisit les paramètres alors la vue ouvre les paramètres`() = runTest {
-        val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
-
-        environnement.présentateur.traiterSélectionParamètres()
-
-        assertEquals(listOf("paramètres"), environnement.vue.écransOuverts)
-        environnement.présentateur.détacherVue()
-    }
 
     /** Vérifie qu'aucune tâche n'appelle la vue après son détachement, ni pour le profil ni pour une erreur. */
     @Test
@@ -205,10 +195,6 @@ class FausseVueProfil : ContratProfil.Vue {
         écransOuverts.add("mode vacances")
     }
 
-    /** Retient l'ouverture des paramètres. */
-    public override fun ouvrirParamètres() {
-        écransOuverts.add("paramètres")
-    }
 }
 
 /**
