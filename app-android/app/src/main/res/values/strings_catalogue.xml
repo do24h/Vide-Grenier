@@ -22,4 +22,9 @@
     <string name="catalogue_prix_decroissant">Prix décroissant</string>
     <string name="catalogue_reinitialiser">Réinitialiser</string>
     <string name="catalogue_description_ancien_prix">Ancien prix : %1$s</string>
+    <string name="catalogue_filtrer_par">Filtrer par</string>
+    <string name="catalogue_valeur_filtre">%1$s (%2$d)</string>
+    <string name="catalogue_filtre_actif">%1$s : %2$s</string>
+    <string name="catalogue_retirer_filtre">Retirer le filtre %1$s</string>
+    <string name="catalogue_aucun_article">Aucun article ne correspond à ces filtres.</string>
 </resources>
