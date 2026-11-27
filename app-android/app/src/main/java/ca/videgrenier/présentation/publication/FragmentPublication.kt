@@ -59,7 +59,6 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
         }
     }
 
-
     /**
      * Initialise le formulaire et les événements.
      */
@@ -215,7 +214,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
      */
     override fun afficherErreur(champ: String, message: String) {
 
-        val messageAffiche = when (message) {
+        val messageAffiché = when (message) {
             "publication_erreur_titre" ->
                 getString(R.string.publication_erreur_titre)
 
@@ -231,46 +230,55 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             "publication_erreur_selection" ->
                 getString(R.string.publication_erreur_selection)
 
+            "publication_erreur_marque" ->
+                getString(R.string.publication_erreur_marque)
+
             else -> return
         }
 
         when (champ) {
             "titre" -> requireView()
                 .findViewById<TextInputLayout>(R.id.champTitre)
-                .error = messageAffiche
+                .error = messageAffiché
 
             "description" -> requireView()
                 .findViewById<TextInputLayout>(R.id.champDescription)
-                .error = messageAffiche
+                .error = messageAffiché
 
             "prix" -> requireView()
                 .findViewById<TextInputLayout>(R.id.champPrix)
-                .error = messageAffiche
+                .error = messageAffiché
+
+            "marque" -> requireView()
+                .findViewById<TextInputLayout>(R.id.champMarque)
+                .error = messageAffiché
 
             "photos" -> {
-                val etatPhotos = requireView()
+                val étatPhotos = requireView()
                     .findViewById<TextView>(R.id.etatPhotos)
 
                 val couleurErreur = requireView()
                     .findViewById<TextInputLayout>(R.id.champTitre)
                     .errorCurrentTextColors
 
-                etatPhotos.setTextColor(couleurErreur)
-                etatPhotos.text = messageAffiche
-                etatPhotos.visibility = View.VISIBLE
+                étatPhotos.setTextColor(couleurErreur)
+                étatPhotos.text = messageAffiché
+                étatPhotos.visibility = View.VISIBLE
             }
 
-
             "catégorie", "taille", "état", "genre" -> {
-                val idListe = when (champ) {
-                    "catégorie" -> R.id.categorie
-                    "taille" -> R.id.taille
-                    "état" -> R.id.etat
-                    else -> R.id.genre
+                val identifiantErreur = when (champ) {
+                    "catégorie" -> R.id.erreurCategorie
+                    "taille" -> R.id.erreurTaille
+                    "état" -> R.id.erreurEtat
+                    else -> R.id.erreurGenre
                 }
 
-                val listeDéroulante = requireView().findViewById<Spinner>(idListe)
-                (listeDéroulante.selectedView as? TextView)?.error = messageAffiche
+                val messageErreur = requireView()
+                    .findViewById<TextView>(identifiantErreur)
+
+                messageErreur.text = messageAffiché
+                messageErreur.visibility = View.VISIBLE
             }
         }
     }
@@ -287,6 +295,24 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
 
         requireView()
             .findViewById<TextInputLayout>(R.id.champPrix).error = null
+
+        requireView()
+            .findViewById<TextInputLayout>(R.id.champMarque).error = null
+
+        val identifiantsErreurs = listOf(
+            R.id.erreurCategorie,
+            R.id.erreurTaille,
+            R.id.erreurEtat,
+            R.id.erreurGenre
+        )
+
+        identifiantsErreurs.forEach { identifiantErreur ->
+            val messageErreur = requireView()
+                .findViewById<TextView>(identifiantErreur)
+
+            messageErreur.text = ""
+            messageErreur.visibility = View.GONE
+        }
 
         actualiserPhotos()
     }

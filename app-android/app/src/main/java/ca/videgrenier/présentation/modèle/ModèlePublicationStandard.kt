@@ -10,7 +10,6 @@ import ca.videgrenier.domaine.entité.État
 class ModèlePublicationStandard(
     private val sourceDonnées: SourceDonnées,
     private val optionsPublication: OptionsPublication,
-    private val marqueParDéfaut: String,
     private val nomVendeur: String
 ) : ModèlePublication {
 
@@ -69,7 +68,8 @@ class ModèlePublicationStandard(
     override fun validerPublication(
         titre: String,
         description: String,
-        prix: String
+        prix: String,
+        marque: String
     ): Map<String, String> {
         val erreurs = mutableMapOf<String, String>()
 
@@ -81,15 +81,9 @@ class ModèlePublicationStandard(
             erreurs["description"] = "publication_erreur_description"
         }
 
-        val prixNumérique = prix.trim()
-            .replace(',', '.')
-            .toDoubleOrNull()
+        val prixNumérique = prix.trim().replace(',', '.').toDoubleOrNull()
 
-        if (
-            prixNumérique == null ||
-            !prixNumérique.isFinite() ||
-            prixNumérique <= 0
-        ) {
+        if (prixNumérique == null || !prixNumérique.isFinite() || prixNumérique <= 0) {
             erreurs["prix"] = "publication_erreur_prix"
         }
 
@@ -97,9 +91,12 @@ class ModèlePublicationStandard(
             erreurs["photos"] = "publication_erreur_photos"
         }
 
+        if (marque.isBlank()) {
+            erreurs["marque"] = "publication_erreur_marque"
+        }
+
         return erreurs
     }
-
 
     /** Vérifie qu'une valeur a été choisie dans chaque liste et retourne les erreurs. */
     override fun validerSélections(
@@ -141,7 +138,7 @@ class ModèlePublicationStandard(
         genre: Genre
     ) {
         require(
-            validerPublication(titre, description, prix).isEmpty()
+            validerPublication(titre, description, prix, marque).isEmpty()
         )
 
         val prixNumérique = prix.trim()
@@ -154,7 +151,7 @@ class ModèlePublicationStandard(
             taille = taille,
             catégorie = catégorie,
             état = état,
-            marque = marque.trim().ifBlank { marqueParDéfaut },
+            marque = marque.trim(),
             genre = genre,
             description = description.trim(),
             vendeur = nomVendeur,

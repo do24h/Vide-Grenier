@@ -482,7 +482,16 @@ class PrésentateurPublicationTests {
             .thenReturn(créerOptions())
 
         Mockito.`when`(
-            modèle.validerPublication(titre, description, prix)
+            modèle.validerPublication(titre, description, prix, marque)
+        ).thenReturn(emptyMap())
+
+        Mockito.`when`(
+            modèle.validerSélections(
+                Catégorie.HAUTS,
+                Taille.M,
+                État.BON,
+                Genre.FEMME
+            )
         ).thenReturn(emptyMap())
 
         val présentateur = PrésentateurPublication(
@@ -501,7 +510,8 @@ class PrésentateurPublicationTests {
 
         Mockito.verify(vue).effacerErreurs()
 
-        Mockito.verify(modèle).validerPublication(titre, description, prix)
+        Mockito.verify(modèle)
+            .validerPublication(titre, description, prix, marque)
 
         Mockito.verify(modèle).validerSélections(
             Catégorie.HAUTS,
@@ -540,7 +550,8 @@ class PrésentateurPublicationTests {
             "titre" to "publication_erreur_titre",
             "description" to "publication_erreur_description",
             "prix" to "publication_erreur_prix",
-            "photos" to "publication_erreur_photos"
+            "photos" to "publication_erreur_photos",
+            "marque" to "publication_erreur_marque"
         )
 
         val erreursSélections = mapOf(
@@ -551,7 +562,7 @@ class PrésentateurPublicationTests {
         )
 
         Mockito.`when`(
-            modèle.validerPublication("", "", "0")
+            modèle.validerPublication("", "", "0", "")
         ).thenReturn(erreursChamps)
 
         Mockito.`when`(
@@ -570,7 +581,7 @@ class PrésentateurPublicationTests {
         testScheduler.advanceUntilIdle()
 
         Mockito.verify(vue).effacerErreurs()
-        Mockito.verify(modèle).validerPublication("", "", "0")
+        Mockito.verify(modèle).validerPublication("", "", "0", "")
         Mockito.verify(modèle).validerSélections(null, null, null, null)
 
         (erreursChamps + erreursSélections).forEach { (champ, message) ->
@@ -578,6 +589,81 @@ class PrésentateurPublicationTests {
         }
 
         Mockito.verifyNoMoreInteractions(modèle)
+        Mockito.verify(vue, Mockito.never()).retournerAuCatalogue()
+
+        présentateur.détacherVue()
+    }
+
+    /** Vérifie qu'une marque manquante empêche la publication et provoque l'affichage d'une erreur. */
+    @Test
+    fun `étant donné une marque manquante lorsque le présentateur publie alors la vue affiche une erreur de marque`() = runTest {
+
+        val vue = Mockito.mock(ContratPublication.Vue::class.java)
+        val modèle = Mockito.mock(ModèlePublication::class.java)
+
+        val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
+        val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
+
+        val titre = "Chandail"
+        val description = "Chandail en bon état"
+        val prix = "15"
+        val marque = ""
+
+        val options = créerOptions()
+
+        Mockito.`when`(modèle.obtenirOptionsPublication())
+            .thenReturn(options)
+
+        Mockito.`when`(
+            modèle.validerPublication(titre, description, prix, marque)
+        ).thenReturn(
+            mapOf("marque" to "publication_erreur_marque")
+        )
+
+        Mockito.`when`(
+            modèle.validerSélections(
+                Catégorie.HAUTS,
+                Taille.M,
+                État.BON,
+                Genre.FEMME
+            )
+        ).thenReturn(emptyMap())
+
+        val présentateur = PrésentateurPublication(
+            vue,
+            modèle,
+            répartiteurPrincipal,
+            répartiteurArrièrePlan
+        )
+
+        présentateur.demarrer()
+        testScheduler.advanceUntilIdle()
+
+        présentateur.publier(titre, description, prix, 0, 2, 2, marque, 0)
+
+        testScheduler.advanceUntilIdle()
+
+        Mockito.verify(modèle).obtenirOptionsPublication()
+
+        Mockito.verify(modèle)
+            .validerPublication(titre, description, prix, marque)
+
+        Mockito.verify(modèle).validerSélections(
+            Catégorie.HAUTS,
+            Taille.M,
+            État.BON,
+            Genre.FEMME
+        )
+
+        Mockito.verify(vue).effacerErreurs()
+
+        Mockito.verify(vue).afficherErreur(
+            "marque",
+            "publication_erreur_marque"
+        )
+
+        Mockito.verifyNoMoreInteractions(modèle)
+
         Mockito.verify(vue, Mockito.never()).retournerAuCatalogue()
 
         présentateur.détacherVue()
@@ -602,7 +688,16 @@ class PrésentateurPublicationTests {
             .thenReturn(créerOptions())
 
         Mockito.`when`(
-            modèle.validerPublication(titre, description, prix)
+            modèle.validerPublication(titre, description, prix, marque)
+        ).thenReturn(emptyMap())
+
+        Mockito.`when`(
+            modèle.validerSélections(
+                Catégorie.HAUTS,
+                Taille.M,
+                État.BON,
+                Genre.FEMME
+            )
         ).thenReturn(emptyMap())
 
         val présentateur = PrésentateurPublication(
@@ -633,7 +728,7 @@ class PrésentateurPublicationTests {
         )
 
         Mockito.verify(modèle, Mockito.times(1))
-            .validerPublication(titre, description, prix)
+            .validerPublication(titre, description, prix, marque)
 
         Mockito.verify(vue, Mockito.times(1)).effacerErreurs()
         Mockito.verify(vue, Mockito.times(1)).retournerAuCatalogue()
@@ -660,7 +755,16 @@ class PrésentateurPublicationTests {
 
         présentateur.détacherVue()
 
-        présentateur.publier("Chandail", "Chandail en bon état", "15", 0, 2, 2, "Nike", 0)
+        présentateur.publier(
+            "Chandail",
+            "Chandail en bon état",
+            "15",
+            0,
+            2,
+            2,
+            "Nike",
+            0
+        )
 
         testScheduler.advanceUntilIdle()
 

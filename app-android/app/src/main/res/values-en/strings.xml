@@ -79,6 +79,7 @@
     <string name="publication_marque_par_defaut">No brand</string>
     <string name="publication_vendeur_actuel">You</string>
     <string name="publication_erreur_selection">Please choose a value.</string>
+    <string name="publication_erreur_marque">Brand is required.</string>
 
     <string-array name="articles_fictifs_titres">
         <item>Ribbed T-shirt</item>
