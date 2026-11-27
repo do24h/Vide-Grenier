@@ -104,9 +104,11 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
     public override fun ouvrirMesAnnonces() = Unit
 
     /**
-     * Ouvrira l'écran Mon porte-monnaie ; la destination est ajoutée par la tâche de navigation.
+     * Ouvre l'écran Mon porte-monnaie.
      */
-    public override fun ouvrirPorteMonnaie() = Unit
+    public override fun ouvrirPorteMonnaie() {
+        findNavController().navigate(R.id.action_profil_to_porte_monnaie)
+    }
 
     /**
      * Ouvrira l'écran Mes ventes et achats ; la destination est ajoutée par la tâche de navigation.

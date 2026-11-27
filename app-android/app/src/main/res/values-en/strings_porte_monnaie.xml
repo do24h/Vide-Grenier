@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="porte_monnaie_titre">My wallet</string>
+    <string name="porte_monnaie_retour">Back</string>
+    <string name="porte_monnaie_disponible">Available balance</string>
+    <string name="porte_monnaie_en_attente">Pending</string>
+    <string name="porte_monnaie_description_information">What is the pending amount?</string>
+    <string name="porte_monnaie_explication_en_attente">The pending amount comes from your sales that the buyer has not confirmed yet. It moves to your available balance as soon as the buyer confirms receipt.</string>
+    <string name="porte_monnaie_transferer">Transfer</string>
+    <string name="porte_monnaie_acheter">Buy</string>
+    <string name="porte_monnaie_historique">History</string>
+    <string name="porte_monnaie_aucun_mouvement">No transactions yet.</string>
+    <string name="porte_monnaie_erreur_chargement">Your wallet could not be loaded.</string>
+    <string name="porte_monnaie_montant">$%1$s</string>
+    <string name="porte_monnaie_montant_positif">+$%1$s</string>
+    <string name="porte_monnaie_montant_negatif">−$%1$s</string>
+</resources>
