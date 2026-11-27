@@ -4,14 +4,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentProfilBinding
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
-import android.content.Intent
-import android.os.Build
-import android.provider.Settings
 import java.text.NumberFormat
 
 /**
@@ -38,13 +34,12 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
         liaisonCreee.lignePorteMonnaie.setOnClickListener { présentateurCréé.traiterSélectionPorteMonnaie() }
         liaisonCreee.ligneVentesAchats.setOnClickListener { présentateurCréé.traiterSélectionVentesAchats() }
         liaisonCreee.ligneModeVacances.setOnClickListener { présentateurCréé.traiterSélectionModeVacances() }
-        liaisonCreee.ligneParametres.setOnClickListener { présentateurCréé.traiterSélectionParamètres() }
 
         présentateurCréé.traiterDémarrage()
     }
 
     /**
-     * Affiche le prénom, la photo ou l'initiale, le solde, l'état du mode vacances et la langue.
+     * Affiche le prénom, la photo ou l'initiale, le solde et l'état du mode vacances.
      */
     public override fun afficherProfil(profil: ProfilUtilisateur) {
         val liaisonActuelle = liaison ?: return
@@ -81,10 +76,6 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
                 }
             )
 
-            langueProfil.text = getString(
-                R.string.profil_langue,
-                langue.getDisplayLanguage(langue).replaceFirstChar { it.uppercase(langue) }
-            )
         }
     }
 
@@ -118,20 +109,6 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
      */
     public override fun ouvrirModeVacances() = Unit
 
-    /**
-     * Ouvre le réglage de langue de l'application dans Android, ou le réglage de langue du téléphone avant Android 13.
-     */
-    public override fun ouvrirParamètres() {
-        val intention = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Intent(
-                Settings.ACTION_APP_LOCALE_SETTINGS,
-                Uri.fromParts("package", requireContext().packageName, null)
-            )
-        } else {
-            Intent(Settings.ACTION_LOCALE_SETTINGS)
-        }
-        startActivity(intention)
-    }
     /**
      * Libère le Présentateur et la liaison avec la vue.
      */
