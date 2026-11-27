@@ -5,10 +5,12 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Assert.fail
 import org.junit.Test
 import org.mockito.Mockito
 import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.domaine.entité.BrouillonPublication
 import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
@@ -23,15 +25,17 @@ class ModèlePublicationTests {
         genres = emptyList()
     )
 
-    /** Crée le modèle avec des valeurs de test pour les options et le vendeur. */
+    /** Crée le modèle avec des valeurs de test pour les options, le vendeur et l'heure actuelle. */
     public fun créerModèle(
         sourceDonnées: SourceDonnées,
-        optionsPublication: OptionsPublication = optionsVides
+        optionsPublication: OptionsPublication = optionsVides,
+        obtenirHeureActuelle: () -> Long = System::currentTimeMillis
     ): ModèlePublicationStandard =
         ModèlePublicationStandard(
             sourceDonnées = sourceDonnées,
             optionsPublication = optionsPublication,
-            nomVendeur = "Camille"
+            nomVendeur = "Camille",
+            obtenirHeureActuelle = obtenirHeureActuelle
         )
 
     /** Crée l'article que le modèle doit construire à partir du formulaire de test. */
@@ -919,5 +923,386 @@ class ModèlePublicationTests {
             mapOf("genre" to "publication_erreur_selection"),
             erreurs
         )
+    }
+
+    /** Vérifie qu'un nouveau modèle ne contient aucun brouillon. */
+    @Test
+    public fun `étant donné un nouveau modèle lorsqu'on demande le brouillon alors aucun brouillon n'est retourné`() {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val modèle = créerModèle(sourceDonnées)
+
+        assertNull(modèle.obtenirBrouillon())
+    }
+
+    /** Vérifie que toutes les informations du formulaire sont conservées. */
+    @Test
+    public fun `étant donné un formulaire rempli lorsqu'on sauvegarde le brouillon alors toutes les informations sont conservées`() {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val heureActuelle = 1000L
+
+        val modèle = créerModèle(
+            sourceDonnées,
+            obtenirHeureActuelle = { heureActuelle }
+        )
+
+        val photos = listOf("1.jpg", "2.jpg")
+
+        modèle.sélectionnerPhotos(photos)
+
+        modèle.sauvegarderBrouillon(
+            titre = "Chandail",
+            description = "Bon état",
+            prix = "20",
+            marque = "Nike",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
+            genre = Genre.FEMME
+        )
+
+        val brouillonAttendu = BrouillonPublication(
+            titre = "Chandail",
+            description = "Bon état",
+            prix = "20",
+            marque = "Nike",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
+            genre = Genre.FEMME,
+            photos = photos,
+            dernièreModification = heureActuelle
+        )
+
+        assertEquals(
+            brouillonAttendu,
+            modèle.obtenirBrouillon()
+        )
+
+        assertEquals(
+            photos,
+            modèle.obtenirPhotosSélectionnées()
+        )
+
+        Mockito.verifyNoInteractions(sourceDonnées)
+    }
+
+    /** Vérifie qu'un formulaire incomplet peut être sauvegardé. */
+    @Test
+    public fun `étant donné un formulaire incomplet lorsqu'on sauvegarde le brouillon alors les informations sont conservées`() {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val heureActuelle = 1000L
+
+        val modèle = créerModèle(
+            sourceDonnées,
+            obtenirHeureActuelle = { heureActuelle }
+        )
+
+        modèle.sauvegarderBrouillon(
+            titre = "Chandail",
+            description = "",
+            prix = "",
+            marque = "",
+            catégorie = null,
+            taille = null,
+            état = null,
+            genre = null
+        )
+
+        val brouillonAttendu = BrouillonPublication(
+            titre = "Chandail",
+            description = "",
+            prix = "",
+            marque = "",
+            catégorie = null,
+            taille = null,
+            état = null,
+            genre = null,
+            photos = emptyList(),
+            dernièreModification = heureActuelle
+        )
+
+        assertEquals(
+            brouillonAttendu,
+            modèle.obtenirBrouillon()
+        )
+    }
+
+    /** Vérifie que le brouillon est conservé avant cinq minutes. */
+    @Test
+    public fun `étant donné un brouillon sauvegardé lorsque moins de cinq minutes se sont écoulées alors le brouillon est conservé`() {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        var heureActuelle = 1000L
+
+        val modèle = créerModèle(
+            sourceDonnées,
+            obtenirHeureActuelle = { heureActuelle }
+        )
+
+        modèle.sélectionnerPhoto("1.jpg")
+
+        modèle.sauvegarderBrouillon(
+            titre = "Chandail",
+            description = "Bon état",
+            prix = "20",
+            marque = "Nike",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
+            genre = Genre.FEMME
+        )
+
+        val brouillonAttendu = modèle.obtenirBrouillon()
+
+        heureActuelle += 299_999L
+
+        assertTrue(brouillonAttendu != null)
+
+        assertEquals(
+            brouillonAttendu,
+            modèle.obtenirBrouillon()
+        )
+
+        assertEquals(
+            listOf("1.jpg"),
+            modèle.obtenirPhotosSélectionnées()
+        )
+    }
+
+    /** Vérifie que le brouillon expire exactement après cinq minutes. */
+    @Test
+    public fun `étant donné un brouillon sauvegardé lorsque cinq minutes se sont écoulées alors le brouillon expire`() {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        var heureActuelle = 1000L
+
+        val modèle = créerModèle(
+            sourceDonnées,
+            obtenirHeureActuelle = { heureActuelle }
+        )
+
+        modèle.sélectionnerPhoto("1.jpg")
+
+        modèle.sauvegarderBrouillon(
+            titre = "Chandail",
+            description = "Bon état",
+            prix = "20",
+            marque = "Nike",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
+            genre = Genre.FEMME
+        )
+
+        heureActuelle += 300_000L
+
+        assertNull(modèle.obtenirBrouillon())
+        assertTrue(modèle.obtenirPhotosSélectionnées().isEmpty())
+    }
+
+    /** Vérifie que le brouillon et les photos sont supprimés après expiration. */
+    @Test
+    public fun `étant donné un brouillon avec des photos lorsque plus de cinq minutes se sont écoulées alors le brouillon et les photos sont supprimés`() {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        var heureActuelle = 1000L
+
+        val modèle = créerModèle(
+            sourceDonnées,
+            obtenirHeureActuelle = { heureActuelle }
+        )
+
+        modèle.sélectionnerPhotos(
+            listOf("1.jpg", "2.jpg")
+        )
+
+        modèle.sauvegarderBrouillon(
+            titre = "Chandail",
+            description = "Bon état",
+            prix = "20",
+            marque = "Nike",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
+            genre = Genre.FEMME
+        )
+
+        heureActuelle += 300_001L
+
+        assertNull(modèle.obtenirBrouillon())
+        assertTrue(modèle.obtenirPhotosSélectionnées().isEmpty())
+        assertTrue(modèle.peutAjouterPhotos())
+    }
+
+    /** Vérifie qu'une nouvelle sauvegarde réinitialise le délai d'expiration. */
+    @Test
+    public fun `étant donné un brouillon modifié lorsqu'on le sauvegarde de nouveau alors le délai d'expiration est réinitialisé`() {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        var heureActuelle = 1000L
+
+        val modèle = créerModèle(
+            sourceDonnées,
+            obtenirHeureActuelle = { heureActuelle }
+        )
+
+        modèle.sauvegarderBrouillon(
+            titre = "Chandail",
+            description = "",
+            prix = "",
+            marque = "",
+            catégorie = null,
+            taille = null,
+            état = null,
+            genre = null
+        )
+
+        heureActuelle += 240_000L
+
+        modèle.sauvegarderBrouillon(
+            titre = "Chandail noir",
+            description = "Bon état",
+            prix = "20",
+            marque = "Nike",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
+            genre = Genre.FEMME
+        )
+
+        val heureDernièreSauvegarde = heureActuelle
+
+        heureActuelle += 120_000L
+
+        val brouillon = modèle.obtenirBrouillon()
+
+        assertTrue(brouillon != null)
+        assertEquals("Chandail noir", brouillon?.titre)
+        assertEquals("Bon état", brouillon?.description)
+        assertEquals(
+            heureDernièreSauvegarde,
+            brouillon?.dernièreModification
+        )
+
+        heureActuelle += 180_000L
+
+        assertNull(modèle.obtenirBrouillon())
+    }
+
+    /** Vérifie que le vidage supprime le brouillon et les photos. */
+    @Test
+    public fun `étant donné un brouillon avec des photos lorsqu'on vide le brouillon alors toutes les informations sont supprimées`() {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val modèle = créerModèle(sourceDonnées)
+
+        modèle.sélectionnerPhotos(
+            listOf("1.jpg", "2.jpg")
+        )
+
+        modèle.sauvegarderBrouillon(
+            titre = "Chandail",
+            description = "Bon état",
+            prix = "20",
+            marque = "Nike",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
+            genre = Genre.FEMME
+        )
+
+        assertTrue(modèle.obtenirBrouillon() != null)
+
+        modèle.viderBrouillon()
+
+        assertNull(modèle.obtenirBrouillon())
+        assertTrue(modèle.obtenirPhotosSélectionnées().isEmpty())
+
+        Mockito.verifyNoInteractions(sourceDonnées)
+    }
+
+    /** Vérifie que la publication réussie supprime le brouillon et les photos. */
+    @Test
+    public fun `étant donné un brouillon valide lorsqu'on publie l'article alors le brouillon et les photos sont supprimés`() = runTest {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val modèle = créerModèle(sourceDonnées)
+
+        modèle.sélectionnerPhoto("1.jpg")
+
+        modèle.sauvegarderBrouillon(
+            titre = "Chandail",
+            description = "Bon état",
+            prix = "20",
+            marque = "Nike",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
+            genre = Genre.FEMME
+        )
+
+        assertTrue(modèle.obtenirBrouillon() != null)
+
+        modèle.publierArticle(
+            titre = "Chandail",
+            description = "Bon état",
+            prix = "20",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
+            marque = "Nike",
+            genre = Genre.FEMME
+        )
+
+        Mockito.verify(sourceDonnées)
+            .publierArticle(créerArticleAttendu())
+
+        assertNull(modèle.obtenirBrouillon())
+        assertTrue(modèle.obtenirPhotosSélectionnées().isEmpty())
+    }
+
+    /** Vérifie qu'une publication invalide ne supprime pas le brouillon. */
+    @Test
+    public fun `étant donné un brouillon invalide lorsqu'on tente de publier l'article alors le brouillon est conservé`() = runTest {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        val modèle = créerModèle(sourceDonnées)
+
+        modèle.sélectionnerPhoto("1.jpg")
+
+        modèle.sauvegarderBrouillon(
+            titre = "Chandail",
+            description = "Bon état",
+            prix = "-10",
+            marque = "Nike",
+            catégorie = Catégorie.HAUTS,
+            taille = Taille.M,
+            état = État.BON,
+            genre = Genre.FEMME
+        )
+
+        val brouillonAttendu = modèle.obtenirBrouillon()
+
+        assertTrue(brouillonAttendu != null)
+
+        try {
+            modèle.publierArticle(
+                titre = "Chandail",
+                description = "Bon état",
+                prix = "-10",
+                catégorie = Catégorie.HAUTS,
+                taille = Taille.M,
+                état = État.BON,
+                marque = "Nike",
+                genre = Genre.FEMME
+            )
+
+            fail("Une IllegalArgumentException était attendue")
+        } catch (exception: IllegalArgumentException) {
+            Mockito.verifyNoInteractions(sourceDonnées)
+
+            assertEquals(
+                brouillonAttendu,
+                modèle.obtenirBrouillon()
+            )
+
+            assertEquals(
+                listOf("1.jpg"),
+                modèle.obtenirPhotosSélectionnées()
+            )
+        }
     }
 }

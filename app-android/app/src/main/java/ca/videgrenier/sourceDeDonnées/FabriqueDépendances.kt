@@ -16,6 +16,7 @@ import ca.videgrenier.présentation.modèle.ModèleDétailStandard
 import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.présentation.modèle.ModèleFavorisStandard
 import ca.videgrenier.présentation.modèle.ModèlePanier
+import ca.videgrenier.présentation.modèle.ModèlePublication
 import ca.videgrenier.présentation.modèle.ModèlePublicationStandard
 import ca.videgrenier.présentation.modèle.ModèlePanierStandard
 import ca.videgrenier.présentation.publication.ContratPublication
@@ -50,6 +51,9 @@ object FabriqueDépendances {
         private set
 
     lateinit var modèleProfil: ModèleProfil
+        private set
+
+    lateinit var modèlePublication: ModèlePublication
         private set
 
     private lateinit var optionsPublication: OptionsPublication
@@ -91,6 +95,12 @@ object FabriqueDépendances {
         modèlePanier = ModèlePanierStandard(sourceDonnées)
         modèleDétail = ModèleDétailStandard()
         modèleProfil = ModèleProfilStandard(sourceDonnées)
+
+        modèlePublication = ModèlePublicationStandard(
+            sourceDonnées = sourceDonnées,
+            optionsPublication = optionsPublication,
+            nomVendeur = nomVendeur
+        )
     }
 
     /**
@@ -124,18 +134,14 @@ object FabriqueDépendances {
         )
 
     /**
-     * Crée le présentateur Publication avec son modèle et ses répartiteurs.
+     * Crée le présentateur Publication avec le modèle partagé et ses répartiteurs.
      */
     public fun créerPrésentateurPublication(
         vue: ContratPublication.Vue
     ): ContratPublication.Présentateur =
         PrésentateurPublication(
             vue = vue,
-            modèlePublication = ModèlePublicationStandard(
-                sourceDonnées = sourceDonnées,
-                optionsPublication = optionsPublication,
-                nomVendeur = nomVendeur
-            ),
+            modèlePublication = modèlePublication,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )

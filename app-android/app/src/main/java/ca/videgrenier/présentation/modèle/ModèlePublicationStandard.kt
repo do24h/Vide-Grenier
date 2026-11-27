@@ -1,6 +1,7 @@
 package ca.videgrenier.présentation.modèle
 
 import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.domaine.entité.BrouillonPublication
 import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
@@ -10,11 +11,14 @@ import ca.videgrenier.domaine.entité.État
 class ModèlePublicationStandard(
     private val sourceDonnées: SourceDonnées,
     private val optionsPublication: OptionsPublication,
-    private val nomVendeur: String
+    private val nomVendeur: String,
+    private val obtenirHeureActuelle: () -> Long = System::currentTimeMillis
 ) : ModèlePublication {
 
     private val photosSélectionnées = mutableListOf<String>()
     private val nombreMaximumPhotos = 5
+    private val duréeExpirationBrouillon = 5 * 60 * 1000L
+    private var brouillonPublication: BrouillonPublication? = null
 
     /** Retourne les options disponibles pour la publication. */
     override suspend fun obtenirOptionsPublication(): OptionsPublication {
@@ -62,6 +66,55 @@ class ModèlePublicationStandard(
     /** Retourne les photos sélectionnées. */
     override fun obtenirPhotosSélectionnées(): List<String> {
         return photosSélectionnées.toList()
+    }
+
+    /** Sauvegarde les informations du formulaire en cours. */
+    override fun sauvegarderBrouillon(
+        titre: String,
+        description: String,
+        prix: String,
+        marque: String,
+        catégorie: Catégorie?,
+        taille: Taille?,
+        état: État?,
+        genre: Genre?
+    ) {
+        brouillonPublication = BrouillonPublication(
+            titre = titre,
+            description = description,
+            prix = prix,
+            marque = marque,
+            catégorie = catégorie,
+            taille = taille,
+            état = état,
+            genre = genre,
+            photos = photosSélectionnées.toList(),
+            dernièreModification = obtenirHeureActuelle()
+        )
+    }
+
+    /** Retourne le brouillon s'il n'a pas expiré. */
+    override fun obtenirBrouillon(): BrouillonPublication? {
+        val brouillon = brouillonPublication ?: return null
+
+        val duréeÉcoulée =
+            obtenirHeureActuelle() - brouillon.dernièreModification
+
+        if (duréeÉcoulée >= duréeExpirationBrouillon) {
+            viderBrouillon()
+            return null
+        }
+
+        photosSélectionnées.clear()
+        photosSélectionnées.addAll(brouillon.photos)
+
+        return brouillon
+    }
+
+    /** Supprime le brouillon et les photos sélectionnées. */
+    override fun viderBrouillon() {
+        brouillonPublication = null
+        photosSélectionnées.clear()
     }
 
     /** Valide les champs du formulaire et retourne les erreurs. */
@@ -126,7 +179,7 @@ class ModèlePublicationStandard(
         return erreurs
     }
 
-    /** Construit l'article à partir du formulaire valide, puis l'enregistre */
+    /** Construit l'article à partir du formulaire valide, puis l'enregistre. */
     override suspend fun publierArticle(
         titre: String,
         description: String,
@@ -164,5 +217,7 @@ class ModèlePublicationStandard(
         )
 
         sourceDonnées.publierArticle(article)
+
+        viderBrouillon()
     }
 }
