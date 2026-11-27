@@ -69,6 +69,9 @@
     <string name="publication_symbole_supprimer" translatable="false">×</string>
     <string name="publication_photo_doublon">Cette photo a déjà été sélectionnée.</string>
     <string name="publication_photo_invalide">Cette photo est invalide.</string>
+    <string name="publication_choix_source_photo">Ajouter une photo</string>
+    <string name="publication_prendre_photo">Prendre une photo</string>
+    <string name="publication_choisir_galerie">Choisir dans la galerie</string>
 
     <string name="detail_article_introuvable">Article introuvable</string>
     <string name="detail_format_attributs">Taille : %1$s  •  État : %2$s\nGenre : %3$s  •  Marque : %4$s</string>
@@ -104,6 +107,7 @@
     <string name="genre_femme">Femme</string>
     <string name="genre_homme">Homme</string>
     <string name="genre_unisexe">Unisexe</string>
+
 
 
 </resources>
