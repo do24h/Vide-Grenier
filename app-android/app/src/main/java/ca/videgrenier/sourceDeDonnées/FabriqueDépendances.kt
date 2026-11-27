@@ -16,6 +16,7 @@ import ca.videgrenier.présentation.modèle.ModèleDétailStandard
 import ca.videgrenier.présentation.modèle.ModèleFavoris
 import ca.videgrenier.présentation.modèle.ModèleFavorisStandard
 import ca.videgrenier.présentation.modèle.ModèlePanier
+import ca.videgrenier.présentation.modèle.ModèlePublication
 import ca.videgrenier.présentation.modèle.ModèlePublicationStandard
 import ca.videgrenier.présentation.modèle.ModèlePanierStandard
 import ca.videgrenier.présentation.publication.ContratPublication
@@ -38,7 +39,6 @@ object FabriqueDépendances {
 
     private const val UTILISER_SOURCE_LOCALE = true
 
-
     lateinit var sourceDonnées: SourceDonnées
         private set
 
@@ -60,9 +60,10 @@ object FabriqueDépendances {
     lateinit var modèlePortefeuille: ModèlePortefeuille
         private set
 
-    private lateinit var optionsPublication: OptionsPublication
+    lateinit var modèlePublication: ModèlePublication
+        private set
 
-    private lateinit var marqueParDéfaut: String
+    private lateinit var optionsPublication: OptionsPublication
 
     private lateinit var nomVendeur: String
 
@@ -79,10 +80,6 @@ object FabriqueDépendances {
             tailles = Taille.entries,
             états = État.entries,
             genres = Genre.entries
-        )
-
-        marqueParDéfaut = contexte.getString(
-            R.string.publication_marque_par_defaut
         )
 
         nomVendeur = contexte.getString(
@@ -106,6 +103,12 @@ object FabriqueDépendances {
         modèleDétail = ModèleDétailStandard()
         modèleProfil = ModèleProfilStandard(sourceDonnées)
         modèlePortefeuille = ModèlePortefeuilleStandard(sourceDonnées)
+
+        modèlePublication = ModèlePublicationStandard(
+            sourceDonnées = sourceDonnées,
+            optionsPublication = optionsPublication,
+            nomVendeur = nomVendeur
+        )
     }
 
     /**
@@ -139,19 +142,14 @@ object FabriqueDépendances {
         )
 
     /**
-     * Crée le présentateur Publication avec son modèle et ses répartiteurs.
+     * Crée le présentateur Publication avec le modèle partagé et ses répartiteurs.
      */
     public fun créerPrésentateurPublication(
         vue: ContratPublication.Vue
     ): ContratPublication.Présentateur =
         PrésentateurPublication(
             vue = vue,
-            modèlePublication = ModèlePublicationStandard(
-                sourceDonnées = sourceDonnées,
-                optionsPublication = optionsPublication,
-                marqueParDéfaut = marqueParDéfaut,
-                nomVendeur = nomVendeur
-            ),
+            modèlePublication = modèlePublication,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )

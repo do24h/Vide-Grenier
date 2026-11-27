@@ -1,21 +1,26 @@
 package ca.videgrenier.présentation.catalogue
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
+import android.view.Menu
 import android.view.View
+import android.widget.PopupMenu
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentCatalogueBinding
+import ca.videgrenier.présentation.LibellésArticle
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
-import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
-import android.content.res.ColorStateList
-import android.graphics.Color
-import com.google.android.material.color.MaterialColors
-import android.widget.PopupMenu
 import ca.videgrenier.présentation.modèle.CritèreClassement
+import ca.videgrenier.présentation.modèle.FiltreCatalogue
 import ca.videgrenier.présentation.modèle.OrdrePrix
+import ca.videgrenier.présentation.modèle.ValeurFiltre
+import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
+import com.google.android.material.chip.Chip
+import com.google.android.material.color.MaterialColors
 
 class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogue.Vue {
 
@@ -29,26 +34,26 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
     public override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val liaisonCreee = FragmentCatalogueBinding.bind(view)
+        val liaisonCréée = FragmentCatalogueBinding.bind(view)
         val présentateurCréé = FabriqueDépendances.créerPrésentateurCatalogue(this)
 
         val adaptateurCréé = AdaptateurCatalogue(présentateurCréé)
         val nombreColonnes = 2
 
-        liaison = liaisonCreee
+        liaison = liaisonCréée
         présentateur = présentateurCréé
         adaptateur = adaptateurCréé
 
-        liaisonCreee.listeArticles.layoutManager = GridLayoutManager(requireContext(), nombreColonnes)
-        liaisonCreee.listeArticles.adapter = adaptateurCréé
-        liaisonCreee.boutonTri.setOnClickListener { ouvrirMenuClassement() }
-        liaisonCreee.iconeProfil.setOnClickListener { présentateurCréé.traiterSélectionProfil() }
+        liaisonCréée.listeArticles.layoutManager = GridLayoutManager(requireContext(), nombreColonnes)
+        liaisonCréée.listeArticles.adapter = adaptateurCréé
+        liaisonCréée.boutonTri.setOnClickListener { ouvrirMenuClassement() }
+        liaisonCréée.iconeProfil.setOnClickListener { présentateurCréé.traiterSélectionProfil() }
 
         présentateurCréé.traiterDémarrage()
     }
 
     /**
-     * Ouvre le menu déroulant du classement et transmet l'option choisie au Présentateur.
+     * Ouvre le menu déroulant des filtres et du classement, et transmet l'option choisie au Présentateur.
      */
     public fun ouvrirMenuClassement() {
         val bouton = liaison?.boutonTri ?: return
@@ -57,6 +62,10 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
             menuInflater.inflate(R.menu.menu_classement_catalogue, menu)
             setOnMenuItemClickListener { option ->
                 when (option.itemId) {
+                    R.id.filtrerCategorie -> présentateurActuel.traiterDemandeValeursFiltre(CritèreClassement.CATÉGORIE)
+                    R.id.filtrerTaille -> présentateurActuel.traiterDemandeValeursFiltre(CritèreClassement.TAILLE)
+                    R.id.filtrerMarque -> présentateurActuel.traiterDemandeValeursFiltre(CritèreClassement.MARQUE)
+                    R.id.filtrerGenre -> présentateurActuel.traiterDemandeValeursFiltre(CritèreClassement.GENRE)
                     R.id.classerCategorie -> présentateurActuel.traiterClassement(CritèreClassement.CATÉGORIE)
                     R.id.classerTaille -> présentateurActuel.traiterClassement(CritèreClassement.TAILLE)
                     R.id.classerMarque -> présentateurActuel.traiterClassement(CritèreClassement.MARQUE)
@@ -80,6 +89,98 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
     }
 
     /**
+     * Ouvre sous le bouton un menu des valeurs du critère, avec leur nombre d'articles,
+     * et transmet au Présentateur la position de la valeur choisie.
+     */
+    public override fun afficherValeursFiltre(valeurs: List<ValeurFiltre>) {
+        val bouton = liaison?.boutonTri ?: return
+        val présentateurActuel = présentateur ?: return
+        PopupMenu(requireContext(), bouton).apply {
+            valeurs.forEachIndexed { position, valeur ->
+                menu.add(
+                    Menu.NONE,
+                    position,
+                    position,
+                    getString(
+                        R.string.catalogue_valeur_filtre,
+                        texteValeur(valeur.filtre),
+                        valeur.nombreArticles
+                    )
+                )
+            }
+            setOnMenuItemClickListener { option ->
+                présentateurActuel.traiterSélectionValeurFiltre(option.itemId)
+                true
+            }
+            show()
+        }
+    }
+
+    /**
+     * Remplace les capsules par une capsule pour chaque filtre actif, avec un ✕ pour le retirer.
+     */
+    public override fun afficherFiltresActifs(filtres: List<FiltreCatalogue>) {
+        val groupe = liaison?.groupeFiltresActifs ?: return
+        groupe.removeAllViews()
+
+        filtres.forEachIndexed { position, filtre ->
+            val capsule = Chip(requireContext()).apply {
+                text = texteFiltre(filtre)
+                isCloseIconVisible = true
+                closeIconContentDescription = getString(R.string.catalogue_retirer_filtre, texteFiltre(filtre))
+                chipBackgroundColor = ColorStateList.valueOf(
+                    MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface)
+                )
+                chipStrokeColor = ColorStateList.valueOf(
+                    MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary)
+                )
+                chipStrokeWidth = resources.displayMetrics.density
+                setOnCloseIconClickListener { présentateur?.traiterRetraitFiltre(position) }
+            }
+            groupe.addView(capsule)
+        }
+
+        groupe.visibility = if (filtres.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /**
+     * Affiche le message « aucun article » à la place de la grille, ou l'inverse.
+     */
+    public override fun afficherAucunArticle(visible: Boolean) {
+        val liaisonActuelle = liaison ?: return
+        liaisonActuelle.messageAucunArticle.visibility = if (visible) View.VISIBLE else View.GONE
+        liaisonActuelle.listeArticles.visibility = if (visible) View.GONE else View.VISIBLE
+    }
+
+    /**
+     * Retourne le texte d'une capsule, par exemple « Catégorie : Hauts ».
+     */
+    public fun texteFiltre(filtre: FiltreCatalogue): String =
+        getString(R.string.catalogue_filtre_actif, nomCritère(filtre.critère), texteValeur(filtre))
+
+    /**
+     * Retourne le texte de la valeur d'un filtre, traduit selon la langue du téléphone.
+     */
+    public fun texteValeur(filtre: FiltreCatalogue): String = when (filtre) {
+        is FiltreCatalogue.ParCatégorie -> getString(LibellésArticle.libellé(filtre.catégorie))
+        is FiltreCatalogue.ParTaille -> filtre.taille.name
+        is FiltreCatalogue.ParMarque -> filtre.marque
+        is FiltreCatalogue.ParGenre -> getString(LibellésArticle.libellé(filtre.genre))
+    }
+
+    /**
+     * Retourne le nom d'un critère, traduit selon la langue du téléphone.
+     */
+    public fun nomCritère(critère: CritèreClassement): String = getString(
+        when (critère) {
+            CritèreClassement.CATÉGORIE -> R.string.catalogue_option_categorie
+            CritèreClassement.TAILLE -> R.string.catalogue_option_taille
+            CritèreClassement.MARQUE -> R.string.catalogue_option_marque
+            CritèreClassement.GENRE -> R.string.catalogue_option_genre
+        }
+    )
+
+    /**
      * Navigue vers le détail de l'article choisi.
      */
     public override fun ouvrirDétailArticle() {
@@ -95,7 +196,7 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
     }
 
     /**
-     * Remplit le bouton de classement avec la couleur principale quand un classement est actif
+     * Remplit le bouton de classement avec la couleur principale quand un classement, un tri ou un filtre est actif.
      */
     public override fun afficherClassementActif(actif: Boolean) {
         val bouton = liaison?.boutonTri ?: return

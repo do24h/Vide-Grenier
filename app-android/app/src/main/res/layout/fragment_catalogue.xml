@@ -60,6 +60,28 @@
         app:strokeColor="?attr/colorPrimary"
         app:strokeWidth="1dp" />
 
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/groupeFiltresActifs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="4dp"
+        android:layout_marginBottom="8dp"
+        android:visibility="gone"
+        app:chipSpacingHorizontal="8dp" />
+
+    <TextView
+        android:id="@+id/messageAucunArticle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:gravity="center"
+        android:padding="16dp"
+        android:text="@string/catalogue_aucun_article"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/listeArticles"
         android:layout_width="match_parent"

@@ -23,6 +23,8 @@ import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
+import ca.videgrenier.présentation.modèle.FiltreCatalogue
+import ca.videgrenier.présentation.modèle.ValeurFiltre
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TestPrésentateurCatalogue {
@@ -209,6 +211,161 @@ class TestPrésentateurCatalogue {
         assertTrue(environnement.vue.listesAffichées.isEmpty())
         assertTrue(environnement.vue.étatsClassement.isEmpty())
     }
+
+
+    /** Vérifie que le choix d'un critère dans « Filtrer par » charge ses valeurs et les envoie à la vue. */
+    @Test
+    fun `étant donné le menu des filtres lorsque l'on choisit un critère alors la vue reçoit ses valeurs`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        val valeurs = listOf(ValeurFiltre(FiltreCatalogue.ParTaille(Taille.M), 2))
+        environnement.modèleCatalogue.valeursFiltre = valeurs
+
+        environnement.présentateur.traiterDemandeValeursFiltre(CritèreClassement.TAILLE)
+        advanceUntilIdle()
+
+        assertEquals(listOf(CritèreClassement.TAILLE), environnement.modèleCatalogue.critèresValeursDemandés)
+        assertEquals(listOf(valeurs), environnement.vue.valeursAffichées)
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que la valeur choisie devient un filtre envoyé au modèle et affiché en capsule. */
+    @Test
+    fun `étant donné les valeurs d'un critère lorsque l'on choisit une valeur alors le modèle reçoit le filtre et la vue affiche sa capsule`() = runTest {
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 30.0)))
+        val hauts = FiltreCatalogue.ParCatégorie(Catégorie.HAUTS)
+        environnement.modèleCatalogue.valeursFiltre = listOf(
+            ValeurFiltre(hauts, 1),
+            ValeurFiltre(FiltreCatalogue.ParCatégorie(Catégorie.ROBES), 0)
+        )
+
+        environnement.présentateur.traiterDemandeValeursFiltre(CritèreClassement.CATÉGORIE)
+        advanceUntilIdle()
+        environnement.présentateur.traiterSélectionValeurFiltre(0)
+        advanceUntilIdle()
+
+        assertEquals(listOf(hauts), environnement.modèleCatalogue.filtresReçus.last())
+        assertEquals(listOf(hauts), environnement.vue.filtresAffichés.last())
+        assertEquals(true, environnement.vue.étatsClassement.last())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie qu'une deuxième valeur du même critère remplace la première. */
+    @Test
+    fun `étant donné un filtre de catégorie lorsque l'on choisit une autre catégorie alors elle remplace la première`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        val robes = FiltreCatalogue.ParCatégorie(Catégorie.ROBES)
+        environnement.modèleCatalogue.valeursFiltre = listOf(
+            ValeurFiltre(FiltreCatalogue.ParCatégorie(Catégorie.HAUTS), 1),
+            ValeurFiltre(robes, 0)
+        )
+
+        environnement.présentateur.traiterDemandeValeursFiltre(CritèreClassement.CATÉGORIE)
+        advanceUntilIdle()
+        environnement.présentateur.traiterSélectionValeurFiltre(0)
+        advanceUntilIdle()
+        environnement.présentateur.traiterSélectionValeurFiltre(1)
+        advanceUntilIdle()
+
+        assertEquals(listOf(robes), environnement.modèleCatalogue.filtresReçus.last())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que les filtres de critères différents s'additionnent. */
+    @Test
+    fun `étant donné un filtre de catégorie lorsque l'on ajoute un filtre de taille alors les deux sont envoyés au modèle`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        val hauts = FiltreCatalogue.ParCatégorie(Catégorie.HAUTS)
+        val tailleM = FiltreCatalogue.ParTaille(Taille.M)
+
+        environnement.modèleCatalogue.valeursFiltre = listOf(ValeurFiltre(hauts, 6))
+        environnement.présentateur.traiterDemandeValeursFiltre(CritèreClassement.CATÉGORIE)
+        advanceUntilIdle()
+        environnement.présentateur.traiterSélectionValeurFiltre(0)
+        advanceUntilIdle()
+
+        environnement.modèleCatalogue.valeursFiltre = listOf(ValeurFiltre(tailleM, 2))
+        environnement.présentateur.traiterDemandeValeursFiltre(CritèreClassement.TAILLE)
+        advanceUntilIdle()
+        environnement.présentateur.traiterSélectionValeurFiltre(0)
+        advanceUntilIdle()
+
+        assertEquals(listOf(hauts, tailleM), environnement.modèleCatalogue.filtresReçus.last())
+        assertEquals(listOf(hauts, tailleM), environnement.vue.filtresAffichés.last())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que le ✕ d'une capsule retire son filtre. */
+    @Test
+    fun `étant donné un filtre actif lorsque l'on touche le ✕ de sa capsule alors le filtre est retiré`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        environnement.modèleCatalogue.valeursFiltre = listOf(
+            ValeurFiltre(FiltreCatalogue.ParCatégorie(Catégorie.HAUTS), 6)
+        )
+
+        environnement.présentateur.traiterDemandeValeursFiltre(CritèreClassement.CATÉGORIE)
+        advanceUntilIdle()
+        environnement.présentateur.traiterSélectionValeurFiltre(0)
+        advanceUntilIdle()
+        environnement.présentateur.traiterRetraitFiltre(0)
+        advanceUntilIdle()
+
+        assertTrue(environnement.modèleCatalogue.filtresReçus.last().isEmpty())
+        assertTrue(environnement.vue.filtresAffichés.last().isEmpty())
+        assertEquals(false, environnement.vue.étatsClassement.last())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que la réinitialisation retire aussi les filtres. */
+    @Test
+    fun `étant donné un filtre actif lorsque l'on réinitialise alors le filtre est retiré`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        environnement.modèleCatalogue.valeursFiltre = listOf(
+            ValeurFiltre(FiltreCatalogue.ParCatégorie(Catégorie.HAUTS), 6)
+        )
+
+        environnement.présentateur.traiterDemandeValeursFiltre(CritèreClassement.CATÉGORIE)
+        advanceUntilIdle()
+        environnement.présentateur.traiterSélectionValeurFiltre(0)
+        advanceUntilIdle()
+        environnement.présentateur.traiterRéinitialisation()
+        advanceUntilIdle()
+
+        assertTrue(environnement.modèleCatalogue.filtresReçus.last().isEmpty())
+        assertTrue(environnement.vue.filtresAffichés.last().isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que le message « aucun article » s'affiche seulement quand un filtre ne laisse aucun article. */
+    @Test
+    fun `étant donné un filtre sans article lorsque le catalogue se charge alors la vue affiche le message aucun article`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        environnement.modèleCatalogue.valeursFiltre = listOf(
+            ValeurFiltre(FiltreCatalogue.ParCatégorie(Catégorie.ROBES), 0)
+        )
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+        environnement.présentateur.traiterDemandeValeursFiltre(CritèreClassement.CATÉGORIE)
+        advanceUntilIdle()
+        environnement.présentateur.traiterSélectionValeurFiltre(0)
+        advanceUntilIdle()
+
+        assertEquals(listOf(false, true), environnement.vue.étatsAucunArticle)
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie qu'une position hors des listes ne change aucun filtre. */
+    @Test
+    fun `étant donné aucune valeur ni capsule lorsque l'on choisit une position alors rien n'est rechargé`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+
+        environnement.présentateur.traiterSélectionValeurFiltre(3)
+        environnement.présentateur.traiterRetraitFiltre(0)
+        advanceUntilIdle()
+
+        assertTrue(environnement.modèleCatalogue.filtresReçus.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
 }
 
 /**
@@ -239,6 +396,9 @@ class EnvironnementCatalogue(portéeTest: TestScope, articles: List<ArticleCatal
 class FausseVueCatalogue : ContratCatalogue.Vue {
     val listesAffichées = mutableListOf<List<ArticleCatalogue>>()
     val étatsClassement = mutableListOf<Boolean>()
+    val valeursAffichées = mutableListOf<List<ValeurFiltre>>()
+    val filtresAffichés = mutableListOf<List<FiltreCatalogue>>()
+    val étatsAucunArticle = mutableListOf<Boolean>()
     var nombreOuverturesDétail = 0
     var nombreOuverturesProfil = 0
 
@@ -257,30 +417,56 @@ class FausseVueCatalogue : ContratCatalogue.Vue {
         étatsClassement.add(actif)
     }
 
-
     /** Compte les ouvertures de l'écran Profil. */
     public override fun ouvrirProfil() {
         nombreOuverturesProfil += 1
     }
+
+    /** Retient les valeurs proposées dans le menu des filtres. */
+    public override fun afficherValeursFiltre(valeurs: List<ValeurFiltre>) {
+        valeursAffichées.add(valeurs)
+    }
+
+    /** Retient les filtres affichés en capsules. */
+    public override fun afficherFiltresActifs(filtres: List<FiltreCatalogue>) {
+        filtresAffichés.add(filtres)
+    }
+
+    /** Retient si le message « aucun article » est affiché. */
+    public override fun afficherAucunArticle(visible: Boolean) {
+        étatsAucunArticle.add(visible)
+    }
 }
 
 /**
- * Faux modèle du catalogue qui retourne des articles choisis et retient les critères et les répartiteurs reçus.
+ * Faux modèle du catalogue qui retourne des articles et des valeurs choisis,
+ * et retient les critères, les filtres et les répartiteurs reçus.
  */
 class FauxModèleCatalogue(val articles: List<ArticleCatalogue>) : ModèleCatalogue {
     val critèresReçus = mutableListOf<CritèreClassement?>()
     val ordresReçus = mutableListOf<OrdrePrix?>()
+    val filtresReçus = mutableListOf<List<FiltreCatalogue>>()
+    val critèresValeursDemandés = mutableListOf<CritèreClassement>()
     val répartiteursUtilisés = mutableListOf<ContinuationInterceptor?>()
+    var valeursFiltre: List<ValeurFiltre> = emptyList()
 
-    /** Retient le critère, l'ordre et le répartiteur, puis retourne les articles prévus. */
+    /** Retient le critère, l'ordre, les filtres et le répartiteur, puis retourne les articles prévus. */
     public override suspend fun listerArticles(
         critère: CritèreClassement?,
-        ordrePrix: OrdrePrix?
+        ordrePrix: OrdrePrix?,
+        filtres: List<FiltreCatalogue>
     ): List<ArticleCatalogue> {
         critèresReçus.add(critère)
         ordresReçus.add(ordrePrix)
+        filtresReçus.add(filtres)
         répartiteursUtilisés.add(currentCoroutineContext()[ContinuationInterceptor])
         return articles
+    }
+
+    /** Retient le critère demandé, puis retourne les valeurs prévues. */
+    public override suspend fun listerValeursFiltre(critère: CritèreClassement): List<ValeurFiltre> {
+        critèresValeursDemandés.add(critère)
+        return valeursFiltre
     }
 
     /** Indique qu'aucun article n'a de baisse de prix. */

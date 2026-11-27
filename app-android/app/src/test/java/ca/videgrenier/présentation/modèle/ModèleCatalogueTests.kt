@@ -707,4 +707,123 @@ class ModèleCatalogueTests {
         Mockito.verify(sourceDonnées).listerFavoris()
         Mockito.verify(sourceDonnées).listerPanier()
     }
+
+
+    /** Vérifie que seul l'article de la catégorie filtrée est retourné. */
+    @Test
+    public fun `étant donné un filtre de catégorie lorsqu'on liste les articles alors seuls les articles de cette catégorie sont retournés`() = runTest {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+
+        val haut = créerArticle(1L, catégorie = Catégorie.HAUTS)
+        val pantalon = créerArticle(2L, catégorie = Catégorie.PANTALONS)
+
+        Mockito.`when`(sourceDonnées.listerArticles(false)).thenReturn(listOf(haut, pantalon))
+        Mockito.`when`(sourceDonnées.listerFavoris()).thenReturn(emptyList())
+        Mockito.`when`(sourceDonnées.listerPanier()).thenReturn(emptyList())
+
+        val modèle = ModèleCatalogueStandard(sourceDonnées)
+
+        val résultat = modèle.listerArticles(
+            filtres = listOf(FiltreCatalogue.ParCatégorie(Catégorie.HAUTS))
+        )
+
+        assertEquals(listOf(haut), résultat.map { it.article })
+    }
+
+    /** Vérifie que l'article doit respecter tous les filtres à la fois. */
+    @Test
+    public fun `étant donné un filtre de catégorie et un filtre de taille lorsqu'on liste les articles alors seuls les articles qui respectent les deux sont retournés`() = runTest {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+
+        val hautM = créerArticle(1L, taille = Taille.M, catégorie = Catégorie.HAUTS)
+        val hautL = créerArticle(2L, taille = Taille.L, catégorie = Catégorie.HAUTS)
+        val pantalonM = créerArticle(3L, taille = Taille.M, catégorie = Catégorie.PANTALONS)
+
+        Mockito.`when`(sourceDonnées.listerArticles(false)).thenReturn(listOf(hautM, hautL, pantalonM))
+        Mockito.`when`(sourceDonnées.listerFavoris()).thenReturn(emptyList())
+        Mockito.`when`(sourceDonnées.listerPanier()).thenReturn(emptyList())
+
+        val modèle = ModèleCatalogueStandard(sourceDonnées)
+
+        val résultat = modèle.listerArticles(
+            filtres = listOf(
+                FiltreCatalogue.ParCatégorie(Catégorie.HAUTS),
+                FiltreCatalogue.ParTaille(Taille.M)
+            )
+        )
+
+        assertEquals(listOf(hautM), résultat.map { it.article })
+    }
+
+    /** Vérifie qu'un filtre sans article correspondant donne une liste vide. */
+    @Test
+    public fun `étant donné un filtre sans article correspondant lorsqu'on liste les articles alors la liste est vide`() = runTest {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+
+        Mockito.`when`(sourceDonnées.listerArticles(false)).thenReturn(listOf(créerArticle(1L)))
+        Mockito.`when`(sourceDonnées.listerFavoris()).thenReturn(emptyList())
+        Mockito.`when`(sourceDonnées.listerPanier()).thenReturn(emptyList())
+
+        val modèle = ModèleCatalogueStandard(sourceDonnées)
+
+        val résultat = modèle.listerArticles(
+            filtres = listOf(FiltreCatalogue.ParGenre(Genre.HOMME))
+        )
+
+        assertTrue(résultat.isEmpty())
+    }
+
+    /** Vérifie que chaque catégorie est proposée avec son nombre d'articles, même à zéro. */
+    @Test
+    public fun `étant donné des articles lorsqu'on liste les valeurs de catégorie alors chaque catégorie a son nombre d'articles`() = runTest {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+
+        Mockito.`when`(sourceDonnées.listerArticles(false)).thenReturn(
+            listOf(
+                créerArticle(1L, catégorie = Catégorie.HAUTS),
+                créerArticle(2L, catégorie = Catégorie.HAUTS),
+                créerArticle(3L, catégorie = Catégorie.PANTALONS)
+            )
+        )
+
+        val modèle = ModèleCatalogueStandard(sourceDonnées)
+
+        val valeurs = modèle.listerValeursFiltre(CritèreClassement.CATÉGORIE)
+
+        assertEquals(
+            listOf(
+                ValeurFiltre(FiltreCatalogue.ParCatégorie(Catégorie.HAUTS), 2),
+                ValeurFiltre(FiltreCatalogue.ParCatégorie(Catégorie.PANTALONS), 1),
+                ValeurFiltre(FiltreCatalogue.ParCatégorie(Catégorie.ROBES), 0),
+                ValeurFiltre(FiltreCatalogue.ParCatégorie(Catégorie.ACCESSOIRES), 0)
+            ),
+            valeurs
+        )
+    }
+
+    /** Vérifie que les marques proposées sont celles du catalogue, sans doublon et en ordre alphabétique. */
+    @Test
+    public fun `étant donné plusieurs marques lorsqu'on liste les valeurs de marque alors elles sont uniques et en ordre alphabétique`() = runTest {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+
+        Mockito.`when`(sourceDonnées.listerArticles(false)).thenReturn(
+            listOf(
+                créerArticle(1L, marque = "Nike"),
+                créerArticle(2L, marque = "Adidas"),
+                créerArticle(3L, marque = "Nike")
+            )
+        )
+
+        val modèle = ModèleCatalogueStandard(sourceDonnées)
+
+        val valeurs = modèle.listerValeursFiltre(CritèreClassement.MARQUE)
+
+        assertEquals(
+            listOf(
+                ValeurFiltre(FiltreCatalogue.ParMarque("Adidas"), 1),
+                ValeurFiltre(FiltreCatalogue.ParMarque("Nike"), 2)
+            ),
+            valeurs
+        )
+    }
 }

@@ -2,6 +2,25 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
+        android:id="@+id/filtrerPar"
+        android:title="@string/catalogue_filtrer_par">
+        <menu>
+            <item
+                android:id="@+id/filtrerCategorie"
+                android:title="@string/catalogue_option_categorie" />
+            <item
+                android:id="@+id/filtrerTaille"
+                android:title="@string/catalogue_option_taille" />
+            <item
+                android:id="@+id/filtrerMarque"
+                android:title="@string/catalogue_option_marque" />
+            <item
+                android:id="@+id/filtrerGenre"
+                android:title="@string/catalogue_option_genre" />
+        </menu>
+    </item>
+
+    <item
         android:id="@+id/classerPar"
         android:title="@string/catalogue_classer_par">
         <menu>

@@ -10,6 +10,7 @@ import java.text.NumberFormat
 import android.view.View
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.graphics.Paint
 
 class AdaptateurCatalogue(
     private val présentateur: ContratCatalogue.Présentateur
@@ -79,6 +80,25 @@ class AdaptateurCatalogue(
                 R.string.catalogue_prix,
                 formatNombre.format(article.prix)
             )
+
+
+            val prixPrécédent = article.prixPrécédent
+            if (articleCatalogue.aBaisseDePrix && prixPrécédent != null) {
+                val ancienPrix = contexte.getString(
+                    R.string.catalogue_prix,
+                    formatNombre.format(prixPrécédent)
+                )
+                ancienPrixArticle.text = ancienPrix
+                ancienPrixArticle.paintFlags =
+                    ancienPrixArticle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                ancienPrixArticle.contentDescription = contexte.getString(
+                    R.string.catalogue_description_ancien_prix,
+                    ancienPrix
+                )
+                ancienPrixArticle.visibility = View.VISIBLE
+            } else {
+                ancienPrixArticle.visibility = View.GONE
+            }
 
             quartierArticle.text = article.quartier
 

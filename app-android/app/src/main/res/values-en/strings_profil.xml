@@ -11,8 +11,6 @@
     <string name="profil_mode_vacances">Vacation mode</string>
     <string name="profil_mode_vacances_active">On</string>
     <string name="profil_mode_vacances_desactive">Off</string>
-    <string name="profil_parametres">Settings</string>
-    <string name="profil_langue">Language: %1$s</string>
     <string name="profil_ouvrir">Open %1$s</string>
     <string name="profil_retour">Back</string>
     <string name="profil_erreur_chargement">Your profile couldn\'t be loaded. Please try again later.</string>

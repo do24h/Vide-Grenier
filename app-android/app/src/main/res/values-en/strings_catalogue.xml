@@ -20,4 +20,10 @@
     <string name="catalogue_prix_croissant">Price: low to high</string>
     <string name="catalogue_prix_decroissant">Price: high to low</string>
     <string name="catalogue_reinitialiser">Reset</string>
+    <string name="catalogue_description_ancien_prix">Previous price: %1$s</string>
+    <string name="catalogue_filtrer_par">Filter by</string>
+    <string name="catalogue_valeur_filtre">%1$s (%2$d)</string>
+    <string name="catalogue_filtre_actif">%1$s: %2$s</string>
+    <string name="catalogue_retirer_filtre">Remove filter %1$s</string>
+    <string name="catalogue_aucun_article">No items match these filters.</string>
 </resources>
