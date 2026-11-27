@@ -12,6 +12,14 @@ data class PorteMonnaie(
 )
 
 /**
+ * Résultat d'une demande de transfert du solde.
+ */
+enum class RésultatTransfert {
+    EFFECTUÉ,
+    SOLDE_VIDE
+}
+
+/**
  * Règles du porte-monnaie : rassembler le solde, le montant en attente et l'historique des mouvements.
  */
 interface ModèlePortefeuille {
@@ -21,4 +29,7 @@ interface ModèlePortefeuille {
 
     /** Retourne le montant du mouvement avec son signe : positif pour une vente, négatif pour un achat. */
     fun montantSigné(mouvement: Mouvement): Double
+
+    /** Transfère tout le montant disponible vers le compte bancaire, ou refuse si le solde est nul. */
+    suspend fun transférerSolde(): RésultatTransfert
 }
