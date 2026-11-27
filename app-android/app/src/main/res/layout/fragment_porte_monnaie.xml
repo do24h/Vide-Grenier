@@ -156,6 +156,16 @@
                         android:textAllCaps="false"
                         app:cornerRadius="20dp" />
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/messageTransfert"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
