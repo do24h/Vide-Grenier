@@ -62,4 +62,9 @@
         android:name="ca.videgrenier.présentation.profil.FragmentProfil"
         android:label="@string/profil_titre" />
 
+    <fragment
+        android:id="@+id/panierFragment"
+        android:name="ca.videgrenier.présentation.panier.FragmentPanier"
+        android:label="@string/panier_titre" />
+
 </navigation>

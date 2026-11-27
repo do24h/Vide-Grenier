@@ -15,4 +15,9 @@
         android:icon="@drawable/icone_vendre"
         android:title="@string/nav_publish" />
 
+    <item
+        android:id="@+id/panierFragment"
+        android:icon="@drawable/icone_panier"
+        android:title="@string/nav_cart" />
+
 </menu>
