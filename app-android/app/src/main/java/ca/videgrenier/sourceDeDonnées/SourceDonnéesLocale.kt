@@ -272,7 +272,39 @@ class SourceDonnéesLocale(
     }
 
 
-    /** Retourne les mouvements du portefeuille de démonstration, en attendant l'API. */
-    public override suspend fun listerMouvements(): List<Mouvement> =
-        créerMouvementsFictifs()
+    /** Retourne les mouvements enregistrés dans le fichier local. */
+    public override suspend fun listerMouvements(): List<Mouvement> = withContext(Dispatchers.IO) {
+        verrou.withLock {
+            lireMouvements(lireDonnées())
+        }
+    }
+
+    /** Retire le montant du transfert du solde, ajoute le mouvement en tête et enregistre le fichier. */
+    public override suspend fun enregistrerTransfert(
+        mouvement: Mouvement
+    ): Unit = withContext(Dispatchers.IO) {
+        verrou.withLock {
+            val données = lireDonnées()
+            val solde = données.optDouble("solde", soldeInitial)
+            val mouvements = listOf(mouvement) + lireMouvements(données)
+
+            données.put("solde", solde - mouvement.montant)
+            données.put(
+                "mouvements",
+                JSONArray(mouvements.map { ConvertisseurMouvementJson.convertirEnJson(it) })
+            )
+
+            enregistrerDonnées(données)
+        }
+    }
+
+    /** Retourne les mouvements du fichier, ou les mouvements fictifs s'il n'en contient pas encore. */
+    public fun lireMouvements(données: JSONObject): List<Mouvement> {
+        val tableauMouvements =
+            données.optJSONArray("mouvements") ?: return créerMouvementsFictifs()
+
+        return List(tableauMouvements.length()) { indice ->
+            ConvertisseurMouvementJson.convertirEnMouvement(tableauMouvements.getJSONObject(indice))
+        }
+    }
 }
