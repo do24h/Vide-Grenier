@@ -12,6 +12,17 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.VideGrenier"
         android:localeConfig="@xml/locales_config">
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/chemins_photos" />
+        </provider>
+
         <activity
             android:name=".MainActivity"
             android:exported="true">

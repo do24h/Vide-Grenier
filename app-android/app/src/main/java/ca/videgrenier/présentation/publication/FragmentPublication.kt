@@ -1,5 +1,6 @@
 package ca.videgrenier.présentation.publication
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.net.Uri
@@ -18,6 +19,7 @@ import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
@@ -25,7 +27,10 @@ import ca.videgrenier.domaine.entité.BrouillonPublication
 import ca.videgrenier.présentation.LibellésArticle
 import ca.videgrenier.présentation.modèle.OptionsPublication
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputLayout
+import java.io.File
+import java.io.IOException
 
 class FragmentPublication : Fragment(R.layout.fragment_publication),
     ContratPublication.Vue {
@@ -33,6 +38,44 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     private lateinit var présentateur: ContratPublication.Présentateur
     private lateinit var couleurNormaleÉtatPhotos: ColorStateList
     private var optionsAffichées: OptionsPublication? = null
+
+    private var uriPhotoCaméra: Uri? = null
+
+    private val capturerPhoto = registerForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { photoPrise ->
+        val uri = uriPhotoCaméra
+        uriPhotoCaméra = null
+
+        if (uri != null) {
+            if (photoPrise && ::présentateur.isInitialized && view != null) {
+                présentateur.sélectionnerPhoto(uri.toString())
+                if (uri.toString() !in présentateur.obtenirPhotosSélectionnées()) {
+                    requireContext().contentResolver.delete(uri, null, null)
+                }
+            } else {
+                requireContext().contentResolver.delete(uri, null, null)
+            }
+        }
+    }
+
+    /**
+     * Restaure l'adresse de la photo en cours de capture.
+     */
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        uriPhotoCaméra = savedInstanceState?.getString("uriPhotoCaméra")?.let { adresse ->
+            Uri.parse(adresse)
+        }
+    }
+
+    /**
+     * Conserve l'adresse de la photo pendant une recréation du fragment.
+     */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("uriPhotoCaméra", uriPhotoCaméra?.toString())
+    }
 
     private val choisirPhotos = registerForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(5)
@@ -139,9 +182,72 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     }
 
     /**
-     * Ouvre le sélecteur de photos.
+     * Affiche les sources disponibles pour ajouter une photo.
      */
     override fun ouvrirSélecteurPhotos() {
+        val sources = arrayOf(
+            getString(R.string.publication_prendre_photo),
+            getString(R.string.publication_choisir_galerie)
+        )
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.publication_choix_source_photo)
+            .setItems(sources) { _, positionSource ->
+                when (positionSource) {
+                    0 -> prendrePhoto()
+                    1 -> ouvrirGalerie()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * Crée un fichier et ouvre la caméra pour prendre une photo.
+     */
+    fun prendrePhoto() {
+        if (uriPhotoCaméra != null) return
+
+        var fichierPhoto: File? = null
+        try {
+            val contexte = requireContext()
+            val dossierPhotos = File(contexte.filesDir, "photos_publication")
+            if (!dossierPhotos.isDirectory && !dossierPhotos.mkdirs()) {
+                throw IOException()
+            }
+
+            val fichier = File.createTempFile("photo_", ".jpg", dossierPhotos)
+            fichierPhoto = fichier
+            val uri = FileProvider.getUriForFile(
+                contexte,
+                "${contexte.packageName}.fileprovider",
+                fichier
+            )
+            uriPhotoCaméra = uri
+            capturerPhoto.launch(uri)
+        } catch (exception: IOException) {
+            fichierPhoto?.delete()
+            uriPhotoCaméra = null
+            afficherPhotoInvalide()
+        } catch (exception: ActivityNotFoundException) {
+            fichierPhoto?.delete()
+            uriPhotoCaméra = null
+            afficherPhotoInvalide()
+        } catch (exception: IllegalArgumentException) {
+            fichierPhoto?.delete()
+            uriPhotoCaméra = null
+            afficherPhotoInvalide()
+        } catch (exception: SecurityException) {
+            fichierPhoto?.delete()
+            uriPhotoCaméra = null
+            afficherPhotoInvalide()
+        }
+    }
+
+    /**
+     * Ouvre la galerie pour sélectionner plusieurs photos.
+     */
+    fun ouvrirGalerie() {
         choisirPhotos.launch(
             PickVisualMediaRequest(
                 ActivityResultContracts.PickVisualMedia.ImageOnly

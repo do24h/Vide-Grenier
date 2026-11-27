@@ -48,6 +48,9 @@
     <string name="publication_description_ajouter_photos">Select a photo for the item</string>
     <string name="publication_aucune_photo">No photo selected</string>
     <string name="publication_photo_selectionnee">Selected photo: %1$s</string>
+    <string name="publication_choix_source_photo">Add a photo</string>
+    <string name="publication_prendre_photo">Take a photo</string>
+    <string name="publication_choisir_galerie">Choose from gallery</string>
 
     <string name="publication_presentation_article">Item information</string>
     <string name="publication_titre">Title</string>
