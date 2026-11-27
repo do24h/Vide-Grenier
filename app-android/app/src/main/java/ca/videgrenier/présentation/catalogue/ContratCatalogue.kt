@@ -2,7 +2,9 @@ package ca.videgrenier.présentation.catalogue
 
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
 import ca.videgrenier.présentation.modèle.CritèreClassement
+import ca.videgrenier.présentation.modèle.FiltreCatalogue
 import ca.videgrenier.présentation.modèle.OrdrePrix
+import ca.videgrenier.présentation.modèle.ValeurFiltre
 
 /**
  * Contrat de l'écran Catalogue : ce que la vue affiche et les événements qu'elle signale au Présentateur.
@@ -22,7 +24,7 @@ interface ContratCatalogue {
         fun ouvrirDétailArticle()
 
         /**
-         * Indique si un classement ou un tri des prix est actif.
+         * Indique si un classement, un tri des prix ou un filtre est actif.
          */
         fun afficherClassementActif(actif: Boolean)
 
@@ -30,6 +32,21 @@ interface ContratCatalogue {
          * Ouvre l'écran Profil.
          */
         fun ouvrirProfil()
+
+        /**
+         * Propose les valeurs d'un critère, chacune avec son nombre d'articles.
+         */
+        fun afficherValeursFiltre(valeurs: List<ValeurFiltre>)
+
+        /**
+         * Affiche une capsule pour chaque filtre actif, ou aucune s'il n'y en a pas.
+         */
+        fun afficherFiltresActifs(filtres: List<FiltreCatalogue>)
+
+        /**
+         * Affiche ou cache le message indiquant qu'aucun article ne correspond aux filtres.
+         */
+        fun afficherAucunArticle(visible: Boolean)
     }
 
     interface Présentateur {
@@ -50,9 +67,24 @@ interface ContratCatalogue {
         fun traiterTri(ordre: OrdrePrix)
 
         /**
-         * Réagit à la demande de revenir à l'ordre de départ, sans classement ni tri.
+         * Réagit à la demande de revenir à l'ordre de départ, sans classement, ni tri, ni filtre.
          */
         fun traiterRéinitialisation()
+
+        /**
+         * Réagit au choix d'un critère dans « Filtrer par » en chargeant ses valeurs.
+         */
+        fun traiterDemandeValeursFiltre(critère: CritèreClassement)
+
+        /**
+         * Réagit au choix de la valeur affichée à cette position dans le menu des filtres.
+         */
+        fun traiterSélectionValeurFiltre(position: Int)
+
+        /**
+         * Réagit au toucher du ✕ de la capsule du filtre à cette position.
+         */
+        fun traiterRetraitFiltre(position: Int)
 
         /**
          * Réagit au choix de l'article affiché à cette position.
