@@ -14,4 +14,10 @@
     <string name="porte_monnaie_montant">$%1$s</string>
     <string name="porte_monnaie_montant_positif">+$%1$s</string>
     <string name="porte_monnaie_montant_negatif">−$%1$s</string>
+    <string name="porte_monnaie_transfert_titre">Transfer to bank</string>
+    <string name="porte_monnaie_confirmation_titre">Transfer your balance?</string>
+    <string name="porte_monnaie_confirmation_message">%1$s will be transferred to your bank account. This transfer is simulated: no money is sent.</string>
+    <string name="porte_monnaie_annuler">Cancel</string>
+    <string name="porte_monnaie_transfert_effectue">The transfer to your bank account is complete.</string>
+    <string name="porte_monnaie_erreur_transfert">The transfer could not be completed.</string>
 </resources>
