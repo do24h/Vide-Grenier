@@ -54,11 +54,6 @@ class PrésentateurProfil(
         vue?.ouvrirModeVacances()
     }
 
-    /** Demande à la vue d'ouvrir les paramètres. */
-    public override fun traiterSélectionParamètres() {
-        vue?.ouvrirParamètres()
-    }
-
     /** Annule les tâches en cours et libère la référence à la vue. */
     public override fun détacherVue() {
         portée.cancel()

@@ -69,6 +69,9 @@
     <string name="publication_symbole_supprimer" translatable="false">×</string>
     <string name="publication_photo_doublon">Cette photo a déjà été sélectionnée.</string>
     <string name="publication_photo_invalide">Cette photo est invalide.</string>
+    <string name="publication_choix_source_photo">Ajouter une photo</string>
+    <string name="publication_prendre_photo">Prendre une photo</string>
+    <string name="publication_choisir_galerie">Choisir dans la galerie</string>
 
     <string name="detail_article_introuvable">Article introuvable</string>
     <string name="detail_format_attributs">Taille : %1$s  •  État : %2$s\nGenre : %3$s  •  Marque : %4$s</string>
@@ -92,6 +95,7 @@
     <string name="publication_vendeur_actuel">Vous</string>
     <string name="erreur_operation_favoris">Une erreur est survenue avec les favoris.</string>
     <string name="publication_erreur_selection">Veuillez choisir une valeur.</string>
+    <string name="publication_erreur_marque">La marque est obligatoire.</string>
 
     <string name="categorie_hauts">Hauts</string>
     <string name="categorie_pantalons">Pantalons</string>
@@ -103,6 +107,7 @@
     <string name="genre_femme">Femme</string>
     <string name="genre_homme">Homme</string>
     <string name="genre_unisexe">Unisexe</string>
+
 
 
 </resources>

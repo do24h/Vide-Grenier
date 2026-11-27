@@ -39,10 +39,6 @@ interface ContratProfil {
          */
         fun ouvrirModeVacances()
 
-        /**
-         * Ouvre les paramètres de l'application.
-         */
-        fun ouvrirParamètres()
     }
 
     interface Présentateur {
@@ -71,11 +67,6 @@ interface ContratProfil {
          * Réagit au toucher de la ligne Mode vacances.
          */
         fun traiterSélectionModeVacances()
-
-        /**
-         * Réagit au toucher de la ligne Paramètres.
-         */
-        fun traiterSélectionParamètres()
 
         /**
          * Annule les tâches en cours et libère la référence à la vue.

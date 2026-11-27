@@ -259,6 +259,17 @@
 
         </FrameLayout>
 
+        <TextView
+            android:id="@+id/erreurCategorie"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="?attr/colorError"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -296,6 +307,17 @@
                 android:contentDescription="@null" />
 
         </FrameLayout>
+
+        <TextView
+            android:id="@+id/erreurTaille"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="?attr/colorError"
+            android:textSize="12sp"
+            android:visibility="gone" />
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -335,6 +357,17 @@
 
         </FrameLayout>
 
+        <TextView
+            android:id="@+id/erreurEtat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="?attr/colorError"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -372,6 +405,17 @@
                 android:contentDescription="@null" />
 
         </FrameLayout>
+
+        <TextView
+            android:id="@+id/erreurGenre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="?attr/colorError"
+            android:textSize="12sp"
+            android:visibility="gone" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/champMarque"
