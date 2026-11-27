@@ -3,6 +3,7 @@ package ca.videgrenier.sourceDeDonnées
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.Utilisateur
+import ca.videgrenier.domaine.entité.Mouvement
 
 /**
  * Source des données de l'application : articles, favoris, panier et publication.
@@ -43,4 +44,7 @@ interface SourceDonnées {
 
     /** Retourne le portefeuille de l'utilisateur connecté (GET /utilisateurs/{utilisateurId}/portefeuille). */
     suspend fun obtenirPortefeuille(): Portefeuille
+
+    /** Retourne les mouvements du portefeuille de l'utilisateur connecté. */
+    suspend fun listerMouvements(): List<Mouvement>
 }

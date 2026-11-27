@@ -6,6 +6,7 @@ import ca.videgrenier.domaine.entité.Utilisateur
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import ca.videgrenier.domaine.entité.Mouvement
 
 /**
  * Source en mémoire : garde directement les articles dans ses listes de favoris et de panier.
@@ -28,7 +29,7 @@ class SourceDonnéesBidon(
         modeVacances = false
     )
 
-    private val portefeuille = Portefeuille(solde = 48.0)
+    private val portefeuille = Portefeuille(solde = 48.0, montantEnAttente = 19.0)
 
     /** Retourne les articles, triés par prix si demandé. */
     public override suspend fun listerArticles(
@@ -137,5 +138,11 @@ class SourceDonnéesBidon(
     public override suspend fun obtenirPortefeuille(): Portefeuille {
         delay(200)
         return verrou.withLock { portefeuille }
+    }
+
+    /** Retourne les mouvements du portefeuille de démonstration. */
+    public override suspend fun listerMouvements(): List<Mouvement> {
+        delay(200)
+        return créerMouvementsFictifs()
     }
 }

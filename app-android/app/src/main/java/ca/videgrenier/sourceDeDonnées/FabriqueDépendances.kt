@@ -29,6 +29,10 @@ import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
+import ca.videgrenier.présentation.modèle.ModèlePortefeuille
+import ca.videgrenier.présentation.modèle.ModèlePortefeuilleStandard
+import ca.videgrenier.présentation.portemonnaie.ContratPorteMonnaie
+import ca.videgrenier.présentation.portemonnaie.PrésentateurPorteMonnaie
 
 object FabriqueDépendances {
 
@@ -51,6 +55,9 @@ object FabriqueDépendances {
         private set
 
     lateinit var modèleProfil: ModèleProfil
+        private set
+
+    lateinit var modèlePortefeuille: ModèlePortefeuille
         private set
 
     private lateinit var optionsPublication: OptionsPublication
@@ -98,6 +105,7 @@ object FabriqueDépendances {
         modèlePanier = ModèlePanierStandard(sourceDonnées)
         modèleDétail = ModèleDétailStandard()
         modèleProfil = ModèleProfilStandard(sourceDonnées)
+        modèlePortefeuille = ModèlePortefeuilleStandard(sourceDonnées)
     }
 
     /**
@@ -188,6 +196,20 @@ object FabriqueDépendances {
         PrésentateurProfil(
             vue = vue,
             modèleProfil = modèleProfil,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+
+
+    /**
+     * Crée le présentateur Porte-monnaie avec le modèle partagé et ses répartiteurs.
+     */
+    public fun créerPrésentateurPorteMonnaie(
+        vue: ContratPorteMonnaie.Vue
+    ): ContratPorteMonnaie.Présentateur =
+        PrésentateurPorteMonnaie(
+            vue = vue,
+            modèlePortefeuille = modèlePortefeuille,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
