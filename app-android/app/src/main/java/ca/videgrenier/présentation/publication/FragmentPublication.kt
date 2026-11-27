@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
+import ca.videgrenier.domaine.entité.BrouillonPublication
 import ca.videgrenier.présentation.LibellésArticle
 import ca.videgrenier.présentation.modèle.OptionsPublication
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
@@ -31,6 +32,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
 
     private lateinit var présentateur: ContratPublication.Présentateur
     private lateinit var couleurNormaleÉtatPhotos: ColorStateList
+    private var optionsAffichées: OptionsPublication? = null
 
     private val choisirPhotos = registerForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(5)
@@ -64,6 +66,23 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
      */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        optionsAffichées = null
+
+        val identifiantsChamps = listOf(
+            R.id.titre,
+            R.id.description,
+            R.id.prix,
+            R.id.marque,
+            R.id.categorie,
+            R.id.taille,
+            R.id.etat,
+            R.id.genre
+        )
+
+        identifiantsChamps.forEach { identifiantChamp ->
+            view.findViewById<View>(identifiantChamp).isSaveEnabled = false
+        }
 
         couleurNormaleÉtatPhotos = view
             .findViewById<TextView>(R.id.etatPhotos)
@@ -168,6 +187,8 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
      */
     override fun afficherOptions(options: OptionsPublication) {
 
+        optionsAffichées = options
+
         fun remplirListe(id: Int, valeurs: List<String>) {
             val listeDéroulante = requireView().findViewById<Spinner>(id)
 
@@ -187,7 +208,9 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
         remplirListe(
             R.id.categorie,
             listOf(getString(R.string.publication_categorie)) +
-                    options.catégories.map { catégorie -> getString(LibellésArticle.libellé(catégorie)) }
+                    options.catégories.map { catégorie ->
+                        getString(LibellésArticle.libellé(catégorie))
+                    }
         )
 
         remplirListe(
@@ -199,14 +222,68 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
         remplirListe(
             R.id.etat,
             listOf(getString(R.string.publication_etat)) +
-                    options.états.map { état -> getString(LibellésArticle.libellé(état)) }
+                    options.états.map { état ->
+                        getString(LibellésArticle.libellé(état))
+                    }
         )
 
         remplirListe(
             R.id.genre,
             listOf(getString(R.string.publication_genre)) +
-                    options.genres.map { genre -> getString(LibellésArticle.libellé(genre)) }
+                    options.genres.map { genre ->
+                        getString(LibellésArticle.libellé(genre))
+                    }
         )
+    }
+
+    /**
+     * Restaure les informations du brouillon dans le formulaire.
+     */
+    override fun afficherBrouillon(brouillon: BrouillonPublication) {
+        val vue = view ?: return
+        val options = optionsAffichées ?: return
+
+        vue.findViewById<EditText>(R.id.titre)
+            .setText(brouillon.titre)
+
+        vue.findViewById<EditText>(R.id.description)
+            .setText(brouillon.description)
+
+        vue.findViewById<EditText>(R.id.prix)
+            .setText(brouillon.prix)
+
+        vue.findViewById<EditText>(R.id.marque)
+            .setText(brouillon.marque)
+
+        val positionCatégorie = brouillon.catégorie?.let { catégorie ->
+            options.catégories.indexOf(catégorie) + 1
+        } ?: 0
+
+        val positionTaille = brouillon.taille?.let { taille ->
+            options.tailles.indexOf(taille) + 1
+        } ?: 0
+
+        val positionÉtat = brouillon.état?.let { état ->
+            options.états.indexOf(état) + 1
+        } ?: 0
+
+        val positionGenre = brouillon.genre?.let { genre ->
+            options.genres.indexOf(genre) + 1
+        } ?: 0
+
+        vue.findViewById<Spinner>(R.id.categorie)
+            .setSelection(positionCatégorie)
+
+        vue.findViewById<Spinner>(R.id.taille)
+            .setSelection(positionTaille)
+
+        vue.findViewById<Spinner>(R.id.etat)
+            .setSelection(positionÉtat)
+
+        vue.findViewById<Spinner>(R.id.genre)
+            .setSelection(positionGenre)
+
+        actualiserPhotos()
     }
 
     /**
@@ -461,12 +538,60 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     }
 
     /**
-     * Libère le Présentateur.
+     * Sauvegarde le formulaire avant de quitter l'écran.
+     */
+    fun sauvegarderFormulaire() {
+        val vue = view ?: return
+
+        if (!::présentateur.isInitialized) return
+
+        val titre = vue.findViewById<EditText>(R.id.titre)
+            .text.toString()
+
+        val description = vue.findViewById<EditText>(R.id.description)
+            .text.toString()
+
+        val prix = vue.findViewById<EditText>(R.id.prix)
+            .text.toString()
+
+        val marque = vue.findViewById<EditText>(R.id.marque)
+            .text.toString()
+
+        val positionCatégorie = vue.findViewById<Spinner>(R.id.categorie)
+            .selectedItemPosition - 1
+
+        val positionTaille = vue.findViewById<Spinner>(R.id.taille)
+            .selectedItemPosition - 1
+
+        val positionÉtat = vue.findViewById<Spinner>(R.id.etat)
+            .selectedItemPosition - 1
+
+        val positionGenre = vue.findViewById<Spinner>(R.id.genre)
+            .selectedItemPosition - 1
+
+        présentateur.sauvegarderBrouillon(
+            titre = titre,
+            description = description,
+            prix = prix,
+            positionCatégorie = positionCatégorie,
+            positionTaille = positionTaille,
+            positionÉtat = positionÉtat,
+            marque = marque,
+            positionGenre = positionGenre
+        )
+    }
+
+    /**
+     * Sauvegarde le formulaire et libère le présentateur.
      */
     override fun onDestroyView() {
         if (::présentateur.isInitialized) {
+            sauvegarderFormulaire()
             présentateur.détacherVue()
         }
+
+        optionsAffichées = null
+
         super.onDestroyView()
     }
 }

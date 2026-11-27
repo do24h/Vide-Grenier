@@ -21,10 +21,11 @@ class PrésentateurPublication(
         CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
     private var publicationEnCours = false
+    private var publicationTerminée = false
     private var optionsAffichées: OptionsPublication? = null
 
     /**
-     * Initialise les options du formulaire.
+     * Initialise les options du formulaire et restaure le brouillon.
      */
     override fun demarrer() {
         portée.launch {
@@ -34,6 +35,12 @@ class PrésentateurPublication(
 
             optionsAffichées = options
             vue?.afficherOptions(options)
+
+            val brouillon = modèlePublication.obtenirBrouillon()
+
+            if (brouillon != null) {
+                vue?.afficherBrouillon(brouillon)
+            }
         }
     }
 
@@ -105,6 +112,47 @@ class PrésentateurPublication(
     }
 
     /**
+     * Sauvegarde les informations du formulaire avant de quitter l'écran.
+     */
+    override fun sauvegarderBrouillon(
+        titre: String,
+        description: String,
+        prix: String,
+        positionCatégorie: Int,
+        positionTaille: Int,
+        positionÉtat: Int,
+        marque: String,
+        positionGenre: Int
+    ) {
+        if (publicationTerminée || vue == null) return
+
+        val options = optionsAffichées ?: return
+
+        val catégorie =
+            options.catégories.getOrNull(positionCatégorie)
+
+        val taille =
+            options.tailles.getOrNull(positionTaille)
+
+        val état =
+            options.états.getOrNull(positionÉtat)
+
+        val genre =
+            options.genres.getOrNull(positionGenre)
+
+        modèlePublication.sauvegarderBrouillon(
+            titre = titre,
+            description = description,
+            prix = prix,
+            marque = marque,
+            catégorie = catégorie,
+            taille = taille,
+            état = état,
+            genre = genre
+        )
+    }
+
+    /**
      * Valide le formulaire et publie l'article.
      */
     override fun publier(
@@ -117,7 +165,7 @@ class PrésentateurPublication(
         marque: String,
         positionGenre: Int
     ) {
-        if (publicationEnCours || vue == null) return
+        if (publicationEnCours || publicationTerminée || vue == null) return
 
         vue?.effacerErreurs()
 
@@ -175,6 +223,8 @@ class PrésentateurPublication(
                         genre = genre
                     )
                 }
+
+                publicationTerminée = true
 
                 vue?.retournerAuCatalogue()
             } finally {

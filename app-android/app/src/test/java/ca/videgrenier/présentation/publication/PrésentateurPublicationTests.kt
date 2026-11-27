@@ -8,6 +8,7 @@ import org.junit.Test
 import org.mockito.Mockito
 import ca.videgrenier.présentation.modèle.OptionsPublication
 import kotlinx.coroutines.test.TestCoroutineScheduler
+import ca.videgrenier.domaine.entité.BrouillonPublication
 import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
@@ -644,6 +645,7 @@ class PrésentateurPublicationTests {
         testScheduler.advanceUntilIdle()
 
         Mockito.verify(modèle).obtenirOptionsPublication()
+        Mockito.verify(modèle).obtenirBrouillon()
 
         Mockito.verify(modèle)
             .validerPublication(titre, description, prix, marque)
@@ -929,5 +931,204 @@ class PrésentateurPublicationTests {
 
         Mockito.verifyNoInteractions(modèle)
         Mockito.verifyNoInteractions(vue)
+    }
+
+    /** Vérifie la restauration du brouillon après les options. */
+    @Test
+    fun `étant donné un brouillon disponible lorsque le présentateur démarre alors les options puis le brouillon sont affichés`() = runTest {
+        val vue = Mockito.mock(ContratPublication.Vue::class.java)
+        val modèle = Mockito.mock(ModèlePublication::class.java)
+        val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
+        val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
+        val options = créerOptions()
+        Mockito.`when`(modèle.obtenirOptionsPublication()).thenReturn(options)
+        val présentateur = PrésentateurPublication(
+            vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
+        )
+        val brouillon = BrouillonPublication(
+            "Chandail", "Bon état", "20", "Nike", Catégorie.HAUTS,
+            Taille.M, État.BON, Genre.FEMME, listOf("1.jpg", "2.jpg"), 1000L
+        )
+        Mockito.`when`(modèle.obtenirBrouillon()).thenReturn(brouillon)
+        présentateur.demarrer()
+        testScheduler.advanceUntilIdle()
+        val ordre = Mockito.inOrder(modèle, vue)
+        ordre.verify(modèle).obtenirOptionsPublication()
+        ordre.verify(vue).afficherOptions(options)
+        ordre.verify(modèle).obtenirBrouillon()
+        ordre.verify(vue).afficherBrouillon(brouillon)
+        présentateur.détacherVue()
+    }
+
+    /** Vérifie qu'aucun brouillon absent ou expiré n'est affiché. */
+    @Test
+    fun `étant donné aucun brouillon disponible lorsque le présentateur démarre alors seules les options sont affichées`() = runTest {
+        val vue = Mockito.mock(ContratPublication.Vue::class.java)
+        val modèle = Mockito.mock(ModèlePublication::class.java)
+        val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
+        val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
+        val options = créerOptions()
+        Mockito.`when`(modèle.obtenirOptionsPublication()).thenReturn(options)
+        val présentateur = PrésentateurPublication(
+            vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
+        )
+        Mockito.`when`(modèle.obtenirBrouillon()).thenReturn(null)
+        présentateur.demarrer()
+        testScheduler.advanceUntilIdle()
+        Mockito.verify(modèle).obtenirBrouillon()
+        Mockito.verify(vue).afficherOptions(options)
+        Mockito.verifyNoMoreInteractions(vue)
+        présentateur.détacherVue()
+    }
+
+    /** Vérifie la transmission des informations du formulaire. */
+    @Test
+    fun `étant donné un formulaire rempli lorsque le présentateur sauvegarde alors le modèle reçoit les informations`() = runTest {
+        val vue = Mockito.mock(ContratPublication.Vue::class.java)
+        val modèle = Mockito.mock(ModèlePublication::class.java)
+        val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
+        val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
+        val options = créerOptions()
+        Mockito.`when`(modèle.obtenirOptionsPublication()).thenReturn(options)
+        val présentateur = PrésentateurPublication(
+            vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
+        )
+        présentateur.demarrer()
+        testScheduler.advanceUntilIdle()
+        présentateur.sauvegarderBrouillon(
+            "Chandail", "Bon état", "20", 0, 2, 2, "Nike", 0
+        )
+        Mockito.verify(modèle).sauvegarderBrouillon(
+            "Chandail", "Bon état", "20", "Nike",
+            Catégorie.HAUTS, Taille.M, État.BON, Genre.FEMME
+        )
+        présentateur.détacherVue()
+    }
+
+    /** Vérifie la sauvegarde d'un formulaire incomplet. */
+    @Test
+    fun `étant donné un formulaire incomplet lorsque le présentateur sauvegarde alors les informations disponibles sont transmises`() = runTest {
+        val vue = Mockito.mock(ContratPublication.Vue::class.java)
+        val modèle = Mockito.mock(ModèlePublication::class.java)
+        val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
+        val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
+        val options = créerOptions()
+        Mockito.`when`(modèle.obtenirOptionsPublication()).thenReturn(options)
+        val présentateur = PrésentateurPublication(
+            vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
+        )
+        présentateur.demarrer()
+        testScheduler.advanceUntilIdle()
+        présentateur.sauvegarderBrouillon(
+            "Chandail", "", "", -1, -1, -1, "", -1
+        )
+        Mockito.verify(modèle).sauvegarderBrouillon(
+            "Chandail", "", "", "", null, null, null, null
+        )
+        Mockito.verify(modèle).obtenirOptionsPublication()
+        Mockito.verify(modèle).obtenirBrouillon()
+        Mockito.verifyNoMoreInteractions(modèle)
+        présentateur.détacherVue()
+    }
+
+    /** Vérifie la conversion des positions hors limites. */
+    @Test
+    fun `étant donné des positions invalides lorsque le présentateur sauvegarde alors les sélections sont absentes`() = runTest {
+        val vue = Mockito.mock(ContratPublication.Vue::class.java)
+        val modèle = Mockito.mock(ModèlePublication::class.java)
+        val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
+        val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
+        val options = créerOptions()
+        Mockito.`when`(modèle.obtenirOptionsPublication()).thenReturn(options)
+        val présentateur = PrésentateurPublication(
+            vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
+        )
+        présentateur.demarrer()
+        testScheduler.advanceUntilIdle()
+        présentateur.sauvegarderBrouillon(
+            "Chandail", "", "", 999, 999, 999, "", 999
+        )
+        Mockito.verify(modèle).sauvegarderBrouillon(
+            "Chandail", "", "", "", null, null, null, null
+        )
+        Mockito.verify(modèle).obtenirOptionsPublication()
+        Mockito.verify(modèle).obtenirBrouillon()
+        Mockito.verifyNoMoreInteractions(modèle)
+        présentateur.détacherVue()
+    }
+
+    /** Vérifie que la sauvegarde est ignorée avant le chargement des options. */
+    @Test
+    fun `étant donné des options non chargées lorsque le présentateur sauvegarde alors aucune sauvegarde ne démarre`() = runTest {
+        val vue = Mockito.mock(ContratPublication.Vue::class.java)
+        val modèle = Mockito.mock(ModèlePublication::class.java)
+        val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
+        val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
+        val options = créerOptions()
+        Mockito.`when`(modèle.obtenirOptionsPublication()).thenReturn(options)
+        val présentateur = PrésentateurPublication(
+            vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
+        )
+        présentateur.sauvegarderBrouillon(
+            "Chandail", "Bon état", "20", 0, 2, 2, "Nike", 0
+        )
+        Mockito.verifyNoInteractions(modèle)
+        présentateur.détacherVue()
+    }
+
+    /** Vérifie que la sauvegarde est ignorée après le détachement. */
+    @Test
+    fun `étant donné une vue détachée lorsque le présentateur sauvegarde alors aucune sauvegarde ne démarre`() = runTest {
+        val vue = Mockito.mock(ContratPublication.Vue::class.java)
+        val modèle = Mockito.mock(ModèlePublication::class.java)
+        val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
+        val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
+        val options = créerOptions()
+        Mockito.`when`(modèle.obtenirOptionsPublication()).thenReturn(options)
+        val présentateur = PrésentateurPublication(
+            vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
+        )
+        présentateur.demarrer()
+        testScheduler.advanceUntilIdle()
+        présentateur.détacherVue()
+        présentateur.sauvegarderBrouillon(
+            "Chandail", "Bon état", "20", 0, 2, 2, "Nike", 0
+        )
+        Mockito.verify(modèle).obtenirOptionsPublication()
+        Mockito.verify(modèle).obtenirBrouillon()
+        Mockito.verifyNoMoreInteractions(modèle)
+    }
+
+    /** Vérifie que le brouillon ne peut pas être recréé après une publication réussie. */
+    @Test
+    fun `étant donné une publication réussie lorsque le présentateur sauvegarde alors le brouillon ne peut pas être recréé`() = runTest {
+        val vue = Mockito.mock(ContratPublication.Vue::class.java)
+        val modèle = Mockito.mock(ModèlePublication::class.java)
+        val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
+        val répartiteurArrièrePlan = StandardTestDispatcher(testScheduler)
+        val options = créerOptions()
+        Mockito.`when`(modèle.obtenirOptionsPublication()).thenReturn(options)
+        val présentateur = PrésentateurPublication(
+            vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
+        )
+        Mockito.`when`(modèle.validerPublication("Chandail", "Bon état", "20", "Nike"))
+            .thenReturn(emptyMap())
+        Mockito.`when`(modèle.validerSélections(Catégorie.HAUTS, Taille.M, État.BON, Genre.FEMME))
+            .thenReturn(emptyMap())
+        présentateur.demarrer()
+        testScheduler.advanceUntilIdle()
+        présentateur.publier("Chandail", "Bon état", "20", 0, 2, 2, "Nike", 0)
+        testScheduler.advanceUntilIdle()
+        Mockito.verify(vue).retournerAuCatalogue()
+        Mockito.verify(modèle).publierArticle(
+            "Chandail", "Bon état", "20", Catégorie.HAUTS,
+            Taille.M, État.BON, "Nike", Genre.FEMME
+        )
+        Mockito.clearInvocations(modèle)
+        présentateur.sauvegarderBrouillon(
+            "Chandail", "Bon état", "20", 0, 2, 2, "Nike", 0
+        )
+        Mockito.verifyNoInteractions(modèle)
+        présentateur.détacherVue()
     }
 }

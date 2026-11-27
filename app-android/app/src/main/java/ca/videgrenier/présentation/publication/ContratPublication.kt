@@ -1,5 +1,6 @@
 package ca.videgrenier.présentation.publication
 
+import ca.videgrenier.domaine.entité.BrouillonPublication
 import ca.videgrenier.présentation.modèle.OptionsPublication
 
 interface ContratPublication {
@@ -8,6 +9,9 @@ interface ContratPublication {
 
         /** Affiche les options du formulaire. */
         fun afficherOptions(options: OptionsPublication)
+
+        /** Restaure les informations du brouillon dans le formulaire. */
+        fun afficherBrouillon(brouillon: BrouillonPublication)
 
         /** Affiche une erreur sur le champ concerné. */
         fun afficherErreur(champ: String, message: String)
@@ -53,6 +57,18 @@ interface ContratPublication {
 
         /** Retourne les photos sélectionnées dans le modèle. */
         fun obtenirPhotosSélectionnées(): List<String>
+
+        /** Sauvegarde le formulaire en cours avant de quitter l'écran. */
+        fun sauvegarderBrouillon(
+            titre: String,
+            description: String,
+            prix: String,
+            positionCatégorie: Int,
+            positionTaille: Int,
+            positionÉtat: Int,
+            marque: String,
+            positionGenre: Int
+        )
 
         /** Valide les données et publie l'article ; chaque position vaut -1 si rien n'a été choisi. */
         fun publier(
