@@ -31,6 +31,9 @@ import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
 
+import ca.videgrenier.présentation.panier.ContratPanier
+import ca.videgrenier.présentation.panier.PrésentateurPanier
+
 object FabriqueDépendances {
 
     private const val UTILISER_SOURCE_LOCALE = true
@@ -186,6 +189,16 @@ object FabriqueDépendances {
         PrésentateurProfil(
             vue = vue,
             modèleProfil = modèleProfil,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+
+    /** Crée le présentateur Panier avec les modèles partagés et ses répartiteurs. */
+    fun créerPrésentateurPanier(vue: ContratPanier.Vue): ContratPanier.Présentateur =
+        PrésentateurPanier(
+            vue = vue,
+            modèlePanier = modèlePanier,
+            modèleDétail = modèleDétail,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
