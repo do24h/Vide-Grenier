@@ -9,6 +9,7 @@ import ca.videgrenier.databinding.FragmentProfilBinding
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import java.text.NumberFormat
+import androidx.navigation.fragment.findNavController
 
 /**
  * Écran Profil : affiche ce que le Présentateur demande et lui transmet les choix de l'utilisateur.
