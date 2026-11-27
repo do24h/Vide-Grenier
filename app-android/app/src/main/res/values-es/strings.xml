@@ -81,6 +81,7 @@
     <string name="publication_marque_par_defaut">Sin marca</string>
     <string name="publication_vendeur_actuel">Tú</string>
     <string name="publication_erreur_selection">Elige un valor.</string>
+    <string name="publication_erreur_marque">La marca es obligatoria.</string>
 
     <string-array name="articles_fictifs_titres">
         <item>Camiseta acanalada</item>

@@ -1,6 +1,7 @@
 package ca.videgrenier.présentation.publication
 
 import ca.videgrenier.présentation.modèle.ModèlePublication
+import ca.videgrenier.présentation.modèle.OptionsPublication
 import ca.videgrenier.présentation.modèle.RésultatSélectionPhoto
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -8,7 +9,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ca.videgrenier.présentation.modèle.OptionsPublication
 
 class PrésentateurPublication(
     private var vue: ContratPublication.Vue?,
@@ -21,7 +21,6 @@ class PrésentateurPublication(
         CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
     private var publicationEnCours = false
-
     private var optionsAffichées: OptionsPublication? = null
 
     /**
@@ -32,18 +31,17 @@ class PrésentateurPublication(
             val options = withContext(répartiteurArrièrePlan) {
                 modèlePublication.obtenirOptionsPublication()
             }
+
             optionsAffichées = options
             vue?.afficherOptions(options)
         }
     }
 
     /**
-     * Vérifie si de nouvelles photos peuvent être ajoutées.
+     * Demande l'ouverture du sélecteur de photos.
      */
     override fun demanderAjoutPhotos() {
-        if (publicationEnCours) {
-            return
-        }
+        if (publicationEnCours) return
 
         if (modèlePublication.peutAjouterPhotos()) {
             vue?.ouvrirSélecteurPhotos()
@@ -53,12 +51,10 @@ class PrésentateurPublication(
     }
 
     /**
-     * Transmet la sélection d'une photo au modèle.
+     * Traite la sélection d'une photo.
      */
     override fun sélectionnerPhoto(nomPhoto: String) {
-        if (publicationEnCours) {
-            return
-        }
+        if (publicationEnCours) return
 
         when (modèlePublication.sélectionnerPhoto(nomPhoto)) {
             RésultatSélectionPhoto.ACCEPTÉE ->
@@ -76,12 +72,10 @@ class PrésentateurPublication(
     }
 
     /**
-     * Transmet la sélection de plusieurs photos au modèle.
+     * Traite la sélection de plusieurs photos.
      */
     override fun sélectionnerPhotos(photos: List<String>) {
-        if (publicationEnCours) {
-            return
-        }
+        if (publicationEnCours) return
 
         val résultats = modèlePublication.sélectionnerPhotos(photos)
 
@@ -95,25 +89,23 @@ class PrésentateurPublication(
     }
 
     /**
-     * Demande au modèle de supprimer une photo sélectionnée.
+     * Supprime une photo sélectionnée.
      */
     override fun supprimerPhoto(photo: String) {
-        if (publicationEnCours) {
-            return
-        }
+        if (publicationEnCours) return
 
         modèlePublication.supprimerPhoto(photo)
     }
 
     /**
-     * Retourne les photos sélectionnées dans le modèle.
+     * Retourne les photos sélectionnées.
      */
     override fun obtenirPhotosSélectionnées(): List<String> {
         return modèlePublication.obtenirPhotosSélectionnées()
     }
 
     /**
-     * Retrouve les valeurs choisies, puis demande au modèle de valider et de publier l'article.
+     * Valide le formulaire et publie l'article.
      */
     override fun publier(
         titre: String,
@@ -125,24 +117,45 @@ class PrésentateurPublication(
         marque: String,
         positionGenre: Int
     ) {
-        if (publicationEnCours || vue == null) {
-            return
-        }
+        if (publicationEnCours || vue == null) return
 
         vue?.effacerErreurs()
 
-        val catégorie = optionsAffichées?.catégories?.getOrNull(positionCatégorie)
-        val taille = optionsAffichées?.tailles?.getOrNull(positionTaille)
-        val état = optionsAffichées?.états?.getOrNull(positionÉtat)
-        val genre = optionsAffichées?.genres?.getOrNull(positionGenre)
+        val catégorie =
+            optionsAffichées?.catégories?.getOrNull(positionCatégorie)
 
-        val erreurs = modèlePublication.validerPublication(titre, description, prix) +
-                modèlePublication.validerSélections(catégorie, taille, état, genre)
+        val taille =
+            optionsAffichées?.tailles?.getOrNull(positionTaille)
 
-        if (erreurs.isNotEmpty() || catégorie == null || taille == null || état == null || genre == null) {
+        val état =
+            optionsAffichées?.états?.getOrNull(positionÉtat)
+
+        val genre =
+            optionsAffichées?.genres?.getOrNull(positionGenre)
+
+        val erreurs = modèlePublication.validerPublication(
+            titre,
+            description,
+            prix,
+            marque
+        ) + modèlePublication.validerSélections(
+            catégorie,
+            taille,
+            état,
+            genre
+        )
+
+        if (
+            erreurs.isNotEmpty() ||
+            catégorie == null ||
+            taille == null ||
+            état == null ||
+            genre == null
+        ) {
             erreurs.forEach { (champ, message) ->
                 vue?.afficherErreur(champ, message)
             }
+
             return
         }
 
@@ -171,7 +184,7 @@ class PrésentateurPublication(
     }
 
     /**
-     * Libère la référence à la vue.
+     * Détache la vue et annule les coroutines.
      */
     override fun détacherVue() {
         portée.cancel()

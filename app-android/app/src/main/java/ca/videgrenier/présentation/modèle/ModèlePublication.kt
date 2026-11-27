@@ -46,7 +46,8 @@ interface ModèlePublication {
     fun validerPublication(
         titre: String,
         description: String,
-        prix: String
+        prix: String,
+        marque: String
     ): Map<String, String>
 
     /** Vérifie qu'une valeur a été choisie dans chaque liste et retourne les erreurs. */

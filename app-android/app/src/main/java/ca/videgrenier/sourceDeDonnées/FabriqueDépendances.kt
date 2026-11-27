@@ -34,7 +34,6 @@ object FabriqueDépendances {
 
     private const val UTILISER_SOURCE_LOCALE = true
 
-
     lateinit var sourceDonnées: SourceDonnées
         private set
 
@@ -55,8 +54,6 @@ object FabriqueDépendances {
 
     private lateinit var optionsPublication: OptionsPublication
 
-    private lateinit var marqueParDéfaut: String
-
     private lateinit var nomVendeur: String
 
     /**
@@ -72,10 +69,6 @@ object FabriqueDépendances {
             tailles = Taille.entries,
             états = État.entries,
             genres = Genre.entries
-        )
-
-        marqueParDéfaut = contexte.getString(
-            R.string.publication_marque_par_defaut
         )
 
         nomVendeur = contexte.getString(
@@ -141,7 +134,6 @@ object FabriqueDépendances {
             modèlePublication = ModèlePublicationStandard(
                 sourceDonnées = sourceDonnées,
                 optionsPublication = optionsPublication,
-                marqueParDéfaut = marqueParDéfaut,
                 nomVendeur = nomVendeur
             ),
             répartiteurPrincipal = Dispatchers.Main.immediate,

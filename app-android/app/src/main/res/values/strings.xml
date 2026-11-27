@@ -92,6 +92,7 @@
     <string name="publication_vendeur_actuel">Vous</string>
     <string name="erreur_operation_favoris">Une erreur est survenue avec les favoris.</string>
     <string name="publication_erreur_selection">Veuillez choisir une valeur.</string>
+    <string name="publication_erreur_marque">La marque est obligatoire.</string>
 
     <string name="categorie_hauts">Hauts</string>
     <string name="categorie_pantalons">Pantalons</string>
