@@ -17,14 +17,35 @@
         android:orientation="vertical"
         android:padding="10dp">
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/image_article"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="160dp"
-            android:contentDescription="@string/description_image_article"
-            android:scaleType="centerCrop"
-            android:src="@drawable/photo_chemise"
-            app:shapeAppearanceOverlay="@style/Forme.PhotoArticle"/>
+            android:layout_height="160dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/image_article"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/description_image_article"
+                android:scaleType="centerCrop"
+                android:src="@drawable/photo_chemise"
+                app:shapeAppearanceOverlay="@style/Forme.PhotoArticle" />
+
+            <TextView
+                android:id="@+id/baisse_prix_article"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="8dp"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:background="@drawable/fond_pastille"
+                android:backgroundTint="?attr/colorSecondary"
+                android:textColor="?attr/colorOnSurface"
+                android:text="@string/catalogue_baisse_prix"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/titre_article"
@@ -51,31 +72,12 @@
             android:textSize="12sp" />
 
         <TextView
-            android:id="@+id/ancien_prix_article"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="14sp"
-            android:visibility="gone" />
-
-        <TextView
             android:id="@+id/prix_article"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/baisse_prix_article"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/indication_baisse_prix"
-            android:textColor="?attr/colorPrimary"
-            android:textSize="13sp"
-            android:visibility="gone" />
 
         <ImageButton
             android:id="@+id/retirer_favori"

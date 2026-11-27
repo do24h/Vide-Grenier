@@ -1,7 +1,6 @@
 package ca.videgrenier.présentation.favoris
 
 import android.graphics.BitmapFactory
-import android.graphics.Paint
 import com.google.android.material.snackbar.Snackbar
 import android.net.Uri
 import android.os.Bundle
@@ -196,29 +195,8 @@ class FragmentFavoris :
                 formatNombre.format(article.prix)
             )
 
-            val prixPrécédent = article.prixPrécédent
-            val afficherBaisse =
-                article.baisseDePrix
-
-            liaisonCarte.ancienPrixArticle.visibility =
-                if (afficherBaisse) View.VISIBLE else View.GONE
-
             liaisonCarte.baissePrixArticle.visibility =
-                if (afficherBaisse) View.VISIBLE else View.GONE
-
-            liaisonCarte.ancienPrixArticle.text =
-                if (afficherBaisse && prixPrécédent != null) {
-                    contexte.getString(
-                        R.string.format_prix_article,
-                        formatNombre.format(prixPrécédent)
-                    )
-                } else {
-                    null
-                }
-
-            liaisonCarte.ancienPrixArticle.paintFlags =
-                liaisonCarte.ancienPrixArticle.paintFlags or
-                        Paint.STRIKE_THRU_TEXT_FLAG
+                if (article.baisseDePrix) View.VISIBLE else View.GONE
 
             liaisonCarte.imageArticle.contentDescription =
                 contexte.getString(
