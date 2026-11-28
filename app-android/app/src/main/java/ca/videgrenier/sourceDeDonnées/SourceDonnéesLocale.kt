@@ -55,6 +55,7 @@ class SourceDonnéesLocale(
                 )
                 put("favoris", JSONArray())
                 put("panier", JSONArray())
+                put("modeVacances", false)
             }
 
             enregistrerDonnées(données)
@@ -249,13 +250,25 @@ class SourceDonnéesLocale(
         }
     }
 
-    /** Retourne l'utilisateur connecté de démonstration (GET /utilisateurs/{utilisateurId}). */
-    public override suspend fun obtenirUtilisateurConnecté(): Utilisateur =
-        Utilisateur(
-            prénom = nomVendeur,
-            photo = null,
-            modeVacances = false
-        )
+    /** Retourne l'utilisateur connecté et son état de vacances enregistré. */
+    public override suspend fun obtenirUtilisateurConnecté(): Utilisateur = withContext(Dispatchers.IO) {
+        verrou.withLock {
+            Utilisateur(
+                prénom = nomVendeur,
+                photo = null,
+                modeVacances = lireDonnées().optBoolean("modeVacances", false)
+            )
+        }
+    }
+
+    /** Enregistre le mode vacances sans modifier les articles, les favoris ou le panier. */
+    public override suspend fun modifierModeVacances(estActivé: Boolean): Unit = withContext(Dispatchers.IO) {
+        verrou.withLock {
+            val données = lireDonnées()
+            données.put("modeVacances", estActivé)
+            enregistrerDonnées(données)
+        }
+    }
 
     /** Retourne le portefeuille enregistré dans le fichier local (GET /utilisateurs/{utilisateurId}/portefeuille). */
     public override suspend fun obtenirPortefeuille(): Portefeuille = withContext(Dispatchers.IO) {

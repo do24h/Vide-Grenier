@@ -22,7 +22,7 @@ class SourceDonnéesBidon(
 
     private val panier = mutableListOf<Article>()
 
-    private val utilisateurConnecté = Utilisateur(
+    private var utilisateurConnecté = Utilisateur(
         prénom = nomVendeur,
         photo = null,
         modeVacances = false
@@ -130,7 +130,15 @@ class SourceDonnéesBidon(
     /** Retourne l'utilisateur connecté (GET /utilisateurs/{utilisateurId}). */
     public override suspend fun obtenirUtilisateurConnecté(): Utilisateur {
         delay(200)
-        return utilisateurConnecté
+        return verrou.withLock { utilisateurConnecté }
+    }
+
+    /** Modifie le mode vacances en mémoire pour l'utilisateur connecté. */
+    public override suspend fun modifierModeVacances(estActivé: Boolean) {
+        delay(200)
+        verrou.withLock {
+            utilisateurConnecté = utilisateurConnecté.copy(modeVacances = estActivé)
+        }
     }
 
     /** Retourne le portefeuille de l'utilisateur connecté (GET /utilisateurs/{utilisateurId}/portefeuille). */
