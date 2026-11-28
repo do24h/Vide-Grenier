@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="colonnes_catalogue">4</integer>
+    <dimen name="hauteur_photo_catalogue">120dp</dimen>
+    <dimen name="hauteur_photo_detail">30dp</dimen>
+</resources>

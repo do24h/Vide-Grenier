@@ -27,7 +27,7 @@
         <ImageView
             android:id="@+id/iconeProfil"
             android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_height="@dimen/hauteur_photo_detail"
             android:contentDescription="@string/catalogue_profil"
             android:src="@drawable/icone_profil"
             android:background="?attr/selectableItemBackgroundBorderless"

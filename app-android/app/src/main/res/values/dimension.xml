@@ -2,4 +2,5 @@
 <resources>
     <integer name="colonnes_catalogue">2</integer>
     <dimen name="hauteur_photo_catalogue">174dp</dimen>
+    <dimen name="hauteur_photo_detail">40dp</dimen>
 </resources>
