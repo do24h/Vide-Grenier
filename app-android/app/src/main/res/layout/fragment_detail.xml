@@ -97,6 +97,14 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/ancienPrix"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/miseEnLigne"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
