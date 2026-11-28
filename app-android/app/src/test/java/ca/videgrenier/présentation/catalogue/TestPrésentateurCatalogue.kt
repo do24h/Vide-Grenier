@@ -157,7 +157,6 @@ class TestPrésentateurCatalogue {
         environnement.présentateur.détacherVue()
     }
 
-
     /** Vérifie que le choix du profil ouvre l'écran Profil. */
     @Test
     fun `étant donné le catalogue lorsque l'on touche l'icône de profil alors la vue ouvre le profil`() = runTest {
@@ -166,6 +165,17 @@ class TestPrésentateurCatalogue {
         environnement.présentateur.traiterSélectionProfil()
 
         assertEquals(1, environnement.vue.nombreOuverturesProfil)
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que le toucher de la loupe ouvre l'écran de recherche. */
+    @Test
+    public fun `étant donné le catalogue lorsque l'on touche la loupe alors la vue ouvre la recherche`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+
+        environnement.présentateur.traiterSélectionRecherche()
+
+        assertEquals(1, environnement.vue.nombreOuverturesRecherche)
         environnement.présentateur.détacherVue()
     }
 
@@ -179,7 +189,7 @@ class TestPrésentateurCatalogue {
         environnement.présentateur.traiterFavori(0)
         advanceUntilIdle()
 
-                assertEquals(listOf("Jupe"), environnement.modèleFavoris.favorisBasculés)
+        assertEquals(listOf("Jupe"), environnement.modèleFavoris.favorisBasculés)
         assertEquals(2, environnement.vue.listesAffichées.size)
         environnement.présentateur.détacherVue()
     }
@@ -194,7 +204,7 @@ class TestPrésentateurCatalogue {
         environnement.présentateur.traiterAjoutPanier(0)
         advanceUntilIdle()
 
-                assertEquals(listOf("Chemise"), environnement.modèlePanier.articlesAjoutés)
+        assertEquals(listOf("Chemise"), environnement.modèlePanier.articlesAjoutés)
         assertEquals(CritèreClassement.CATÉGORIE, environnement.modèleCatalogue.critèresReçus.last())
         environnement.présentateur.détacherVue()
     }
@@ -211,7 +221,6 @@ class TestPrésentateurCatalogue {
         assertTrue(environnement.vue.listesAffichées.isEmpty())
         assertTrue(environnement.vue.étatsClassement.isEmpty())
     }
-
 
     /** Vérifie que le choix d'un critère dans « Filtrer par » charge ses valeurs et les envoie à la vue. */
     @Test
@@ -401,6 +410,7 @@ class FausseVueCatalogue : ContratCatalogue.Vue {
     val étatsAucunArticle = mutableListOf<Boolean>()
     var nombreOuverturesDétail = 0
     var nombreOuverturesProfil = 0
+    var nombreOuverturesRecherche = 0
 
     /** Retient la liste d'articles affichée. */
     public override fun afficherArticles(articles: List<ArticleCatalogue>) {
@@ -420,6 +430,11 @@ class FausseVueCatalogue : ContratCatalogue.Vue {
     /** Compte les ouvertures de l'écran Profil. */
     public override fun ouvrirProfil() {
         nombreOuverturesProfil += 1
+    }
+
+    /** Compte les ouvertures de l'écran de recherche. */
+    public override fun ouvrirRecherche() {
+        nombreOuverturesRecherche += 1
     }
 
     /** Retient les valeurs proposées dans le menu des filtres. */

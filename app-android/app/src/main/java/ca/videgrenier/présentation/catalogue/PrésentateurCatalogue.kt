@@ -103,6 +103,11 @@ class PrésentateurCatalogue(
         vue?.ouvrirProfil()
     }
 
+    /** Demande à la vue d'ouvrir l'écran de recherche. */
+    public override fun traiterSélectionRecherche() {
+        vue?.ouvrirRecherche()
+    }
+
     /** Ajoute ou retire le favori de l'article à cette position, puis actualise le catalogue. */
     public override fun traiterFavori(position: Int) {
         val article = articlesAffichés.getOrNull(position)?.article ?: return
