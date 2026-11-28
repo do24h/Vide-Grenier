@@ -74,7 +74,7 @@
         android:layout_marginTop="12dp"
         app:chipSpacingHorizontal="8dp"
         app:chipSpacingVertical="4dp"
-        app:selectionRequired="true"
+        app:selectionRequired="false"
         app:singleSelection="true" />
 
     <TextView

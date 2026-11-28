@@ -16,6 +16,8 @@ import ca.videgrenier.présentation.modèle.ArticleCatalogue
 import ca.videgrenier.présentation.modèle.FiltreCatalogue
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.chip.Chip
+import androidx.core.content.ContextCompat
+import android.content.res.ColorStateList
 
 class FragmentRecherche :
     Fragment(R.layout.fragment_recherche),
@@ -78,11 +80,6 @@ class FragmentRecherche :
         filtresParIdentifiant.clear()
 
         ajouterCapsule(
-            R.string.recherche_categorie_toutes,
-            null
-        )
-
-        ajouterCapsule(
             R.string.recherche_categorie_femmes,
             FiltreCatalogue.ParGenre(Genre.FEMME)
         )
@@ -131,8 +128,40 @@ class FragmentRecherche :
             text = getString(identifiantTexte)
             isCheckable = true
 
+            chipBackgroundColor = ColorStateList.valueOf(
+                ContextCompat.getColor(requireContext(), R.color.paper)
+            )
+
+            setTextColor(
+                ContextCompat.getColor(requireContext(), R.color.ink)
+            )
+
+            chipStrokeColor = ColorStateList.valueOf(
+                ContextCompat.getColor(requireContext(), R.color.olive)
+            )
+
+            chipStrokeWidth = resources.displayMetrics.density
+
+            setOnCheckedChangeListener { _, estCochée ->
+                chipBackgroundColor = ColorStateList.valueOf(
+                    ContextCompat.getColor(
+                        requireContext(),
+                        if (estCochée) R.color.olive else R.color.paper
+                    )
+                )
+
+                setTextColor(
+                    ContextCompat.getColor(
+                        requireContext(),
+                        if (estCochée) R.color.white else R.color.ink
+                    )
+                )
+            }
+
             setOnClickListener {
-                présentateur?.traiterSélectionFiltre(filtre)
+                présentateur?.traiterSélectionFiltre(
+                    if (isChecked) filtre else null
+                )
             }
         }
 
@@ -180,11 +209,19 @@ class FragmentRecherche :
     ) {
         filtreActif = filtre
 
-        val identifiantCapsule = filtresParIdentifiant.entries
-            .firstOrNull { entrée -> entrée.value == filtre }
-            ?.key ?: return
+        val groupe = liaison?.groupeCategories ?: return
 
-        liaison?.groupeCategories?.check(identifiantCapsule)
+        if (filtre == null) {
+            groupe.clearCheck()
+        } else {
+            val identifiantCapsule = filtresParIdentifiant.entries
+                .firstOrNull { entrée -> entrée.value == filtre }
+                ?.key
+
+            if (identifiantCapsule != null) {
+                groupe.check(identifiantCapsule)
+            }
+        }
 
         actualiserVisibilitéNombreRésultats()
     }
