@@ -1,5 +1,6 @@
 package ca.videgrenier.sourceDeDonnées
 
+import ca.videgrenier.domaine.entité.EntitéCommande
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.Utilisateur
@@ -44,6 +45,8 @@ interface SourceDonnées {
 
     /** Retourne le portefeuille de l'utilisateur connecté (GET /utilisateurs/{utilisateurId}/portefeuille). */
     suspend fun obtenirPortefeuille(): Portefeuille
+    /** Retourne les ventes et les achats de l'utilisateur connecté. */
+    suspend fun listerCommandes(): List<EntitéCommande>
 
     /** Retourne les mouvements du portefeuille de l'utilisateur connecté. */
     suspend fun listerMouvements(): List<Mouvement>

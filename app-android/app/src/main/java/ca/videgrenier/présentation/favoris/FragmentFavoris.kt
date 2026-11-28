@@ -45,8 +45,7 @@ class FragmentFavoris :
         }
 
         liaisonVue.listeFavoris.layoutManager =
-            GridLayoutManager(requireContext(), 2)
-
+            GridLayoutManager(requireContext(), resources.getInteger(R.integer.colonnes_favoris))
         liaisonVue.listeFavoris.adapter = adaptateur
         présentateur.attacherVue(this)
     }

@@ -2,6 +2,7 @@ package ca.videgrenier.sourceDeDonnées
 
 import android.content.Context
 import android.util.AtomicFile
+import ca.videgrenier.domaine.entité.EntitéCommande
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.Utilisateur
@@ -271,6 +272,8 @@ class SourceDonnéesLocale(
         }
     }
 
+    /** Retourne une liste vide tant que les commandes du paiement ne sont pas raccordées. */
+    public override suspend fun listerCommandes(): List<EntitéCommande> = emptyList()
 
     /** Retourne les mouvements du portefeuille de démonstration, en attendant l'API. */
     public override suspend fun listerMouvements(): List<Mouvement> =
