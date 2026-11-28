@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="commandes_titre">My sales and purchases</string>
+    <string name="commandes_ventes">Sales</string>
+    <string name="commandes_achats">Purchases</string>
+    <string name="commandes_toutes">All</string>
+    <string name="commandes_en_cours">In progress</string>
+    <string name="commandes_annulees">Cancelled</string>
+    <string name="commandes_finalisees">Completed</string>
+    <string name="commandes_etat_en_cours">In progress</string>
+    <string name="commandes_etat_annulee">Cancelled</string>
+    <string name="commandes_etat_finalisee">Completed</string>
+    <string name="commandes_vide">No orders for this selection.</string>
+    <string name="commandes_erreur">Unable to load orders. Please try again later.</string>
+    <string name="commandes_description_photo">Photo of %1$s</string>
+    <string name="commandes_retour">Back</string>
+</resources>
