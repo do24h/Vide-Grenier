@@ -100,7 +100,8 @@ class MainActivity : AppCompatActivity() {
             R.id.liste_favoris,
             R.id.defilement_publication,
             R.id.defilement_detail,
-            R.id.contenu_panier
+            R.id.contenu_panier,
+            R.id.contenu_commandes
         )
 
         liaison.root.viewTreeObserver.addOnGlobalLayoutListener {

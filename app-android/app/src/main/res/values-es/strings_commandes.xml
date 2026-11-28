@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="commandes_titre">Mis ventas y compras</string>
+    <string name="commandes_ventes">Ventas</string>
+    <string name="commandes_achats">Compras</string>
+    <string name="commandes_toutes">Todas</string>
+    <string name="commandes_en_cours">En curso</string>
+    <string name="commandes_annulees">Canceladas</string>
+    <string name="commandes_finalisees">Finalizadas</string>
+    <string name="commandes_etat_en_cours">En curso</string>
+    <string name="commandes_etat_annulee">Cancelada</string>
+    <string name="commandes_etat_finalisee">Finalizada</string>
+    <string name="commandes_vide">No hay pedidos para esta selección.</string>
+    <string name="commandes_erreur">No se pueden cargar los pedidos. Inténtalo de nuevo más tarde.</string>
+    <string name="commandes_description_photo">Foto de %1$s</string>
+    <string name="commandes_retour">Volver</string>
+</resources>

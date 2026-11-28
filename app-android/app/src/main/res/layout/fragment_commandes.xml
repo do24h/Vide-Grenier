@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/contenu_commandes"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:paddingHorizontal="16dp" android:background="?attr/colorSurface">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
+        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/bouton_retour_commandes"
+            android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/icone_retour"
+            app:tint="?attr/colorOnSurface" android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/commandes_retour" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/commandes_titre" android:textColor="?attr/colorOnSurface" android:textSize="24sp" />
+    </LinearLayout>
+    <com.google.android.material.tabs.TabLayout android:id="@+id/onglets_commandes"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:tabMode="fixed" app:tabTextColor="?attr/colorOnSurface" app:tabSelectedTextColor="?attr/colorPrimary">
+        <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/commandes_ventes" />
+        <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/commandes_achats" />
+    </com.google.android.material.tabs.TabLayout>
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/filtres_commandes"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            app:singleLine="true" app:singleSelection="true" app:selectionRequired="true" app:checkedChip="@id/filtre_toutes">
+            <com.google.android.material.chip.Chip android:id="@+id/filtre_toutes" style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/commandes_toutes" />
+            <com.google.android.material.chip.Chip android:id="@+id/filtre_en_cours" style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/commandes_en_cours" />
+            <com.google.android.material.chip.Chip android:id="@+id/filtre_annulees" style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/commandes_annulees" />
+            <com.google.android.material.chip.Chip android:id="@+id/filtre_finalisees" style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/commandes_finalisees" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/liste_commandes"
+            android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="12dp" />
+        <TextView android:id="@+id/message_commandes_vide" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:padding="24dp" android:text="@string/commandes_vide"
+            android:textColor="?attr/colorOnSurface" android:visibility="gone" />
+        <TextView android:id="@+id/erreur_commandes" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:padding="24dp" android:text="@string/commandes_erreur"
+            android:textColor="?attr/colorOnSurface" android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

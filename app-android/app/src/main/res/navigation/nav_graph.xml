@@ -67,4 +67,9 @@
         android:name="ca.videgrenier.présentation.panier.FragmentPanier"
         android:label="@string/panier_titre" />
 
+    <fragment
+        android:id="@+id/commandesFragment"
+        android:name="ca.videgrenier.présentation.commandes.FragmentCommandes"
+        android:label="@string/commandes_titre" />
+
 </navigation>

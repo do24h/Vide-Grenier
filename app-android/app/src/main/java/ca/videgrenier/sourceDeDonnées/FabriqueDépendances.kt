@@ -30,9 +30,12 @@ import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
-
 import ca.videgrenier.présentation.panier.ContratPanier
 import ca.videgrenier.présentation.panier.PrésentateurPanier
+import ca.videgrenier.présentation.commandes.ContratCommandes
+import ca.videgrenier.présentation.commandes.PrésentateurCommandes
+import ca.videgrenier.présentation.modèle.ModèleCommandes
+import ca.videgrenier.présentation.modèle.ModèleCommandesStandard
 
 object FabriqueDépendances {
 
@@ -51,6 +54,9 @@ object FabriqueDépendances {
         private set
 
     lateinit var modèleDétail: ModèleDétail
+        private set
+
+    lateinit var modèleCommandes: ModèleCommandes
         private set
 
     lateinit var modèleProfil: ModèleProfil
@@ -98,6 +104,7 @@ object FabriqueDépendances {
         modèlePanier = ModèlePanierStandard(sourceDonnées)
         modèleDétail = ModèleDétailStandard()
         modèleProfil = ModèleProfilStandard(sourceDonnées)
+        modèleCommandes = ModèleCommandesStandard(SourceDonnéesBidon(nomVendeur))
 
         modèlePublication = ModèlePublicationStandard(
             sourceDonnées = sourceDonnées,
@@ -199,6 +206,15 @@ object FabriqueDépendances {
             vue = vue,
             modèlePanier = modèlePanier,
             modèleDétail = modèleDétail,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+
+    /** Crée le présentateur des commandes de démonstration en attendant le raccordement au paiement. */
+    public fun créerPrésentateurCommandes(vue: ContratCommandes.Vue): ContratCommandes.Présentateur =
+        PrésentateurCommandes(
+            vue = vue,
+            modèle = modèleCommandes,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
