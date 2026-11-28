@@ -23,6 +23,7 @@ import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
+import ca.videgrenier.présentation.modèle.ModèleDétailAffichage
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PrésentateurDétailTests {
@@ -335,7 +336,7 @@ class PrésentateurDétailTests {
         private val répartiteurPrincipal: RépartiteurTest
     ) : ContratDétail.Vue {
 
-        val articlesAffichés = mutableListOf<`ModèleDétailAffichage`>()
+        val articlesAffichés = mutableListOf<ModèleDétailAffichage>()
         val messagesAffichés = mutableListOf<String>()
         val courrielsOuverts = mutableListOf<Pair<String, String>>()
         var nombreFermetures = 0
@@ -343,7 +344,7 @@ class PrésentateurDétailTests {
         /**
          * Enregistre l'article reçu sur le répartiteur principal.
          */
-        override fun afficherArticle(article: `ModèleDétailAffichage`) {
+        override fun afficherArticle(article: ModèleDétailAffichage) {
             assertTrue(répartiteurPrincipal.enExécution)
             articlesAffichés.add(article)
         }

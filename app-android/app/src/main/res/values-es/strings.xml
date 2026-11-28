@@ -43,6 +43,7 @@
     <string name="detail_retirer_favori">Quitar de favoritos</string>
     <string name="detail_ajouter_favori">Añadir a favoritos</string>
     <string name="detail_format_prix">%1$.2f $</string>
+    <string name="detail_description_ancien_prix">Precio anterior: %1$s</string>
 
     <string name="titre_nouvelle_publication">Nueva publicación</string>
     <string name="publication_photos">Fotos</string>

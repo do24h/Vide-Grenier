@@ -7,10 +7,13 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import android.graphics.Paint
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
+import ca.videgrenier.présentation.modèle.ModèleDétailAffichage
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.snackbar.Snackbar
+
 
 /**
  * Écran de détail d'un article : affiche les informations demandées par le présentateur.
@@ -86,7 +89,7 @@ class FragmentDétail :
     /**
      * Affiche les informations de l'article et l'état de ses boutons.
      */
-    public override fun afficherArticle(article: `ModèleDétailAffichage`) {
+    public override fun afficherArticle(article: ModèleDétailAffichage) {
         liaison?.apply {
             titre.text = article.titre
             prix.text = article.prix
@@ -96,6 +99,19 @@ class FragmentDétail :
             dimensions.text = article.dimensions
             livraison.text = article.livraison
             vendeur.text = article.vendeur
+
+            val ancienPrixAffiché = article.ancienPrix
+            if (ancienPrixAffiché == null) {
+                ancienPrix.visibility = View.GONE
+            } else {
+                ancienPrix.text = ancienPrixAffiché
+                ancienPrix.paintFlags = ancienPrix.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                ancienPrix.contentDescription = getString(
+                    R.string.detail_description_ancien_prix,
+                    ancienPrixAffiché
+                )
+                ancienPrix.visibility = View.VISIBLE
+            }
 
             boutonAcheter.text = getString(
                 if (article.estDansPanier) {
