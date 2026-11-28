@@ -22,7 +22,7 @@
             android:layout_weight="1"
             android:text="@string/catalogue_titre"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="28sp" />
+            android:textSize="@dimen/taille_titre_application" />
 
         <ImageView
             android:id="@+id/iconeProfil"
