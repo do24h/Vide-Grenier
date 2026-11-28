@@ -2,12 +2,13 @@ package ca.videgrenier.présentation.détails
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import android.graphics.Paint
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
 import ca.videgrenier.présentation.modèle.ModèleDétailAffichage
@@ -37,6 +38,12 @@ class FragmentDétail :
 
         val liaisonCreee = FragmentDetailBinding.bind(view)
         liaison = liaisonCreee
+
+        liaisonCreee.photo.scaleType = if (resources.getBoolean(R.bool.photo_detail_entiere)) {
+            ImageView.ScaleType.FIT_CENTER
+        } else {
+            ImageView.ScaleType.CENTER_CROP
+        }
 
         val présentateurCréé =
             FabriqueDépendances.créerPrésentateurDétail(
