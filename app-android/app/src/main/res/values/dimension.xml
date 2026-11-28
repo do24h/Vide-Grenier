@@ -5,4 +5,5 @@
     <dimen name="hauteur_photo_detail">300dp</dimen>
     <integer name="colonnes_favoris">2</integer>
     <dimen name="hauteur_photo_favori">160dp</dimen>
+    <dimen name="marge_horizontale_formulaire">12dp</dimen>
 </resources>
