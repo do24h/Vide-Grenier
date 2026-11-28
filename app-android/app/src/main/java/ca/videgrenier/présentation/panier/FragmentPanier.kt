@@ -11,7 +11,6 @@ import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentPanierBinding
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.snackbar.Snackbar
-import java.text.NumberFormat
 
 class FragmentPanier : Fragment(R.layout.fragment_panier), ContratPanier.Vue {
 
@@ -50,16 +49,7 @@ class FragmentPanier : Fragment(R.layout.fragment_panier), ContratPanier.Vue {
     /** Affiche le total fourni par le modèle. */
     override fun afficherTotal(total: Double) {
         val contexte = context ?: return
-        val formatNombre = NumberFormat.getNumberInstance(
-            contexte.resources.configuration.locales[0]
-        ).apply {
-            minimumFractionDigits = 2
-            maximumFractionDigits = 2
-        }
-        liaison?.montantTotalPanier?.text = contexte.getString(
-            R.string.format_prix_article,
-            formatNombre.format(total)
-        )
+        liaison?.montantTotalPanier?.text = FormateurPrixPanier.formaterPrix(contexte, total)
     }
 
     /** Affiche le message vide ou la liste, et masque le total d'un panier vide. */

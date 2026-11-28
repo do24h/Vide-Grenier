@@ -13,7 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.NumberFormat
 
 class AdaptateurPanier(
     private val présentateur: ContratPanier.Présentateur,
@@ -42,25 +41,13 @@ class AdaptateurPanier(
         val article = articles[position]
         val liaison = support.liaison
         val contexte = liaison.root.context
-        val formatNombre = NumberFormat.getNumberInstance(
-            contexte.resources.configuration.locales[0]
-        ).apply {
-            minimumFractionDigits = 2
-            maximumFractionDigits = 2
-        }
         liaison.titreArticlePanier.text = article.titre
         liaison.tailleArticlePanier.text = contexte.getString(
             R.string.format_taille_article,
             article.taille.name
         )
-        liaison.prixArticlePanier.text = contexte.getString(
-            R.string.format_prix_article,
-            formatNombre.format(article.prix)
-        )
-        val prixLivraison = contexte.getString(
-            R.string.format_prix_article,
-            formatNombre.format(article.prixLivraison)
-        )
+        liaison.prixArticlePanier.text = FormateurPrixPanier.formaterPrix(contexte, article.prix)
+        val prixLivraison = FormateurPrixPanier.formaterPrix(contexte, article.prixLivraison)
         liaison.livraisonArticlePanier.text = contexte.getString(
             R.string.panier_format_livraison,
             prixLivraison
