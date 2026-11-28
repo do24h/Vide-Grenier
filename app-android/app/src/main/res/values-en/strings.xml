@@ -42,6 +42,7 @@
     <string name="detail_ajouter_favori">Add to favorites</string>
     <string name="detail_format_prix">$%1$.2f</string>
     <string name="detail_description_ancien_prix">Previous price: %1$s</string>
+    <string name="detail_description_photo_numero">Photo %1$d of %2$d</string>
 
     <string name="titre_nouvelle_publication">New listing</string>
     <string name="publication_photos">Photos</string>

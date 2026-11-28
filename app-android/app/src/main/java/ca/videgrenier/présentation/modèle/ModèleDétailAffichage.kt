@@ -15,5 +15,6 @@ data class `ModèleDétailAffichage`(
     val libelléFavori: String,
     val photoUri: String? = null,
     val estDansPanier: Boolean = false,
-    val ancienPrix: String? = null
+    val ancienPrix: String? = null,
+    val photosUri: List<String> = emptyList()
 )
