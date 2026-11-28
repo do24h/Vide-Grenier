@@ -25,10 +25,8 @@ class FragmentRecherche :
     private var présentateur: ContratRecherche.Présentateur? = null
     private var adaptateur: AdaptateurCatalogue? = null
     private val filtresParIdentifiant = mutableMapOf<Int, FiltreCatalogue?>()
+    private var filtreActif: FiltreCatalogue? = null
 
-    /**
-     * Relie la vue au présentateur et initialise les interactions.
-     */
     public override fun onViewCreated(
         view: View,
         savedInstanceState: Bundle?
@@ -49,12 +47,14 @@ class FragmentRecherche :
         présentateur = présentateurCréé
         adaptateur = adaptateurCréé
 
-        val nombreColonnes = 2
-
         liaisonCréée.listeArticles.layoutManager =
-            GridLayoutManager(requireContext(), nombreColonnes)
+            GridLayoutManager(requireContext(), 2)
 
         liaisonCréée.listeArticles.adapter = adaptateurCréé
+
+        liaisonCréée.listeArticles.visibility = View.GONE
+        liaisonCréée.nombreResultats.visibility = View.GONE
+        liaisonCréée.messageAucunArticle.visibility = View.GONE
 
         initialiserCapsules()
 
@@ -71,9 +71,6 @@ class FragmentRecherche :
         présentateurCréé.traiterDémarrage()
     }
 
-    /**
-     * Initialise les capsules de recherche par genre et catégorie.
-     */
     public fun initialiserCapsules() {
         val groupe = liaison?.groupeCategories ?: return
 
@@ -123,9 +120,6 @@ class FragmentRecherche :
         afficherFiltreActif(null)
     }
 
-    /**
-     * Ajoute une capsule associée à un filtre de recherche.
-     */
     public fun ajouterCapsule(
         identifiantTexte: Int,
         filtre: FiltreCatalogue?
@@ -146,55 +140,66 @@ class FragmentRecherche :
         groupe.addView(capsule)
     }
 
-    /**
-     * Affiche les articles correspondant à la recherche.
-     */
     public override fun afficherArticles(
         articles: List<ArticleCatalogue>
     ) {
         adaptateur?.remplacerArticles(articles)
+
+        liaison?.listeArticles?.visibility =
+            if (articles.isEmpty()) View.GONE else View.VISIBLE
     }
 
-    /**
-     * Affiche le nombre de résultats selon la langue active.
-     */
     public override fun afficherNombreRésultats(
         nombreArticles: Int
     ) {
-        liaison?.nombreResultats?.text = resources.getQuantityString(
-            R.plurals.recherche_nombre_resultats,
-            nombreArticles,
-            nombreArticles
-        )
+        val liaisonActuelle = liaison ?: return
+
+        liaisonActuelle.nombreResultats.text =
+            resources.getQuantityString(
+                R.plurals.recherche_nombre_resultats,
+                nombreArticles,
+                nombreArticles
+            )
+
+        actualiserVisibilitéNombreRésultats()
     }
 
-    /**
-     * Sélectionne la capsule correspondant au filtre actif.
-     */
+    private fun actualiserVisibilitéNombreRésultats() {
+        val liaisonActuelle = liaison ?: return
+
+        val rechercheEffectuée =
+            !liaisonActuelle.champRecherche.text.isNullOrBlank() ||
+                    filtreActif != null
+
+        liaisonActuelle.nombreResultats.visibility =
+            if (rechercheEffectuée) View.VISIBLE else View.GONE
+    }
+
     public override fun afficherFiltreActif(
         filtre: FiltreCatalogue?
     ) {
+        filtreActif = filtre
+
         val identifiantCapsule = filtresParIdentifiant.entries
             .firstOrNull { entrée -> entrée.value == filtre }
             ?.key ?: return
 
         liaison?.groupeCategories?.check(identifiantCapsule)
+
+        actualiserVisibilitéNombreRésultats()
     }
 
-    /**
-     * Affiche ou masque le message d'absence de résultats.
-     */
     public override fun afficherAucunArticle(visible: Boolean) {
         liaison?.messageAucunArticle?.visibility =
             if (visible) View.VISIBLE else View.GONE
 
-        liaison?.listeArticles?.visibility =
-            if (visible) View.GONE else View.VISIBLE
+        if (visible) {
+            liaison?.listeArticles?.visibility = View.GONE
+        } else if (adaptateur?.itemCount ?: 0 > 0) {
+            liaison?.listeArticles?.visibility = View.VISIBLE
+        }
     }
 
-    /**
-     * Ouvre la fiche détaillée de l'article sélectionné.
-     */
     public override fun ouvrirDétailArticle() {
         val arguments = bundleOf("origin" to "recherche")
 
@@ -204,22 +209,18 @@ class FragmentRecherche :
         )
     }
 
-    /**
-     * Revient à l'écran précédent du catalogue.
-     */
     public override fun revenirAuCatalogue() {
         findNavController().popBackStack()
     }
 
-    /**
-     * Détache le présentateur et libère les références à la vue.
-     */
     public override fun onDestroyView() {
         présentateur?.détacherVue()
         liaison?.listeArticles?.adapter = null
+
         présentateur = null
         adaptateur = null
         liaison = null
+        filtreActif = null
         filtresParIdentifiant.clear()
 
         super.onDestroyView()

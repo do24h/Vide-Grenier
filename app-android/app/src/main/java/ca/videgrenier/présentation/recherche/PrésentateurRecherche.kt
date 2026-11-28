@@ -34,24 +34,33 @@ class PrésentateurRecherche(
 
     private var articlesAffichés: List<ArticleCatalogue> = emptyList()
 
-    /** Charge les articles au démarrage de l'écran. */
     public override fun traiterDémarrage() {
-        chargerArticles()
+        tâcheRecherche?.cancel()
+        articlesAffichés = emptyList()
+        motCléActif = ""
+        filtreActif = null
     }
 
-    /** Retient le mot-clé saisi, puis recharge les articles. */
     public override fun traiterModificationMotClé(motClé: String) {
         motCléActif = motClé
-        chargerArticles()
+
+        if (motCléActif.isBlank() && filtreActif == null) {
+            viderRésultats()
+        } else {
+            chargerArticles()
+        }
     }
 
-    /** Retient le filtre sélectionné, puis recharge les articles. */
     public override fun traiterSélectionFiltre(filtre: FiltreCatalogue?) {
         filtreActif = filtre
-        chargerArticles()
+
+        if (motCléActif.isBlank() && filtreActif == null) {
+            viderRésultats()
+        } else {
+            chargerArticles()
+        }
     }
 
-    /** Sélectionne un article et demande l'ouverture de sa fiche détaillée. */
     public override fun traiterSélectionArticle(position: Int) {
         val article = articlesAffichés.getOrNull(position)?.article ?: return
 
@@ -59,7 +68,6 @@ class PrésentateurRecherche(
         vue?.ouvrirDétailArticle()
     }
 
-    /** Ajoute ou retire un article des favoris, puis recharge les résultats. */
     public override fun traiterFavori(position: Int) {
         val article = articlesAffichés.getOrNull(position)?.article ?: return
 
@@ -68,11 +76,12 @@ class PrésentateurRecherche(
                 modèleFavoris.basculerFavori(article)
             }
 
-            chargerArticles()
+            if (motCléActif.isNotBlank() || filtreActif != null) {
+                chargerArticles()
+            }
         }
     }
 
-    /** Ajoute un article au panier, puis recharge les résultats. */
     public override fun traiterAjoutPanier(position: Int) {
         val article = articlesAffichés.getOrNull(position)?.article ?: return
 
@@ -81,25 +90,37 @@ class PrésentateurRecherche(
                 modèlePanier.ajouterAuPanier(article)
             }
 
-            chargerArticles()
+            if (motCléActif.isNotBlank() || filtreActif != null) {
+                chargerArticles()
+            }
         }
     }
 
-    /** Annule la recherche en cours et demande le retour au catalogue. */
     public override fun traiterRetour() {
         tâcheRecherche?.cancel()
         vue?.revenirAuCatalogue()
     }
 
-    /**
-     * Annule la recherche précédente, charge les articles en arrière-plan,
-     * puis affiche les résultats, leur nombre et le filtre sélectionné.
-     */
+    private fun viderRésultats() {
+        tâcheRecherche?.cancel()
+        articlesAffichés = emptyList()
+
+        vue?.afficherArticles(emptyList())
+        vue?.afficherNombreRésultats(0)
+        vue?.afficherFiltreActif(null)
+        vue?.afficherAucunArticle(false)
+    }
+
     public fun chargerArticles() {
         tâcheRecherche?.cancel()
 
-        val motClé = motCléActif
+        val motClé = motCléActif.trim()
         val filtre = filtreActif
+
+        if (motClé.isBlank() && filtre == null) {
+            viderRésultats()
+            return
+        }
 
         tâcheRecherche = portée.launch {
             val articles = withContext(répartiteurArrièrePlan) {
@@ -118,7 +139,6 @@ class PrésentateurRecherche(
         }
     }
 
-    /** Annule les tâches en cours et libère la référence à la vue. */
     public override fun détacherVue() {
         portée.cancel()
         vue = null
