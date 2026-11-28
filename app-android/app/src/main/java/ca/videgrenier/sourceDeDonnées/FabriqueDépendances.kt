@@ -31,6 +31,11 @@ import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
 
+import ca.videgrenier.présentation.commandes.ContratCommandes
+import ca.videgrenier.présentation.commandes.PrésentateurCommandes
+import ca.videgrenier.présentation.modèle.ModèleCommandes
+import ca.videgrenier.présentation.modèle.ModèleCommandesStandard
+
 object FabriqueDépendances {
 
     private const val UTILISER_SOURCE_LOCALE = true
@@ -48,6 +53,9 @@ object FabriqueDépendances {
         private set
 
     lateinit var modèleDétail: ModèleDétail
+        private set
+
+    lateinit var modèleCommandes: ModèleCommandes
         private set
 
     lateinit var modèleProfil: ModèleProfil
@@ -95,6 +103,7 @@ object FabriqueDépendances {
         modèlePanier = ModèlePanierStandard(sourceDonnées)
         modèleDétail = ModèleDétailStandard()
         modèleProfil = ModèleProfilStandard(sourceDonnées)
+        modèleCommandes = ModèleCommandesStandard(SourceDonnéesBidon(nomVendeur))
 
         modèlePublication = ModèlePublicationStandard(
             sourceDonnées = sourceDonnées,
@@ -186,6 +195,14 @@ object FabriqueDépendances {
         PrésentateurProfil(
             vue = vue,
             modèleProfil = modèleProfil,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+    /** Crée le présentateur des commandes de démonstration en attendant le raccordement au paiement. */
+    public fun créerPrésentateurCommandes(vue: ContratCommandes.Vue): ContratCommandes.Présentateur =
+        PrésentateurCommandes(
+            vue = vue,
+            modèle = modèleCommandes,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
