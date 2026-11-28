@@ -6,7 +6,6 @@ import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
@@ -25,6 +24,7 @@ class FragmentDétail :
 
     private var liaison: FragmentDetailBinding? = null
     private var présentateur: ContratDétail.Présentateur? = null
+    private var photosAffichées: List<String>? = null
 
 
     /**
@@ -38,12 +38,6 @@ class FragmentDétail :
 
         val liaisonCreee = FragmentDetailBinding.bind(view)
         liaison = liaisonCreee
-
-        liaisonCreee.photo.scaleType = if (resources.getBoolean(R.bool.photo_detail_entiere)) {
-            ImageView.ScaleType.FIT_CENTER
-        } else {
-            ImageView.ScaleType.CENTER_CROP
-        }
 
         val présentateurCréé =
             FabriqueDépendances.créerPrésentateurDétail(
@@ -100,7 +94,6 @@ class FragmentDétail :
         liaison?.apply {
             titre.text = article.titre
             prix.text = article.prix
-            photo.contentDescription = article.titre
             attributs.text = article.attributs
             description.text = article.description
             dimensions.text = article.dimensions
@@ -140,29 +133,24 @@ class FragmentDétail :
             boutonFavori.contentDescription = article.libelléFavori
         }
 
-        afficherPhoto(article.photoUri)
+        afficherPhotos(article.photosUri)
     }
 
     /**
-     * Affiche la photo ou l'illustration par défaut si elle est absente ou illisible.
+     * Affiche les photos de l'article dans le carrousel, sans le réinitialiser si elles n'ont pas changé.
      */
-    public fun afficherPhoto(photoUri: String?) {
-        val imagePhoto = liaison?.photo ?: return
-        imagePhoto.setImageResource(R.drawable.photo_chemise)
+    public fun afficherPhotos(photosUri: List<String>) {
+        val liaisonActuelle = liaison ?: return
 
-        if (photoUri.isNullOrBlank()) {
+        if (photosUri == photosAffichées) {
             return
         }
+        photosAffichées = photosUri
 
-        try {
-            imagePhoto.setImageURI(Uri.parse(photoUri))
-
-            if (imagePhoto.drawable == null) {
-                imagePhoto.setImageResource(R.drawable.photo_chemise)
-            }
-        } catch (exception: Exception) {
-            imagePhoto.setImageResource(R.drawable.photo_chemise)
-        }
+        liaisonActuelle.pagePhotos.adapter = AdaptateurPhotosDétail(
+            photosUri,
+            resources.getBoolean(R.bool.photo_detail_entiere)
+        )
     }
 
     /**
@@ -214,6 +202,7 @@ class FragmentDétail :
     public override fun onDestroyView() {
         présentateur?.détacherVue()
         présentateur = null
+        photosAffichées = null
         liaison = null
         super.onDestroyView()
     }
