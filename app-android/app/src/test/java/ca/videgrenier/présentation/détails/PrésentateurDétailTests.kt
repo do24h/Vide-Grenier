@@ -14,9 +14,11 @@ import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 import ca.videgrenier.domaine.entité.Catégorie
@@ -51,7 +53,78 @@ class PrésentateurDétailTests {
             assertFalse(
                 contexte.vue.articlesAffichés.single().estDansPanier
             )
+            assertNull(
+                contexte.vue.articlesAffichés.single().ancienPrix
+            )
             assertTrue(contexte.vue.messagesAffichés.isEmpty())
+
+            contexte.présentateur.détacherVue()
+        }
+
+    /**
+     * Vérifie que l'ancien prix est formaté et transmis à la vue quand le modèle signale une baisse de prix.
+     */
+    @Test
+    fun `étant donné un article en baisse de prix lorsque le détail démarre alors la vue reçoit l'ancien prix formaté`() =
+        runTest {
+            val contexte = créerContexte(
+                article = créerArticle(prixPrécédent = 35.0),
+                baisseDePrix = true
+            )
+
+            contexte.présentateur.demarrer()
+            contexte.exécuterTâches()
+
+            val détail = contexte.vue.articlesAffichés.single()
+            assertEquals(formaterMontant(12.0), détail.prix)
+            assertEquals(formaterMontant(35.0), détail.ancienPrix)
+            assertEquals(
+                listOf("T-shirt côtelé"),
+                contexte.modèleFavoris.titresBaisseVérifiés
+            )
+
+            contexte.présentateur.détacherVue()
+        }
+
+    /**
+     * Vérifie que le Présentateur suit la décision du modèle : sans baisse, aucun ancien prix n'est transmis.
+     */
+    @Test
+    fun `étant donné un article sans baisse de prix selon le modèle lorsque le détail démarre alors la vue ne reçoit pas d'ancien prix`() =
+        runTest {
+            val contexte = créerContexte(
+                article = créerArticle(prixPrécédent = 35.0),
+                baisseDePrix = false
+            )
+
+            contexte.présentateur.demarrer()
+            contexte.exécuterTâches()
+
+            assertNull(contexte.vue.articlesAffichés.single().ancienPrix)
+            assertEquals(
+                listOf("T-shirt côtelé"),
+                contexte.modèleFavoris.titresBaisseVérifiés
+            )
+
+            contexte.présentateur.détacherVue()
+        }
+
+    /**
+     * Vérifie qu'une baisse de prix sans prix précédent ne provoque ni erreur ni ancien prix.
+     */
+    @Test
+    fun `étant donné une baisse de prix sans prix précédent lorsque le détail démarre alors la vue ne reçoit pas d'ancien prix`() =
+        runTest {
+            val contexte = créerContexte(
+                article = créerArticle(prixPrécédent = null),
+                baisseDePrix = true
+            )
+
+            contexte.présentateur.demarrer()
+            contexte.exécuterTâches()
+
+            assertEquals(1, contexte.vue.articlesAffichés.size)
+            assertNull(contexte.vue.articlesAffichés.single().ancienPrix)
 
             contexte.présentateur.détacherVue()
         }
@@ -236,10 +309,12 @@ class PrésentateurDétailTests {
     /**
      * Crée les doubles et le présentateur pour un scénario de test.
      */
-    private fun créerContexte(): ContexteTest {
+    private fun créerContexte(
+        article: Article = créerArticle(),
+        baisseDePrix: Boolean = false
+    ): ContexteTest {
         val répartiteurPrincipal = RépartiteurTest()
         val répartiteurArrièrePlan = RépartiteurTest()
-        val article = créerArticle()
         val vue = FausseVue(
             répartiteurPrincipal = répartiteurPrincipal
         )
@@ -248,7 +323,8 @@ class PrésentateurDétailTests {
             article = article
         )
         val modèleFavoris = FauxModèleFavoris(
-            répartiteurArrièrePlan = répartiteurArrièrePlan
+            répartiteurArrièrePlan = répartiteurArrièrePlan,
+            baisseDePrix = baisseDePrix
         )
         val modèlePanier = FauxModèlePanier(
             répartiteurArrièrePlan = répartiteurArrièrePlan
@@ -267,7 +343,7 @@ class PrésentateurDétailTests {
             formatVendeur = "%1\$s",
             texteRetirerFavori = "Retirer des favoris",
             texteAjouterFavori = "Ajouter aux favoris",
-            formatPrix = "%1$.2f dollars"
+            formatPrix = FORMAT_PRIX
         )
 
         présentateur.attacherVue(vue)
@@ -284,9 +360,9 @@ class PrésentateurDétailTests {
     }
 
     /**
-     * Crée l'article utilisé par les scénarios de test.
+     * Crée l'article utilisé par les scénarios de test, avec un prix précédent facultatif.
      */
-    private fun créerArticle(): Article =
+    private fun créerArticle(prixPrécédent: Double? = null): Article =
         Article(
             titre = "T-shirt côtelé",
             prix = 12.0,
@@ -301,8 +377,19 @@ class PrésentateurDétailTests {
             largeurCm = 45,
             longueurCm = 60,
             prixLivraison = 5.0,
+            prixPrécédent = prixPrécédent,
             courrielVendeur = "vendeur@example.com"
         )
+
+    /**
+     * Formate un montant comme le Présentateur, selon la langue de l'ordinateur qui exécute les tests.
+     */
+    private fun formaterMontant(montant: Double): String =
+        String.format(Locale.getDefault(), FORMAT_PRIX, montant)
+
+    private companion object {
+        const val FORMAT_PRIX = "%1\$.2f dollars"
+    }
 
     private data class ContexteTest(
         val présentateur: PrésentateurDétail,
@@ -423,11 +510,13 @@ class PrésentateurDétailTests {
     }
 
     private class FauxModèleFavoris(
-        private val répartiteurArrièrePlan: RépartiteurTest
+        private val répartiteurArrièrePlan: RépartiteurTest,
+        private val baisseDePrix: Boolean
     ) : ModèleFavoris {
 
         val titresLus = mutableListOf<String>()
         val titresBasculés = mutableListOf<String>()
+        val titresBaisseVérifiés = mutableListOf<String>()
         private val favoris = mutableSetOf<Article>()
 
         /**
@@ -469,10 +558,12 @@ class PrésentateurDétailTests {
         }
 
         /**
-         * Signale qu'un calcul de baisse de prix ne devrait pas être demandé.
+         * Note l'article vérifié et retourne la décision prévue pour le scénario.
          */
-        override fun aBaisseDePrix(article: Article): Boolean =
-            throw AssertionError("Le calcul de baisse de prix ne devrait pas être demandé.")
+        override fun aBaisseDePrix(article: Article): Boolean {
+            titresBaisseVérifiés.add(article.titre)
+            return baisseDePrix
+        }
 
         /**
          * Vérifie que l'appel au modèle se déroule en arrière-plan.
