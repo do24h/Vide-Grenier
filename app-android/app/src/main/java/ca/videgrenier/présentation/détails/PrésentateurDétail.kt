@@ -50,10 +50,10 @@ class PrésentateurDétail(
 
     /**
      * Charge l'article choisi dans l'écran précédent.
-    */
+     */
     public override fun demarrer() {
-    if (vue == null) return
-    afficherArticleCourant()
+        if (vue == null) return
+        afficherArticleCourant()
     }
 
     /**
@@ -142,6 +142,11 @@ class PrésentateurDétail(
                 article.prixPrécédent?.let { ancienMontant -> formaterPrix(ancienMontant) }
             } else {
                 null
+            },
+            photosUri = if (article.photosUri.isNotEmpty()) {
+                article.photosUri
+            } else {
+                listOfNotNull(article.photoUri)
             }
         )
     }

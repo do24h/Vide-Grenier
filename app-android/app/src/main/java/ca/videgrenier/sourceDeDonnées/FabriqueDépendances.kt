@@ -30,12 +30,12 @@ import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
-
+import ca.videgrenier.présentation.panier.ContratPanier
+import ca.videgrenier.présentation.panier.PrésentateurPanier
 import ca.videgrenier.présentation.commandes.ContratCommandes
 import ca.videgrenier.présentation.commandes.PrésentateurCommandes
 import ca.videgrenier.présentation.modèle.ModèleCommandes
 import ca.videgrenier.présentation.modèle.ModèleCommandesStandard
-
 import ca.videgrenier.présentation.modèle.ModèleRecherche
 import ca.videgrenier.présentation.modèle.ModèleRechercheStandard
 import ca.videgrenier.présentation.recherche.ContratRecherche
@@ -220,6 +220,16 @@ object FabriqueDépendances {
         PrésentateurProfil(
             vue = vue,
             modèleProfil = modèleProfil,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+
+    /** Crée le présentateur Panier avec les modèles partagés et ses répartiteurs. */
+    fun créerPrésentateurPanier(vue: ContratPanier.Vue): ContratPanier.Présentateur =
+        PrésentateurPanier(
+            vue = vue,
+            modèlePanier = modèlePanier,
+            modèleDétail = modèleDétail,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )

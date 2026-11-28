@@ -38,7 +38,7 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
         val présentateurCréé = FabriqueDépendances.créerPrésentateurCatalogue(this)
 
         val adaptateurCréé = AdaptateurCatalogue(présentateurCréé)
-        val nombreColonnes = 2
+        val nombreColonnes = resources.getInteger(R.integer.colonnes_catalogue)
 
         liaison = liaisonCréée
         présentateur = présentateurCréé

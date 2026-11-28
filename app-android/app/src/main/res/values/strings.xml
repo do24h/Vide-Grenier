@@ -33,6 +33,7 @@
     <string name="detail_description_avatar_vendeur">Avatar du vendeur</string>
     <string name="detail_courriel_aucune_application">Aucune application de courriel n\'est installée.</string>
     <string name="detail_description_ancien_prix">Ancien prix : %1$s</string>
+    <string name="detail_description_photo_numero">Photo %1$d sur %2$d</string>
 
     <string name="titre_nouvelle_publication">Nouvelle publication</string>
     <string name="publication_photos">Photos</string>

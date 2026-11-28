@@ -2,17 +2,20 @@ package ca.videgrenier.présentation.détails
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.app.Dialog
+import androidx.viewpager2.widget.ViewPager2
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import android.graphics.Paint
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
 import ca.videgrenier.présentation.modèle.ModèleDétailAffichage
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.tabs.TabLayoutMediator
 
 
 /**
@@ -24,7 +27,9 @@ class FragmentDétail :
 
     private var liaison: FragmentDetailBinding? = null
     private var présentateur: ContratDétail.Présentateur? = null
-
+    private var photosAffichées: List<String>? = null
+    private var médiateurPoints: TabLayoutMediator? = null
+    private var dialoguePhoto: Dialog? = null
 
     /**
      * Relie la vue au présentateur, branche les boutons et démarre le chargement.
@@ -93,7 +98,6 @@ class FragmentDétail :
         liaison?.apply {
             titre.text = article.titre
             prix.text = article.prix
-            photo.contentDescription = article.titre
             attributs.text = article.attributs
             description.text = article.description
             dimensions.text = article.dimensions
@@ -133,29 +137,61 @@ class FragmentDétail :
             boutonFavori.contentDescription = article.libelléFavori
         }
 
-        afficherPhoto(article.photoUri)
+        afficherPhotos(article.photosUri)
     }
 
     /**
-     * Affiche la photo ou l'illustration par défaut si elle est absente ou illisible.
+     * Affiche les photos de l'article dans le carrousel, sans le réinitialiser si elles n'ont pas changé.
      */
-    public fun afficherPhoto(photoUri: String?) {
-        val imagePhoto = liaison?.photo ?: return
-        imagePhoto.setImageResource(R.drawable.photo_chemise)
+    public fun afficherPhotos(photosUri: List<String>) {
+        val liaisonActuelle = liaison ?: return
 
-        if (photoUri.isNullOrBlank()) {
+        if (photosUri == photosAffichées) {
             return
         }
+        photosAffichées = photosUri
 
-        try {
-            imagePhoto.setImageURI(Uri.parse(photoUri))
-
-            if (imagePhoto.drawable == null) {
-                imagePhoto.setImageResource(R.drawable.photo_chemise)
-            }
-        } catch (exception: Exception) {
-            imagePhoto.setImageResource(R.drawable.photo_chemise)
+        liaisonActuelle.pagePhotos.adapter = AdaptateurPhotosDétail(
+            photosUri,
+            resources.getBoolean(R.bool.photo_detail_entiere)
+        ) { positionTouchée ->
+            afficherPhotoPleinÉcran(positionTouchée)
         }
+        liaisonActuelle.pointsPhotos.visibility = if (photosUri.size > 1) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
+
+        médiateurPoints?.detach()
+        médiateurPoints = TabLayoutMediator(
+            liaisonActuelle.pointsPhotos,
+            liaisonActuelle.pagePhotos
+        ) { _, _ -> }
+        médiateurPoints?.attach()
+    }
+
+    /**
+     * Affiche les photos en plein écran, à partir de celle touchée, jusqu'à ce qu'on en touche une.
+     */
+    public fun afficherPhotoPleinÉcran(positionPhoto: Int) {
+        val dialogue = Dialog(
+            requireContext(),
+            android.R.style.Theme_Material_NoActionBar_Fullscreen
+        )
+
+        val pagesPleinÉcran = ViewPager2(requireContext())
+        pagesPleinÉcran.adapter = AdaptateurPhotosDétail(
+            photosAffichées ?: emptyList(),
+            true
+        ) {
+            dialogue.dismiss()
+        }
+        pagesPleinÉcran.setCurrentItem(positionPhoto, false)
+
+        dialogue.setContentView(pagesPleinÉcran)
+        dialoguePhoto = dialogue
+        dialogue.show()
     }
 
     /**
@@ -207,6 +243,11 @@ class FragmentDétail :
     public override fun onDestroyView() {
         présentateur?.détacherVue()
         présentateur = null
+        photosAffichées = null
+        médiateurPoints?.detach()
+        médiateurPoints = null
+        dialoguePhoto?.dismiss()
+        dialoguePhoto = null
         liaison = null
         super.onDestroyView()
     }

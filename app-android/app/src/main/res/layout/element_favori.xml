@@ -19,7 +19,7 @@
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="160dp">
+            android:layout_height="@dimen/hauteur_photo_favori">
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/image_article"
