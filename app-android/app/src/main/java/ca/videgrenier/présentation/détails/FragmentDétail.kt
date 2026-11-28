@@ -13,6 +13,7 @@ import ca.videgrenier.databinding.FragmentDetailBinding
 import ca.videgrenier.présentation.modèle.ModèleDétailAffichage
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.tabs.TabLayoutMediator
 
 
 /**
@@ -25,6 +26,7 @@ class FragmentDétail :
     private var liaison: FragmentDetailBinding? = null
     private var présentateur: ContratDétail.Présentateur? = null
     private var photosAffichées: List<String>? = null
+    private var médiateurPoints: TabLayoutMediator? = null
 
 
     /**
@@ -151,6 +153,18 @@ class FragmentDétail :
             photosUri,
             resources.getBoolean(R.bool.photo_detail_entiere)
         )
+        liaisonActuelle.pointsPhotos.visibility = if (photosUri.size > 1) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
+
+        médiateurPoints?.detach()
+        médiateurPoints = TabLayoutMediator(
+            liaisonActuelle.pointsPhotos,
+            liaisonActuelle.pagePhotos
+        ) { _, _ -> }
+        médiateurPoints?.attach()
     }
 
     /**
@@ -203,6 +217,8 @@ class FragmentDétail :
         présentateur?.détacherVue()
         présentateur = null
         photosAffichées = null
+        médiateurPoints?.detach()
+        médiateurPoints = null
         liaison = null
         super.onDestroyView()
     }
