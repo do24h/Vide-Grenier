@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panier_titre">Mon panier</string>
+    <string name="panier_vide">Votre panier est vide.</string>
+    <string name="panier_total">Total (livraison comprise)</string>
+    <string name="panier_format_livraison">Frais de livraison : %1$s</string>
+    <string name="panier_retirer">Retirer</string>
+    <string name="panier_description_retirer">Retirer %1$s du panier</string>
+    <string name="panier_description_photo">Photo de %1$s</string>
+    <string name="panier_erreur">Impossible de charger ou de modifier le panier. Réessayez.</string>
+</resources>
