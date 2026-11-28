@@ -1,5 +1,6 @@
 package ca.videgrenier.sourceDeDonnées
 
+import ca.videgrenier.domaine.entité.EntitéCommande
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.Utilisateur
@@ -21,6 +22,8 @@ class SourceDonnéesBidon(
     private val favoris = mutableListOf<Article>()
 
     private val panier = mutableListOf<Article>()
+
+    private val commandes = créerCommandesFictives(nomVendeur)
 
     private val utilisateurConnecté = Utilisateur(
         prénom = nomVendeur,
@@ -137,5 +140,10 @@ class SourceDonnéesBidon(
     public override suspend fun obtenirPortefeuille(): Portefeuille {
         delay(200)
         return verrou.withLock { portefeuille }
+    }
+    /** Retourne une copie des ventes et achats de démonstration après un délai simulé. */
+    public override suspend fun listerCommandes(): List<EntitéCommande> {
+        delay(200)
+        return verrou.withLock { commandes.toList() }
     }
 }
