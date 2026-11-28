@@ -13,7 +13,8 @@ import ca.videgrenier.databinding.ElementPhotoDetailBinding
  */
 class AdaptateurPhotosDétail(
     private val photosUri: List<String>,
-    private val photoEntière: Boolean
+    private val photoEntière: Boolean,
+    private val surClicPhoto: (Int) -> Unit
 ) : RecyclerView.Adapter<AdaptateurPhotosDétail.VuePhoto>() {
 
     /**
@@ -64,6 +65,9 @@ class AdaptateurPhotosDétail(
             position + 1,
             itemCount
         )
+        image.setOnClickListener {
+            surClicPhoto(position)
+        }
 
         afficherPhoto(image, photosUri.getOrNull(position))
     }

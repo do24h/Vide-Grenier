@@ -6,6 +6,8 @@ import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.app.Dialog
+import androidx.viewpager2.widget.ViewPager2
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
@@ -27,7 +29,7 @@ class FragmentDétail :
     private var présentateur: ContratDétail.Présentateur? = null
     private var photosAffichées: List<String>? = null
     private var médiateurPoints: TabLayoutMediator? = null
-
+    private var dialoguePhoto: Dialog? = null
 
     /**
      * Relie la vue au présentateur, branche les boutons et démarre le chargement.
@@ -152,7 +154,9 @@ class FragmentDétail :
         liaisonActuelle.pagePhotos.adapter = AdaptateurPhotosDétail(
             photosUri,
             resources.getBoolean(R.bool.photo_detail_entiere)
-        )
+        ) { positionTouchée ->
+            afficherPhotoPleinÉcran(positionTouchée)
+        }
         liaisonActuelle.pointsPhotos.visibility = if (photosUri.size > 1) {
             View.VISIBLE
         } else {
@@ -165,6 +169,29 @@ class FragmentDétail :
             liaisonActuelle.pagePhotos
         ) { _, _ -> }
         médiateurPoints?.attach()
+    }
+
+    /**
+     * Affiche les photos en plein écran, à partir de celle touchée, jusqu'à ce qu'on en touche une.
+     */
+    public fun afficherPhotoPleinÉcran(positionPhoto: Int) {
+        val dialogue = Dialog(
+            requireContext(),
+            android.R.style.Theme_Material_NoActionBar_Fullscreen
+        )
+
+        val pagesPleinÉcran = ViewPager2(requireContext())
+        pagesPleinÉcran.adapter = AdaptateurPhotosDétail(
+            photosAffichées ?: emptyList(),
+            true
+        ) {
+            dialogue.dismiss()
+        }
+        pagesPleinÉcran.setCurrentItem(positionPhoto, false)
+
+        dialogue.setContentView(pagesPleinÉcran)
+        dialoguePhoto = dialogue
+        dialogue.show()
     }
 
     /**
@@ -219,6 +246,8 @@ class FragmentDétail :
         photosAffichées = null
         médiateurPoints?.detach()
         médiateurPoints = null
+        dialoguePhoto?.dismiss()
+        dialoguePhoto = null
         liaison = null
         super.onDestroyView()
     }
