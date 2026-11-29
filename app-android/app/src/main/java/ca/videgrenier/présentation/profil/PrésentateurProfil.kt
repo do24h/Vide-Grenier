@@ -59,4 +59,9 @@ class PrésentateurProfil(
         portée.cancel()
         vue = null
     }
+
+    /** Demande à la vue d'ouvrir la fenêtre de partage. */
+    public override fun inviterUnAmi() {
+        vue?.ouvrirFenêtrePartage()
+    }
 }

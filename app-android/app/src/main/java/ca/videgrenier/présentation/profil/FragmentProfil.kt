@@ -10,7 +10,7 @@ import ca.videgrenier.databinding.FragmentProfilBinding
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import java.text.NumberFormat
-
+import android.content.Intent
 
 /**
  * Écran Profil : affiche ce que le Présentateur demande et lui transmet les choix de l'utilisateur.
@@ -36,8 +36,7 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
         liaisonCreee.lignePorteMonnaie.setOnClickListener { présentateurCréé.traiterSélectionPorteMonnaie() }
         liaisonCreee.ligneVentesAchats.setOnClickListener { présentateurCréé.traiterSélectionVentesAchats() }
         liaisonCreee.ligneModeVacances.setOnClickListener { présentateurCréé.traiterSélectionModeVacances() }
-
-
+        liaisonCreee.boutonInviterAmi.setOnClickListener { présentateurCréé.inviterUnAmi() }
     }
 
     /**
@@ -97,6 +96,7 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
     public override fun ouvrirMesAnnonces() {
         findNavController().navigate(R.id.action_profil_to_annonces)
     }
+
     /**
      * Ouvre l'écran Mon porte-monnaie.
      */
@@ -119,6 +119,18 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
     }
 
     /**
+     * Ouvre la fenêtre de partage avec le message d'invitation.
+     */
+    public override fun ouvrirFenêtrePartage() {
+        val intention = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, getString(R.string.profil_invitation_message))
+        }
+
+        startActivity(Intent.createChooser(intention, null))
+    }
+
+    /**
      * Libère le Présentateur et la liaison avec la vue.
      */
     public override fun onDestroyView() {
@@ -127,6 +139,7 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
         liaison = null
         super.onDestroyView()
     }
+
     /** Recharge le profil au retour du réglage Mode vacances. */
     public override fun onResume() {
         super.onResume()
