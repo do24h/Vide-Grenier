@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="carte_erreur_numero">Número de tarjeta no válido.</string>
+    <string name="carte_erreur_expiration">Fecha no válida (formato MM/AA).</string>
+    <string name="carte_erreur_expiree">Esta tarjeta ha caducado.</string>
+    <string name="carte_erreur_cvc">CVC no válido (3 o 4 dígitos).</string>
+</resources>

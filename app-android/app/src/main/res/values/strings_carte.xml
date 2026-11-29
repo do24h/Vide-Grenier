@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="carte_erreur_numero">Numéro de carte invalide.</string>
+    <string name="carte_erreur_expiration">Date invalide (format MM/AA).</string>
+    <string name="carte_erreur_expiree">Cette carte est expirée.</string>
+    <string name="carte_erreur_cvc">CVC invalide (3 ou 4 chiffres).</string>
+</resources>

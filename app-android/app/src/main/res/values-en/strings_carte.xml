@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="carte_erreur_numero">Invalid card number.</string>
+    <string name="carte_erreur_expiration">Invalid date (MM/YY format).</string>
+    <string name="carte_erreur_expiree">This card has expired.</string>
+    <string name="carte_erreur_cvc">Invalid CVC (3 or 4 digits).</string>
+</resources>
