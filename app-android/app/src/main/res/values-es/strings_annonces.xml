@@ -14,11 +14,6 @@
         <item quantity="many">%1$d artículos</item>
         <item quantity="other">%1$d artículos</item>
     </plurals>
-    <plurals name="annonces_vues">
-        <item quantity="one">%1$d vista</item>
-        <item quantity="many">%1$d vistas</item>
-        <item quantity="other">%1$d vistas</item>
-    </plurals>
     <plurals name="annonces_favoris">
         <item quantity="one">%1$d favorito</item>
         <item quantity="many">%1$d favoritos</item>

@@ -13,10 +13,6 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
-    <plurals name="annonces_vues">
-        <item quantity="one">%1$d view</item>
-        <item quantity="other">%1$d views</item>
-    </plurals>
     <plurals name="annonces_favoris">
         <item quantity="one">%1$d favorite</item>
         <item quantity="other">%1$d favorites</item>

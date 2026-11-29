@@ -21,7 +21,6 @@ class ModèleAnnoncesTests {
             Genre.UNISEXE, "Veste bleue", "Vous", "Verdun", 45, 60, 5.0
         ),
         estVendue = vendue,
-        nombreVues = 12,
         nombreFavoris = 3
     )
 

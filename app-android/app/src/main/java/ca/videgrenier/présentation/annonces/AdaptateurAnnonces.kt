@@ -54,7 +54,7 @@ class AdaptateurAnnonces(
     public override fun getItemCount(): Int = annonces.size
 
     /**
-     * Affiche la photo, le titre, le prix, les vues et les favoris d'une annonce.
+     * Affiche la photo, le titre, le prix et les favoris d'une annonce.
      */
     public override fun onBindViewHolder(
         holder: SupportAnnonce,
@@ -79,11 +79,6 @@ class AdaptateurAnnonces(
         liaison.prixAnnonce.text = contexte.getString(
             R.string.format_prix_article,
             formatNombre.format(annonce.prix)
-        )
-        liaison.vuesAnnonce.text = contexte.resources.getQuantityString(
-            R.plurals.annonces_vues,
-            annonce.nombreVues,
-            annonce.nombreVues
         )
         liaison.favorisAnnonce.text = contexte.resources.getQuantityString(
             R.plurals.annonces_favoris,

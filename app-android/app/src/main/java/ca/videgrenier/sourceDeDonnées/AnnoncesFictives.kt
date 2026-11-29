@@ -6,18 +6,15 @@ import ca.videgrenier.domaine.entité.EntitéCommande
 import ca.videgrenier.domaine.entité.RôleCommande
 import ca.videgrenier.domaine.entité.ÉtatCommande
 
-private const val VUES_DE_BASE = 20
-private const val VUES_PAR_LETTRE = 9
 
 /**
- * Crée l'annonce d'un article avec des vues et des favoris fictifs, calculés à partir du titre
+ * Crée l'annonce d'un article avec des favoris fictifs, calculés à partir du titre
  * pour rester identiques d'un chargement à l'autre en attendant l'API.
  */
 public fun créerAnnonce(article: Article, estVendue: Boolean): Annonce =
     Annonce(
         article = article,
         estVendue = estVendue,
-        nombreVues = VUES_DE_BASE + article.titre.length * VUES_PAR_LETTRE,
         nombreFavoris = article.titre.length
     )
 

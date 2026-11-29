@@ -8,6 +8,5 @@ data class AnnonceAffichage(
     val taille: String,
     val prix: Double,
     val photoUri: String?,
-    val nombreVues: Int,
     val nombreFavoris: Int
 )
