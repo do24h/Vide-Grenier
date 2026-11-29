@@ -52,6 +52,9 @@ interface SourceDonnées {
     /** Retourne les mouvements du portefeuille de l'utilisateur connecté. */
     suspend fun listerMouvements(): List<Mouvement>
 
+    /** Enregistre un transfert : retire son montant du solde et l'ajoute en tête des mouvements. */
+    suspend fun enregistrerTransfert(mouvement: Mouvement)
+
     /** Retourne les annonces de l'utilisateur connecté, actives et vendues, avec leurs vues et leurs favoris. */
     suspend fun listerAnnonces(): List<Annonce>
 }

@@ -34,7 +34,9 @@ class SourceDonnéesBidon(
         modeVacances = false
     )
 
-    private val portefeuille = Portefeuille(solde = 48.0, montantEnAttente = 19.0)
+    private var portefeuille = Portefeuille(solde = 48.0, montantEnAttente = 19.0)
+
+    private val mouvements = créerMouvementsFictifs().toMutableList()
 
     /** Retourne les articles, triés par prix si demandé. */
     public override suspend fun listerArticles(
@@ -153,7 +155,16 @@ class SourceDonnéesBidon(
     /** Retourne les mouvements du portefeuille de démonstration. */
     public override suspend fun listerMouvements(): List<Mouvement> {
         delay(200)
-        return créerMouvementsFictifs()
+        return verrou.withLock { mouvements.toList() }
+    }
+
+    /** Retire le montant du transfert du solde et l'ajoute en tête des mouvements. */
+    public override suspend fun enregistrerTransfert(mouvement: Mouvement) {
+        delay(200)
+        verrou.withLock {
+            portefeuille = portefeuille.copy(solde = portefeuille.solde - mouvement.montant)
+            mouvements.add(0, mouvement)
+        }
     }
 
     /** Retourne les articles publiés par l'utilisateur, puis ses ventes finalisées. */
