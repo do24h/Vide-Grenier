@@ -5,6 +5,7 @@
     <string name="profil_voir_annonces">Ver mis anuncios</string>
     <string name="profil_invitation_titre">Da a conocer Vide Grenier a tus amigos</string>
     <string name="profil_invitation_bouton">Invitar a un amigo</string>
+    <string name="profil_invitation_message">¡Hola! Descubre Vide Grenier, una aplicación para comprar y vender ropa de segunda mano.</string>
     <string name="profil_porte_monnaie">Mi monedero</string>
     <string name="profil_solde">%1$s $</string>
     <string name="profil_ventes_achats">Mis ventas y compras</string>

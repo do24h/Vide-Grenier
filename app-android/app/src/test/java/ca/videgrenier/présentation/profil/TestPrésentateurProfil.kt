@@ -116,6 +116,16 @@ class TestPrésentateurProfil {
         environnement.présentateur.détacherVue()
     }
 
+    /** Vérifie que la demande d'invitation ouvre la fenêtre de partage. */
+    @Test
+    fun `étant donné le profil lorsque l'on invite un ami alors la vue ouvre la fenêtre de partage`() = runTest {
+        val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil()))
+
+        environnement.présentateur.inviterUnAmi()
+
+        assertEquals(listOf("fenêtre de partage"), environnement.vue.écransOuverts)
+        environnement.présentateur.détacherVue()
+    }
 
     /** Vérifie qu'aucune tâche n'appelle la vue après son détachement, ni pour le profil ni pour une erreur. */
     @Test
@@ -193,6 +203,11 @@ class FausseVueProfil : ContratProfil.Vue {
     /** Retient l'ouverture du mode vacances. */
     public override fun ouvrirModeVacances() {
         écransOuverts.add("mode vacances")
+    }
+
+    /** Retient l'ouverture de la fenêtre de partage. */
+    public override fun ouvrirFenêtrePartage() {
+        écransOuverts.add("fenêtre de partage")
     }
 
 }

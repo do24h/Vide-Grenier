@@ -39,6 +39,10 @@ interface ContratProfil {
          */
         fun ouvrirModeVacances()
 
+        /**
+         * Ouvre la fenêtre de partage du téléphone.
+         */
+        fun ouvrirFenêtrePartage()
     }
 
     interface Présentateur {
@@ -67,6 +71,11 @@ interface ContratProfil {
          * Réagit au toucher de la ligne Mode vacances.
          */
         fun traiterSélectionModeVacances()
+
+        /**
+         * Traite la demande d'invitation d'un ami.
+         */
+        fun inviterUnAmi()
 
         /**
          * Annule les tâches en cours et libère la référence à la vue.
