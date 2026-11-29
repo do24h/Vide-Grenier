@@ -46,6 +46,9 @@ import ca.videgrenier.présentation.modèle.ModèleRecherche
 import ca.videgrenier.présentation.modèle.ModèleRechercheStandard
 import ca.videgrenier.présentation.recherche.ContratRecherche
 import ca.videgrenier.présentation.recherche.PrésentateurRecherche
+import ca.videgrenier.présentation.annonces.ContratAnnonces
+import ca.videgrenier.présentation.annonces.PrésentateurAnnonces
+
 
 object FabriqueDépendances {
 
@@ -265,6 +268,20 @@ object FabriqueDépendances {
         PrésentateurPanier(
             vue = vue,
             modèlePanier = modèlePanier,
+            modèleDétail = modèleDétail,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+
+    /**
+     * Crée le présentateur Mes annonces avec les modèles partagés et ses répartiteurs.
+     */
+    public fun créerPrésentateurAnnonces(
+        vue: ContratAnnonces.Vue
+    ): ContratAnnonces.Présentateur =
+        PrésentateurAnnonces(
+            vue = vue,
+            modèleAnnonces = modèleAnnonces,
             modèleDétail = modèleDétail,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
