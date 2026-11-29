@@ -101,7 +101,7 @@ class PrésentateurRecherche(
         vue?.revenirAuCatalogue()
     }
 
-    private fun viderRésultats() {
+    public fun viderRésultats() {
         tâcheRecherche?.cancel()
         articlesAffichés = emptyList()
 

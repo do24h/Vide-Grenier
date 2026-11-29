@@ -193,7 +193,7 @@ class FragmentRecherche :
         actualiserVisibilitéNombreRésultats()
     }
 
-    private fun actualiserVisibilitéNombreRésultats() {
+    public fun actualiserVisibilitéNombreRésultats() {
         val liaisonActuelle = liaison ?: return
 
         val rechercheEffectuée =
