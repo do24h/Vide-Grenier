@@ -6,6 +6,9 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.IOException
 
 /**
  * Client HTTP commun à toutes les sources HTTP.
@@ -41,18 +44,44 @@ class ClientHttp(
     private fun construireUrl(chemin: String): String =
         urlBase.trimEnd('/') + "/" + chemin.trimStart('/')
 
-    /** Exécute la requête et rend le corps de la réponse si elle a réussi. */
+    /**
+     * Exécute la requête et rend le corps de la réponse si elle a réussi.
+     * Une panne réseau ou un code d'erreur de l'API devient une ErreurDonnées :
+     * aucune exception d'OkHttp ne sort du client.
+     */
     private fun exécuter(requête: Request.Builder): String {
-        client.newCall(requête.build()).execute().use { réponse ->
-            val corps = réponse.body?.string().orEmpty()
+        try {
+            client.newCall(requête.build()).execute().use { réponse ->
+                val corps = réponse.body?.string().orEmpty()
 
-            if (!réponse.isSuccessful) {
-                throw ErreurDonnées.Imprévue()
+                if (!réponse.isSuccessful) {
+                    throw convertirErreur(réponse.code, lireMessage(corps))
+                }
+
+                return corps
             }
-
-            return corps
+        } catch (exception: IOException) {
+            throw ErreurDonnées.ServeurInaccessible()
         }
     }
+
+    /** Associe un code HTTP de l'API à l'erreur du domaine correspondante. */
+    private fun convertirErreur(code: Int, message: String?): ErreurDonnées =
+        when (code) {
+            400, 422 -> ErreurDonnées.DonnéeInvalide(message)
+            401, 403 -> ErreurDonnées.NonAuthentifié()
+            404 -> ErreurDonnées.Introuvable(message)
+            409 -> ErreurDonnées.Conflit(message)
+            else -> ErreurDonnées.Imprévue()
+        }
+
+    /** Lit le champ « message » d'une erreur de l'API ({code, message}), s'il existe. */
+    private fun lireMessage(corps: String): String? =
+        try {
+            JSONObject(corps).optString("message").ifBlank { null }
+        } catch (exception: JSONException) {
+            null
+        }
 
     private companion object {
         const val DÉLAI_SECONDES = 10L
