@@ -19,6 +19,8 @@ import ca.videgrenier.présentation.modèle.ModèlePanier
 import ca.videgrenier.présentation.modèle.ModèlePublication
 import ca.videgrenier.présentation.modèle.ModèlePublicationStandard
 import ca.videgrenier.présentation.modèle.ModèlePanierStandard
+import ca.videgrenier.présentation.modèle.ModèleAnnonces
+import ca.videgrenier.présentation.modèle.ModèleAnnoncesStandard
 import ca.videgrenier.présentation.publication.ContratPublication
 import ca.videgrenier.présentation.publication.PrésentateurPublication
 import ca.videgrenier.présentation.modèle.ModèleProfil
@@ -79,6 +81,9 @@ object FabriqueDépendances {
     lateinit var modèlePublication: ModèlePublication
         private set
 
+    lateinit var modèleAnnonces: ModèleAnnonces
+        private set
+
     private lateinit var optionsPublication: OptionsPublication
 
     private lateinit var nomVendeur: String
@@ -120,6 +125,7 @@ object FabriqueDépendances {
         modèleDétail = ModèleDétailStandard()
         modèleProfil = ModèleProfilStandard(sourceDonnées)
         modèleCommandes = ModèleCommandesStandard(SourceDonnéesBidon(nomVendeur))
+        modèleAnnonces = ModèleAnnoncesStandard(sourceDonnées)
         modèlePortefeuille = ModèlePortefeuilleStandard(sourceDonnées)
 
         modèlePublication = ModèlePublicationStandard(
