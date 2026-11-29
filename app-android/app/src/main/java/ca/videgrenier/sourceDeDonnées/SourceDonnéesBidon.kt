@@ -27,7 +27,6 @@ class SourceDonnéesBidon(
 
     private val commandes = créerCommandesFictives(nomVendeur)
 
-    private val annoncesFictives = créerAnnoncesFictives(nomVendeur)
 
     private val utilisateurConnecté = Utilisateur(
         prénom = nomVendeur,
