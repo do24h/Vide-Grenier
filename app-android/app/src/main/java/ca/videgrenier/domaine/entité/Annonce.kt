@@ -6,6 +6,5 @@ package ca.videgrenier.domaine.entité
 data class Annonce(
     val article: Article,
     val estVendue: Boolean,
-    val nombreVues: Int,
     val nombreFavoris: Int
 )

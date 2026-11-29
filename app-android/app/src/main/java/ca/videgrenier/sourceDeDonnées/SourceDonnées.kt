@@ -58,6 +58,6 @@ interface SourceDonnées {
     /** Enregistre un transfert : retire son montant du solde et l'ajoute en tête des mouvements. */
     suspend fun enregistrerTransfert(mouvement: Mouvement)
 
-    /** Retourne les annonces de l'utilisateur connecté, actives et vendues, avec leurs vues et leurs favoris. */
+    /** Retourne les annonces de l'utilisateur connecté, actives et vendues, avec leurs favoris. */
     suspend fun listerAnnonces(): List<Annonce>
 }
