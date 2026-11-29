@@ -8,6 +8,11 @@ interface ContratAnnonces {
     interface Vue {
 
         /**
+         * Affiche le nom de l'utilisateur connecté dans l'en-tête.
+         */
+        fun afficherNomUtilisateur(nom: String)
+
+        /**
          * Affiche les cartes des annonces de la sélection courante.
          */
         fun afficherAnnonces(annonces: List<AnnonceAffichage>)

@@ -11,6 +11,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ca.videgrenier.présentation.modèle.ModèleProfil
 
 /**
  * Présentateur de l'écran Mes annonces : fait le lien entre la vue et les modèles.
@@ -19,6 +20,7 @@ class PrésentateurAnnonces(
     private var vue: ContratAnnonces.Vue?,
     private val modèleAnnonces: ModèleAnnonces,
     private val modèleDétail: ModèleDétail,
+    private val modèleProfil: ModèleProfil,
     private val répartiteurPrincipal: CoroutineDispatcher,
     private val répartiteurArrièrePlan: CoroutineDispatcher
 ) : ContratAnnonces.Présentateur {
@@ -41,8 +43,30 @@ class PrésentateurAnnonces(
     /**
      * Charge la sélection courante, initialisée sur les annonces actives.
      */
+    /**
+     * Charge le nom de l'utilisateur et les annonces actives.
+     */
     public override fun traiterDémarrage() {
+        chargerNomUtilisateur()
         chargerAnnonces()
+    }
+
+    /**
+     * Charge le nom de l'utilisateur en arrière-plan ; l'en-tête reste vide si le profil est indisponible.
+     */
+    public fun chargerNomUtilisateur() {
+        portée.launch {
+            try {
+                val profil = withContext(répartiteurArrièrePlan) {
+                    modèleProfil.obtenirProfil()
+                }
+                vue?.afficherNomUtilisateur(profil.prénom)
+            } catch (annulation: CancellationException) {
+                throw annulation
+            } catch (erreur: Exception) {
+                vue?.afficherNomUtilisateur("")
+            }
+        }
     }
 
     /**
@@ -86,6 +110,7 @@ class PrésentateurAnnonces(
     public fun construireAffichage(annonce: Annonce): AnnonceAffichage =
         AnnonceAffichage(
             titre = annonce.article.titre,
+            taille = annonce.article.taille.name,
             prix = annonce.article.prix,
             photoUri = annonce.article.photoUri,
             nombreVues = annonce.nombreVues,

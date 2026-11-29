@@ -5,6 +5,7 @@ package ca.videgrenier.présentation.annonces
  */
 data class AnnonceAffichage(
     val titre: String,
+    val taille: String,
     val prix: Double,
     val photoUri: String?,
     val nombreVues: Int,

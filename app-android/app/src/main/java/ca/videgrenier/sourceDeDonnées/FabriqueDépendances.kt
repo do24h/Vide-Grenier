@@ -283,6 +283,7 @@ object FabriqueDépendances {
             vue = vue,
             modèleAnnonces = modèleAnnonces,
             modèleDétail = modèleDétail,
+            modèleProfil = modèleProfil,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
