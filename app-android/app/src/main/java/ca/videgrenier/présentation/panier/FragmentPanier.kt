@@ -47,7 +47,7 @@ class FragmentPanier : Fragment(R.layout.fragment_panier), ContratPanier.Vue {
     }
 
     /** Affiche le total fourni par le modèle. */
-    override fun afficherTotal(total: Double) {
+    override fun afficherTotal(total: Long) {
         val contexte = context ?: return
         liaison?.montantTotalPanier?.text = FormateurPrixPanier.formaterPrix(contexte, total)
     }

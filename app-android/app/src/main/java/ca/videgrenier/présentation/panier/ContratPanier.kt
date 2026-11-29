@@ -8,7 +8,7 @@ interface ContratPanier {
         fun afficherArticles(articles: List<ArticlePanierAffichage>)
 
         /** Affiche le total des prix des articles et de leurs frais de livraison. */
-        fun afficherTotal(total: Double)
+        fun afficherTotal(total: Long)
 
         /** Affiche le message de panier vide et masque le total lorsque le panier est vide. */
         fun afficherÉtatVide(estVide: Boolean)

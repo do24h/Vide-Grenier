@@ -6,9 +6,9 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import ca.videgrenier.R
+import ca.videgrenier.présentation.FormateurMontant
 import ca.videgrenier.databinding.FragmentPorteMonnaieBinding
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
-import java.text.NumberFormat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
@@ -49,7 +49,7 @@ class FragmentPorteMonnaie : Fragment(R.layout.fragment_porte_monnaie), ContratP
     /**
      * Affiche le montant disponible et le montant en attente au format de la langue du téléphone.
      */
-    public override fun afficherMontants(solde: Double, montantEnAttente: Double) {
+    public override fun afficherMontants(solde: Long, montantEnAttente: Long) {
         val liaisonActuelle = liaison ?: return
 
         liaisonActuelle.texteErreurPorteMonnaie.visibility = View.GONE
@@ -61,13 +61,11 @@ class FragmentPorteMonnaie : Fragment(R.layout.fragment_porte_monnaie), ContratP
     /**
      * Retourne un montant au format de la langue du téléphone, par exemple « 48,00 $ ».
      */
-    public fun formaterMontant(montant: Double): String {
-        val formatNombre = NumberFormat.getNumberInstance(resources.configuration.locales[0]).apply {
-            minimumFractionDigits = 2
-            maximumFractionDigits = 2
-        }
-        return getString(R.string.porte_monnaie_montant, formatNombre.format(montant))
-    }
+    public fun formaterMontant(montant: Long): String =
+        getString(
+            R.string.porte_monnaie_montant,
+            FormateurMontant.formater(montant, resources.configuration.locales[0])
+        )
 
     /**
      * Affiche l'historique des mouvements.
@@ -112,7 +110,7 @@ class FragmentPorteMonnaie : Fragment(R.layout.fragment_porte_monnaie), ContratP
     /**
      * Demande de confirmer le transfert de ce montant, et transmet la réponse au Présentateur.
      */
-    public override fun afficherConfirmationTransfert(montant: Double) {
+    public override fun afficherConfirmationTransfert(montant: Long) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.porte_monnaie_confirmation_titre)
             .setMessage(getString(R.string.porte_monnaie_confirmation_message, formaterMontant(montant)))

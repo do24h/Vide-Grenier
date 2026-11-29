@@ -6,8 +6,8 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
+import ca.videgrenier.présentation.FormateurMontant
 import ca.videgrenier.databinding.ElementAnnonceBinding
-import java.text.NumberFormat
 
 /**
  * Adaptateur qui affiche chaque annonce dans la grille de l'écran Mes annonces.
@@ -64,12 +64,7 @@ class AdaptateurAnnonces(
         val liaison = holder.liaison
         val contexte = liaison.root.context
 
-        val formatNombre = NumberFormat.getNumberInstance(
-            contexte.resources.configuration.locales[0]
-        ).apply {
-            minimumFractionDigits = 0
-            maximumFractionDigits = 2
-        }
+        val langue = contexte.resources.configuration.locales[0]
 
         liaison.titreAnnonce.text = contexte.getString(
             R.string.annonces_format_titre,
@@ -78,7 +73,7 @@ class AdaptateurAnnonces(
         )
         liaison.prixAnnonce.text = contexte.getString(
             R.string.format_prix_article,
-            formatNombre.format(annonce.prix)
+            FormateurMontant.formater(annonce.prix, langue)
         )
         liaison.favorisAnnonce.text = contexte.resources.getQuantityString(
             R.plurals.annonces_favoris,

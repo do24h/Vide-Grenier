@@ -4,9 +4,9 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
+import ca.videgrenier.présentation.FormateurMontant
 import ca.videgrenier.databinding.ElementArticleCatalogueBinding
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
-import java.text.NumberFormat
 import android.view.View
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -80,23 +80,18 @@ class AdaptateurCatalogue(
                 article.taille.name
             )
 
-            val formatNombre = NumberFormat.getNumberInstance(
-                contexte.resources.configuration.locales[0]
-            ).apply {
-                minimumFractionDigits = 2
-                maximumFractionDigits = 2
-            }
+            val langue = contexte.resources.configuration.locales[0]
 
             prixArticle.text = contexte.getString(
                 R.string.catalogue_prix,
-                formatNombre.format(article.prix)
+                FormateurMontant.formater(article.prix, langue)
             )
 
             val prixPrécédent = article.prixPrécédent
             if (articleCatalogue.aBaisseDePrix && prixPrécédent != null) {
                 val ancienPrix = contexte.getString(
                     R.string.catalogue_prix,
-                    formatNombre.format(prixPrécédent)
+                    FormateurMontant.formater(prixPrécédent, langue)
                 )
                 ancienPrixArticle.text = ancienPrix
                 ancienPrixArticle.paintFlags =

@@ -12,6 +12,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.math.BigDecimal
 import java.util.Locale
 import ca.videgrenier.domaine.erreur.ErreurDonnées
 import ca.videgrenier.présentation.LibellésErreur
@@ -157,8 +158,8 @@ class PrésentateurDétail(
     /**
      * Formate un prix selon la langue du téléphone.
      */
-    public fun formaterPrix(montant: Double): String =
-        String.format(Locale.getDefault(), formatPrix, montant)
+    public fun formaterPrix(montant: Long): String =
+        String.format(Locale.getDefault(), formatPrix, BigDecimal.valueOf(montant, 2))
 
     /**
      * Ajoute l'article courant au panier ou l'en retire, puis actualise l'écran.

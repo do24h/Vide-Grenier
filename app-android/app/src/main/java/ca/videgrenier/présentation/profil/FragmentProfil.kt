@@ -6,10 +6,10 @@ import android.view.View
 import androidx.navigation.fragment.findNavController
 import androidx.fragment.app.Fragment
 import ca.videgrenier.R
+import ca.videgrenier.présentation.FormateurMontant
 import ca.videgrenier.databinding.FragmentProfilBinding
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
-import java.text.NumberFormat
 import android.content.Intent
 
 /**
@@ -63,11 +63,7 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
                 initialeProfil.visibility = View.GONE
             }
 
-            val formatNombre = NumberFormat.getNumberInstance(langue).apply {
-                minimumFractionDigits = 2
-                maximumFractionDigits = 2
-            }
-            soldeProfil.text = getString(R.string.profil_solde, formatNombre.format(profil.solde))
+            soldeProfil.text = getString(R.string.profil_solde, FormateurMontant.formater(profil.solde, langue))
 
             etatModeVacances.text = getString(
                 if (profil.modeVacances) {

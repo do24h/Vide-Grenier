@@ -4,10 +4,10 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
+import ca.videgrenier.présentation.FormateurMontant
 import ca.videgrenier.databinding.ElementMouvementBinding
 import com.google.android.material.color.MaterialColors
 import java.text.DateFormat
-import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.abs
@@ -61,16 +61,12 @@ class AdaptateurMouvements : RecyclerView.Adapter<AdaptateurMouvements.SupportMo
             }
             dateMouvement.text = formaterDate(mouvement.date, langue)
 
-            val formatNombre = NumberFormat.getNumberInstance(langue).apply {
-                minimumFractionDigits = 2
-                maximumFractionDigits = 2
-            }
             val estPositif = mouvement.montantSigné >= 0
 
             montantMouvement.text = contexte.getString(
                 if (estPositif) R.string.porte_monnaie_montant_positif
                 else R.string.porte_monnaie_montant_negatif,
-                formatNombre.format(abs(mouvement.montantSigné))
+                FormateurMontant.formater(abs(mouvement.montantSigné), langue)
             )
             montantMouvement.setTextColor(
                 MaterialColors.getColor(
