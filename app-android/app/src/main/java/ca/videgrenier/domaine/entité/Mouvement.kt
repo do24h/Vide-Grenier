@@ -10,4 +10,8 @@ data class Mouvement(
     val montant: Double,
     val date: String,
     val type: TypeMouvement
-)
+) {
+    init {
+        require(montant >= 0) { "Le montant d'un mouvement ne peut pas être négatif : $montant" }
+    }
+}
