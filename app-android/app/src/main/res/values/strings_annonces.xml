@@ -14,11 +14,6 @@
         <item quantity="many">%1$d articles</item>
         <item quantity="other">%1$d articles</item>
     </plurals>
-    <plurals name="annonces_vues">
-        <item quantity="one">%1$d vue</item>
-        <item quantity="many">%1$d vues</item>
-        <item quantity="other">%1$d vues</item>
-    </plurals>
     <plurals name="annonces_favoris">
         <item quantity="one">%1$d favori</item>
         <item quantity="many">%1$d favoris</item>

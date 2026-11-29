@@ -66,22 +66,6 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/icone_vue" />
-
-            <TextView
-                android:id="@+id/vues_annonce"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:maxLines="1"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="11sp" />
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_marginStart="8dp"
-                android:importantForAccessibility="no"
                 android:src="@drawable/icone_coeur" />
 
             <TextView

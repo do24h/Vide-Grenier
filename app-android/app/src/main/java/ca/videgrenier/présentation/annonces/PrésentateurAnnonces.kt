@@ -113,7 +113,6 @@ class PrésentateurAnnonces(
             taille = annonce.article.taille.name,
             prix = annonce.article.prix,
             photoUri = annonce.article.photoUri,
-            nombreVues = annonce.nombreVues,
             nombreFavoris = annonce.nombreFavoris
         )
 
