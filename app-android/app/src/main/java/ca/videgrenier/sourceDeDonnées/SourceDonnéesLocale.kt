@@ -32,9 +32,9 @@ class SourceDonnéesLocale(
         File(contexte.filesDir, "vide_grenier.json")
     )
 
-    private val soldeInitial = 48.0
+    private val soldeInitial = 4800L
 
-    private val montantEnAttenteInitial = 19.0
+    private val montantEnAttenteInitial = 1900L
 
     /** Lit les données enregistrées ou initialise le catalogue. */
     public fun lireDonnées(): JSONObject {
@@ -280,8 +280,9 @@ class SourceDonnéesLocale(
         verrou.withLock {
             val données = lireDonnées()
             Portefeuille(
-                solde = données.optDouble("solde", soldeInitial),
-                montantEnAttente = données.optDouble("montantEnAttente", montantEnAttenteInitial)
+                solde = MontantsJson.lireCents(données, "soldeCents", "solde") ?: soldeInitial,
+                montantEnAttente = MontantsJson.lireCents(données, "montantEnAttenteCents", "montantEnAttente")
+                    ?: montantEnAttenteInitial
             )
         }
     }
@@ -302,10 +303,11 @@ class SourceDonnéesLocale(
     ): Unit = withContext(Dispatchers.IO) {
         verrou.withLock {
             val données = lireDonnées()
-            val solde = données.optDouble("solde", soldeInitial)
+            val solde = MontantsJson.lireCents(données, "soldeCents", "solde") ?: soldeInitial
             val mouvements = listOf(mouvement) + lireMouvements(données)
 
-            données.put("solde", solde - mouvement.montant)
+            données.put("soldeCents", solde - mouvement.montant)
+            données.remove("solde")
             données.put(
                 "mouvements",
                 JSONArray(mouvements.map { ConvertisseurMouvementJson.convertirEnJson(it) })

@@ -33,7 +33,7 @@ class SourceDonnéesBidon(
         modeVacances = false
     )
 
-    private var portefeuille = Portefeuille(solde = 48.0, montantEnAttente = 19.0)
+    private var portefeuille = Portefeuille(solde = 4800, montantEnAttente = 1900)
 
     private val mouvements = créerMouvementsFictifs().toMutableList()
 
