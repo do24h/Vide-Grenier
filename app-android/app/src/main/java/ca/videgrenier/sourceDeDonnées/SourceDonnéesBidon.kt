@@ -4,6 +4,7 @@ import ca.videgrenier.domaine.entité.EntitéCommande
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.Utilisateur
+import ca.videgrenier.domaine.entité.Annonce
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -25,6 +26,7 @@ class SourceDonnéesBidon(
     private val panier = mutableListOf<Article>()
 
     private val commandes = créerCommandesFictives(nomVendeur)
+
 
     private val utilisateurConnecté = Utilisateur(
         prénom = nomVendeur,
@@ -162,6 +164,19 @@ class SourceDonnéesBidon(
         verrou.withLock {
             portefeuille = portefeuille.copy(solde = portefeuille.solde - mouvement.montant)
             mouvements.add(0, mouvement)
+        }
+    }
+
+    /** Retourne les articles publiés par l'utilisateur, puis ses ventes finalisées. */
+    public override suspend fun listerAnnonces(): List<Annonce> {
+        delay(200)
+
+        return verrou.withLock {
+            val annoncesActives = articles
+                .filter { it.vendeur == nomVendeur }
+                .map { article -> créerAnnonce(article, false) }
+
+            annoncesActives + créerAnnoncesVendues(commandes)
         }
     }
 }

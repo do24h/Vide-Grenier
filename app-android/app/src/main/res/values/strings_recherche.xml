@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recherche_titre">Recherche</string>
+    <string name="recherche_indication_saisie">Rechercher un article ou une marque</string>
+    <string name="recherche_description_loupe">Rechercher un article</string>
+    <string name="recherche_description_retour">Revenir au catalogue</string>
+    <string name="recherche_categorie_toutes">Tout</string>
+    <string name="recherche_categorie_femmes">Femmes</string>
+    <string name="recherche_categorie_hommes">Hommes</string>
+    <string name="recherche_aucun_article">Aucun article ne correspond à votre recherche.</string>
+
+    <plurals name="recherche_nombre_resultats">
+        <item quantity="one">%1$d résultat</item>
+        <item quantity="other">%1$d résultats</item>
+    </plurals>
+</resources>

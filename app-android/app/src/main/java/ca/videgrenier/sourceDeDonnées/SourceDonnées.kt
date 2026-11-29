@@ -5,6 +5,7 @@ import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.Utilisateur
 import ca.videgrenier.domaine.entité.Mouvement
+import ca.videgrenier.domaine.entité.Annonce
 
 /**
  * Source des données de l'application : articles, favoris, panier et publication.
@@ -53,4 +54,7 @@ interface SourceDonnées {
 
     /** Enregistre un transfert : retire son montant du solde et l'ajoute en tête des mouvements. */
     suspend fun enregistrerTransfert(mouvement: Mouvement)
+
+    /** Retourne les annonces de l'utilisateur connecté, actives et vendues, avec leurs vues et leurs favoris. */
+    suspend fun listerAnnonces(): List<Annonce>
 }

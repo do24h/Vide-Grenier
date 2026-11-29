@@ -21,6 +21,20 @@
         <action
             android:id="@+id/action_catalog_to_profil"
             app:destination="@id/profilFragment" />
+
+        <action
+            android:id="@+id/action_catalog_to_recherche"
+            app:destination="@id/rechercheFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/rechercheFragment"
+        android:name="ca.videgrenier.présentation.recherche.FragmentRecherche"
+        android:label="@string/recherche_titre">
+
+        <action
+            android:id="@+id/action_recherche_to_detail"
+            app:destination="@id/detailFragment" />
     </fragment>
 
     <fragment
@@ -65,6 +79,20 @@
         <action
             android:id="@+id/action_profil_to_porte_monnaie"
             app:destination="@id/porteMonnaieFragment" />
+
+        <action
+            android:id="@+id/action_profil_to_annonces"
+            app:destination="@id/annoncesFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/annoncesFragment"
+        android:name="ca.videgrenier.présentation.annonces.FragmentAnnonces"
+        android:label="@string/annonces_titre">
+
+        <action
+            android:id="@+id/action_annonces_to_detail"
+            app:destination="@id/detailFragment" />
     </fragment>
 
     <fragment
