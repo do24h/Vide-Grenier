@@ -126,17 +126,24 @@ object FabriqueDépendances {
         }
 
         modèleFavoris = ModèleFavorisStandard(sourceDonnées)
-        modèleCatalogue = ModèleCatalogueStandard(sourceDonnées)
+        modèleCatalogue = ModèleCatalogueStandard(
+            sourceArticles = sourceDonnées,
+            sourceFavoris = sourceDonnées,
+            sourcePanier = sourceDonnées,
+            sourceUtilisateurs = sourceDonnées
+        )
         modèleRecherche = ModèleRechercheStandard(modèleCatalogue)
         modèlePanier = ModèlePanierStandard(sourceDonnées)
         modèleDétail = ModèleDétailStandard()
-        modèleProfil = ModèleProfilStandard(sourceDonnées)
+        modèleProfil = ModèleProfilStandard(
+            sourceUtilisateurs = sourceDonnées,
+            sourcePortefeuille = sourceDonnées
+        )
         modèleCommandes = ModèleCommandesStandard(SourceDonnéesBidon(nomVendeur))
         modèleAnnonces = ModèleAnnoncesStandard(sourceDonnées)
         modèlePortefeuille = ModèlePortefeuilleStandard(sourceDonnées)
-
         modèlePublication = ModèlePublicationStandard(
-            sourceDonnées = sourceDonnées,
+            sourceArticles = sourceDonnées,
             optionsPublication = optionsPublication,
             nomVendeur = nomVendeur
         )

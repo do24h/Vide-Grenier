@@ -1,16 +1,22 @@
 package ca.videgrenier.présentation.modèle
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
+import ca.videgrenier.sourceDeDonnées.SourceArticles
+import ca.videgrenier.sourceDeDonnées.SourceFavoris
+import ca.videgrenier.sourceDeDonnées.SourcePanier
+import ca.videgrenier.sourceDeDonnées.SourceUtilisateurs
 
 /**
  * Applique les règles du catalogue aux articles fournis par la source de données.
  */
 class ModèleCatalogueStandard(
-    private val sourceDonnées: SourceDonnées
+    private val sourceArticles: SourceArticles,
+    private val sourceFavoris: SourceFavoris,
+    private val sourcePanier: SourcePanier,
+    private val sourceUtilisateurs: SourceUtilisateurs
 ) : ModèleCatalogue {
 
 
@@ -41,9 +47,9 @@ class ModèleCatalogueStandard(
             null -> compareBy<Article> { 0 }
         }
 
-        val favoris = sourceDonnées.listerFavoris().toSet()
+        val favoris = sourceFavoris.listerFavoris().toSet()
 
-        val articlesDuPanier = sourceDonnées.listerPanier().toSet()
+        val articlesDuPanier = sourcePanier.listerPanier().toSet()
 
         return articles
             .sortedWith(comparateurCritère.then(comparateurPrix))
@@ -98,8 +104,8 @@ class ModèleCatalogueStandard(
 
     /** Exclut les articles du vendeur connecté en vacances sans les supprimer de la source. */
     public suspend fun listerArticlesVisibles(): List<Article> {
-        val utilisateur = sourceDonnées.obtenirUtilisateurConnecté()
-        return sourceDonnées.listerArticles(false).filter { article ->
+        val utilisateur = sourceUtilisateurs.obtenirUtilisateurConnecté()
+        return sourceArticles.listerArticles(false).filter { article ->
             !utilisateur.modeVacances || article.vendeur != utilisateur.prénom
         }
     }
