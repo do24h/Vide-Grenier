@@ -23,7 +23,7 @@ class ModèleCatalogueStandard(
         ordrePrix: OrdrePrix?,
         filtres: List<FiltreCatalogue>
     ): List<ArticleCatalogue> {
-        val articles = sourceDonnées.listerArticles(false).filter { article ->
+        val articles = listerArticlesVisibles().filter { article ->
             filtres.all { filtre -> correspond(article, filtre) }
         }
 
@@ -62,7 +62,7 @@ class ModèleCatalogueStandard(
      * Les marques sont celles des articles du catalogue, en ordre alphabétique.
      */
     public override suspend fun listerValeursFiltre(critère: CritèreClassement): List<ValeurFiltre> {
-        val articles = sourceDonnées.listerArticles(false)
+        val articles = listerArticlesVisibles()
 
         val filtres: List<FiltreCatalogue> = when (critère) {
             CritèreClassement.CATÉGORIE -> Catégorie.entries.map { FiltreCatalogue.ParCatégorie(it) }
@@ -96,4 +96,11 @@ class ModèleCatalogueStandard(
     public override fun aBaisseDePrix(article: Article): Boolean =
         article.prixPrécédent != null && article.prixPrécédent > article.prix
 
+    /** Exclut les articles du vendeur connecté en vacances sans les supprimer de la source. */
+    public suspend fun listerArticlesVisibles(): List<Article> {
+        val utilisateur = sourceDonnées.obtenirUtilisateurConnecté()
+        return sourceDonnées.listerArticles(false).filter { article ->
+            !utilisateur.modeVacances || article.vendeur != utilisateur.prénom
+        }
+    }
 }

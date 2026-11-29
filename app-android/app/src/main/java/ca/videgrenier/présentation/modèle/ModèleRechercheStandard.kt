@@ -6,7 +6,7 @@ class ModèleRechercheStandard(
 
     /**
      * Retourne les articles correspondant au mot-clé
-     * et au filtre sélectionné.
+     * et au filtre sélectionné. Le catalogue exclut déjà les articles du vendeur en vacances.
      */
     public override suspend fun rechercherArticles(
         motClé: String,

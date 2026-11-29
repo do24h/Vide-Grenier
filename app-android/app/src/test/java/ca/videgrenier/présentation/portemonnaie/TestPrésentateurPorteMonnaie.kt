@@ -14,6 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.coroutines.ContinuationInterceptor
+import ca.videgrenier.présentation.modèle.RésultatTransfert
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TestPrésentateurPorteMonnaie {
@@ -148,6 +149,108 @@ class TestPrésentateurPorteMonnaie {
         assertTrue(environnement.vue.mouvementsAffichés.isEmpty())
         assertEquals(0, environnement.vue.nombreErreurs)
     }
+
+
+    /** Vérifie que le bouton Transférer est actif quand le solde est positif. */
+    @Test
+    fun `étant donné un solde positif lorsque l'écran se charge alors le transfert est possible`() = runTest {
+        val environnement = EnvironnementPorteMonnaie(this, FauxModèlePortefeuille(créerPorteMonnaie()))
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        assertEquals(listOf(true), environnement.vue.étatsTransfertPossible)
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que le bouton Transférer est désactivé et qu'aucune confirmation n'est demandée quand le solde est nul. */
+    @Test
+    fun `étant donné un solde nul lorsque l'on touche Transférer alors le transfert est impossible et rien n'est demandé`() = runTest {
+        val environnement = EnvironnementPorteMonnaie(
+            this,
+            FauxModèlePortefeuille(créerPorteMonnaie().copy(solde = 0.0))
+        )
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+        environnement.présentateur.traiterTransfert()
+
+        assertEquals(listOf(false), environnement.vue.étatsTransfertPossible)
+        assertTrue(environnement.vue.confirmationsDemandées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que Transférer demande de confirmer le montant disponible. */
+    @Test
+    fun `étant donné un solde positif lorsque l'on touche Transférer alors la vue demande de confirmer ce montant`() = runTest {
+        val environnement = EnvironnementPorteMonnaie(this, FauxModèlePortefeuille(créerPorteMonnaie()))
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+        environnement.présentateur.traiterTransfert()
+
+        assertEquals(listOf(48.0), environnement.vue.confirmationsDemandées)
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie qu'un transfert confirmé affiche le message, remet le solde à zéro et ajoute le transfert en tête. */
+    @Test
+    fun `étant donné une confirmation lorsque le transfert est effectué alors le solde est à zéro et le transfert est en tête de l'historique`() = runTest {
+        val modèle = FauxModèlePortefeuille(créerPorteMonnaie())
+        val environnement = EnvironnementPorteMonnaie(this, modèle)
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+        environnement.présentateur.traiterTransfert()
+        environnement.présentateur.traiterConfirmationTransfert()
+        advanceUntilIdle()
+
+        assertEquals(1, modèle.nombreTransferts)
+        assertEquals(1, environnement.vue.nombreTransfertsEffectués)
+        assertEquals(0.0 to 19.0, environnement.vue.montantsAffichés.last())
+        assertEquals(
+            MouvementAffichage(titre = "", date = "2026-11-27", montantSigné = -48.0, estTransfert = true),
+            environnement.vue.mouvementsAffichés.last().first()
+        )
+        assertEquals(false, environnement.vue.étatsTransfertPossible.last())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que l'annulation ne transfère rien. */
+    @Test
+    fun `étant donné la confirmation affichée lorsque l'on annule alors rien n'est transféré`() = runTest {
+        val modèle = FauxModèlePortefeuille(créerPorteMonnaie())
+        val environnement = EnvironnementPorteMonnaie(this, modèle)
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+        environnement.présentateur.traiterTransfert()
+        environnement.présentateur.traiterAnnulationTransfert()
+        advanceUntilIdle()
+
+        assertEquals(0, modèle.nombreTransferts)
+        assertEquals(0, environnement.vue.nombreTransfertsEffectués)
+        assertEquals(listOf(48.0 to 19.0), environnement.vue.montantsAffichés)
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie qu'un transfert en erreur affiche le message d'erreur sans message de réussite. */
+    @Test
+    fun `étant donné une erreur du modèle lorsque le transfert est confirmé alors la vue affiche l'erreur de transfert`() = runTest {
+        val environnement = EnvironnementPorteMonnaie(
+            this,
+            FauxModèlePortefeuille(créerPorteMonnaie(), transfertEnÉchec = true)
+        )
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+        environnement.présentateur.traiterConfirmationTransfert()
+        advanceUntilIdle()
+
+        assertEquals(1, environnement.vue.nombreErreursTransfert)
+        assertEquals(0, environnement.vue.nombreTransfertsEffectués)
+        environnement.présentateur.détacherVue()
+    }
 }
 
 /**
@@ -173,7 +276,11 @@ class FausseVuePorteMonnaie : ContratPorteMonnaie.Vue {
     val mouvementsAffichés = mutableListOf<List<MouvementAffichage>>()
     val étatsAucunMouvement = mutableListOf<Boolean>()
     val étatsExplication = mutableListOf<Boolean>()
+    val étatsTransfertPossible = mutableListOf<Boolean>()
+    val confirmationsDemandées = mutableListOf<Double>()
     var nombreErreurs = 0
+    var nombreTransfertsEffectués = 0
+    var nombreErreursTransfert = 0
     var nombreOuverturesCatalogue = 0
     var nombreFermetures = 0
 
@@ -202,6 +309,26 @@ class FausseVuePorteMonnaie : ContratPorteMonnaie.Vue {
         nombreErreurs += 1
     }
 
+    /** Retient si le bouton Transférer est actif. */
+    public override fun afficherTransfertPossible(possible: Boolean) {
+        étatsTransfertPossible.add(possible)
+    }
+
+    /** Retient le montant dont la confirmation est demandée. */
+    public override fun afficherConfirmationTransfert(montant: Double) {
+        confirmationsDemandées.add(montant)
+    }
+
+    /** Compte les messages de transfert effectué. */
+    public override fun afficherTransfertEffectué() {
+        nombreTransfertsEffectués += 1
+    }
+
+    /** Compte les messages d'erreur de transfert. */
+    public override fun afficherErreurTransfert() {
+        nombreErreursTransfert += 1
+    }
+
     /** Compte les ouvertures du catalogue. */
     public override fun ouvrirCatalogue() {
         nombreOuverturesCatalogue += 1
@@ -215,13 +342,15 @@ class FausseVuePorteMonnaie : ContratPorteMonnaie.Vue {
 
 /**
  * Faux modèle du portefeuille qui retourne le porte-monnaie prévu, ou une erreur,
- * et retient le répartiteur utilisé.
+ * retient le répartiteur utilisé et simule le transfert du solde.
  */
 class FauxModèlePortefeuille(
-    private val porteMonnaie: PorteMonnaie,
-    private val enÉchec: Boolean = false
+    private var porteMonnaie: PorteMonnaie,
+    private val enÉchec: Boolean = false,
+    private val transfertEnÉchec: Boolean = false
 ) : ModèlePortefeuille {
     val répartiteursUtilisés = mutableListOf<ContinuationInterceptor?>()
+    var nombreTransferts = 0
 
     /** Retient le répartiteur, puis retourne le porte-monnaie prévu ou lance une erreur. */
     public override suspend fun obtenirPorteMonnaie(): PorteMonnaie {
@@ -232,7 +361,29 @@ class FauxModèlePortefeuille(
         return porteMonnaie
     }
 
-    /** Retourne le montant positif pour une vente et négatif pour un achat. */
+    /** Retourne le montant positif pour une vente et négatif pour un achat ou un transfert. */
     public override fun montantSigné(mouvement: Mouvement): Double =
         if (mouvement.type == TypeMouvement.VENTE) mouvement.montant else -mouvement.montant
+
+    /** Met le solde à zéro et ajoute le transfert en tête, refuse un solde nul, ou lance une erreur. */
+    public override suspend fun transférerSolde(): RésultatTransfert {
+        nombreTransferts += 1
+        if (transfertEnÉchec) {
+            throw IllegalStateException()
+        }
+        if (porteMonnaie.solde <= 0.0) {
+            return RésultatTransfert.SOLDE_VIDE
+        }
+        val transfert = Mouvement(
+            titre = "",
+            montant = porteMonnaie.solde,
+            date = "2026-11-27",
+            type = TypeMouvement.TRANSFERT
+        )
+        porteMonnaie = porteMonnaie.copy(
+            solde = 0.0,
+            mouvements = listOf(transfert) + porteMonnaie.mouvements
+        )
+        return RésultatTransfert.EFFECTUÉ
+    }
 }

@@ -45,13 +45,47 @@ class ModèlePortefeuilleTests {
         assertEquals(20.0, porteMonnaie.montantEnAttente, 0.0)
     }
 
-    /** Vérifie qu'une vente est positive et qu'un achat est négatif. */
+    /** Vérifie qu'une vente est positive, et qu'un achat et un transfert sont négatifs. */
     @Test
-    public fun `étant donné une vente et un achat lorsqu'on calcule leur montant signé alors la vente est positive et l'achat négatif`() {
+    public fun `étant donné une vente, un achat et un transfert lorsqu'on calcule leur montant signé alors seule la vente est positive`() {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
         val modèle = ModèlePortefeuilleStandard(sourceDonnées)
 
         assertEquals(10.0, modèle.montantSigné(créerMouvement("Vente", "2026-11-21", TypeMouvement.VENTE)), 0.0)
         assertEquals(-10.0, modèle.montantSigné(créerMouvement("Achat", "2026-11-12", TypeMouvement.ACHAT)), 0.0)
+        assertEquals(-10.0, modèle.montantSigné(créerMouvement("", "2026-11-27", TypeMouvement.TRANSFERT)), 0.0)
+    }
+
+
+    /** Vérifie que le transfert enregistre un mouvement du montant disponible, daté d'aujourd'hui. */
+    @Test
+    public fun `étant donné un solde positif lorsqu'on transfère le solde alors un transfert de ce montant est enregistré`() = runTest {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        Mockito.`when`(sourceDonnées.obtenirPortefeuille()).thenReturn(Portefeuille(48.004, 19.0))
+
+        val modèle = ModèlePortefeuilleStandard(sourceDonnées) { "2026-11-27" }
+
+        val résultat = modèle.transférerSolde()
+
+        assertEquals(RésultatTransfert.EFFECTUÉ, résultat)
+        Mockito.verify(sourceDonnées).enregistrerTransfert(
+            Mouvement(titre = "", montant = 48.0, date = "2026-11-27", type = TypeMouvement.TRANSFERT)
+        )
+    }
+
+    /** Vérifie qu'un solde nul est refusé et que rien n'est enregistré. */
+    @Test
+    public fun `étant donné un solde nul lorsqu'on transfère le solde alors le transfert est refusé et rien n'est enregistré`() = runTest {
+        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        Mockito.`when`(sourceDonnées.obtenirPortefeuille()).thenReturn(Portefeuille(0.0, 19.0))
+
+        val modèle = ModèlePortefeuilleStandard(sourceDonnées) { "2026-11-27" }
+
+        val résultat = modèle.transférerSolde()
+
+        assertEquals(RésultatTransfert.SOLDE_VIDE, résultat)
+        Mockito.verify(sourceDonnées, Mockito.never()).enregistrerTransfert(
+            Mouvement(titre = "", montant = 0.0, date = "2026-11-27", type = TypeMouvement.TRANSFERT)
+        )
     }
 }

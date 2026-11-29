@@ -9,6 +9,7 @@ import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentPorteMonnaieBinding
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import java.text.NumberFormat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
  * Écran Mon porte-monnaie : affiche ce que le Présentateur demande et lui transmet les choix de l'utilisateur.
@@ -40,6 +41,7 @@ class FragmentPorteMonnaie : Fragment(R.layout.fragment_porte_monnaie), ContratP
             présentateurCréé.traiterSélectionInformationEnAttente()
         }
         liaisonCréée.boutonAcheter.setOnClickListener { présentateurCréé.traiterAchat() }
+        liaisonCréée.boutonTransferer.setOnClickListener { présentateurCréé.traiterTransfert() }
 
         présentateurCréé.traiterDémarrage()
     }
@@ -49,17 +51,22 @@ class FragmentPorteMonnaie : Fragment(R.layout.fragment_porte_monnaie), ContratP
      */
     public override fun afficherMontants(solde: Double, montantEnAttente: Double) {
         val liaisonActuelle = liaison ?: return
+
+        liaisonActuelle.texteErreurPorteMonnaie.visibility = View.GONE
+        liaisonActuelle.contenuPorteMonnaie.visibility = View.VISIBLE
+        liaisonActuelle.soldePorteMonnaie.text = formaterMontant(solde)
+        liaisonActuelle.montantEnAttentePorteMonnaie.text = formaterMontant(montantEnAttente)
+    }
+
+    /**
+     * Retourne un montant au format de la langue du téléphone, par exemple « 48,00 $ ».
+     */
+    public fun formaterMontant(montant: Double): String {
         val formatNombre = NumberFormat.getNumberInstance(resources.configuration.locales[0]).apply {
             minimumFractionDigits = 2
             maximumFractionDigits = 2
         }
-
-        liaisonActuelle.texteErreurPorteMonnaie.visibility = View.GONE
-        liaisonActuelle.contenuPorteMonnaie.visibility = View.VISIBLE
-        liaisonActuelle.soldePorteMonnaie.text =
-            getString(R.string.porte_monnaie_montant, formatNombre.format(solde))
-        liaisonActuelle.montantEnAttentePorteMonnaie.text =
-            getString(R.string.porte_monnaie_montant, formatNombre.format(montantEnAttente))
+        return getString(R.string.porte_monnaie_montant, formatNombre.format(montant))
     }
 
     /**
@@ -92,6 +99,49 @@ class FragmentPorteMonnaie : Fragment(R.layout.fragment_porte_monnaie), ContratP
         liaison?.apply {
             contenuPorteMonnaie.visibility = View.GONE
             texteErreurPorteMonnaie.visibility = View.VISIBLE
+        }
+    }
+
+    /**
+     * Active ou désactive le bouton Transférer.
+     */
+    public override fun afficherTransfertPossible(possible: Boolean) {
+        liaison?.boutonTransferer?.isEnabled = possible
+    }
+
+    /**
+     * Demande de confirmer le transfert de ce montant, et transmet la réponse au Présentateur.
+     */
+    public override fun afficherConfirmationTransfert(montant: Double) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.porte_monnaie_confirmation_titre)
+            .setMessage(getString(R.string.porte_monnaie_confirmation_message, formaterMontant(montant)))
+            .setPositiveButton(R.string.porte_monnaie_transferer) { _, _ ->
+                présentateur?.traiterConfirmationTransfert()
+            }
+            .setNegativeButton(R.string.porte_monnaie_annuler) { _, _ ->
+                présentateur?.traiterAnnulationTransfert()
+            }
+            .show()
+    }
+
+    /**
+     * Affiche dans la carte que le transfert est effectué.
+     */
+    public override fun afficherTransfertEffectué() {
+        liaison?.messageTransfert?.apply {
+            text = getString(R.string.porte_monnaie_transfert_effectue)
+            visibility = View.VISIBLE
+        }
+    }
+
+    /**
+     * Affiche dans la carte que le transfert n'a pas pu être fait.
+     */
+    public override fun afficherErreurTransfert() {
+        liaison?.messageTransfert?.apply {
+            text = getString(R.string.porte_monnaie_erreur_transfert)
+            visibility = View.VISIBLE
         }
     }
 

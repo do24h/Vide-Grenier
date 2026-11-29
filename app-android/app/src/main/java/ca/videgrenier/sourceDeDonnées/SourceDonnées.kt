@@ -5,6 +5,7 @@ import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.Utilisateur
 import ca.videgrenier.domaine.entité.Mouvement
+import ca.videgrenier.domaine.entité.Annonce
 
 /**
  * Source des données de l'application : articles, favoris, panier et publication.
@@ -43,6 +44,9 @@ interface SourceDonnées {
      */
     suspend fun obtenirUtilisateurConnecté(): Utilisateur
 
+    /** Active ou désactive le mode vacances de l'utilisateur connecté. */
+    suspend fun modifierModeVacances(estActivé: Boolean)
+
     /** Retourne le portefeuille de l'utilisateur connecté (GET /utilisateurs/{utilisateurId}/portefeuille). */
     suspend fun obtenirPortefeuille(): Portefeuille
     /** Retourne les ventes et les achats de l'utilisateur connecté. */
@@ -50,4 +54,10 @@ interface SourceDonnées {
 
     /** Retourne les mouvements du portefeuille de l'utilisateur connecté. */
     suspend fun listerMouvements(): List<Mouvement>
+
+    /** Enregistre un transfert : retire son montant du solde et l'ajoute en tête des mouvements. */
+    suspend fun enregistrerTransfert(mouvement: Mouvement)
+
+    /** Retourne les annonces de l'utilisateur connecté, actives et vendues, avec leurs favoris. */
+    suspend fun listerAnnonces(): List<Annonce>
 }
