@@ -25,7 +25,7 @@ class ModèlePanierStandard(
         sourceDonnées.listerPanier()
 
     /** Calcule le total des articles et de leurs frais de livraison. */
-    public override suspend fun calculerTotal(): Double =
+    public override suspend fun calculerTotal(): Long =
         sourceDonnées.listerPanier().sumOf { article ->
             article.prix + article.prixLivraison
         }

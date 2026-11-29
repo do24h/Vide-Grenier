@@ -2,6 +2,7 @@ package ca.videgrenier.sourceDeDonnées
 
 import ca.videgrenier.domaine.entité.Mouvement
 import ca.videgrenier.domaine.entité.TypeMouvement
+import org.json.JSONException
 import org.json.JSONObject
 
 object ConvertisseurMouvementJson {
@@ -10,7 +11,7 @@ object ConvertisseurMouvementJson {
     public fun convertirEnJson(mouvement: Mouvement): JSONObject {
         return JSONObject().apply {
             put("titre", mouvement.titre)
-            put("montant", mouvement.montant)
+            put("montantCents", mouvement.montant)
             put("date", mouvement.date)
             put("type", mouvement.type.name)
         }
@@ -20,7 +21,8 @@ object ConvertisseurMouvementJson {
     public fun convertirEnMouvement(objetJson: JSONObject): Mouvement {
         return Mouvement(
             titre = objetJson.getString("titre"),
-            montant = objetJson.getDouble("montant"),
+            montant = MontantsJson.lireCents(objetJson, "montantCents", "montant")
+                ?: throw JSONException("Montant manquant"),
             date = objetJson.getString("date"),
             type = ConvertisseurArticleJson.lireValeur<TypeMouvement>(objetJson.getString("type"))
         )

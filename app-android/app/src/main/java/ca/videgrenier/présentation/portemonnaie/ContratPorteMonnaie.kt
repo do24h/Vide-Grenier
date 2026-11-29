@@ -7,7 +7,7 @@ package ca.videgrenier.présentation.portemonnaie
 data class MouvementAffichage(
     val titre: String,
     val date: String,
-    val montantSigné: Double,
+    val montantSigné: Long,
     val estTransfert: Boolean = false
 )
 
@@ -19,7 +19,7 @@ interface ContratPorteMonnaie {
     interface Vue {
 
         /** Affiche le montant disponible et le montant en attente. */
-        fun afficherMontants(solde: Double, montantEnAttente: Double)
+        fun afficherMontants(solde: Long, montantEnAttente: Long)
 
         /** Affiche l'historique des mouvements, du plus récent au plus ancien. */
         fun afficherMouvements(mouvements: List<MouvementAffichage>)
@@ -37,7 +37,7 @@ interface ContratPorteMonnaie {
         fun afficherTransfertPossible(possible: Boolean)
 
         /** Demande à l'utilisateur de confirmer le transfert de ce montant. */
-        fun afficherConfirmationTransfert(montant: Double)
+        fun afficherConfirmationTransfert(montant: Long)
 
         /** Affiche dans l'écran que le transfert est effectué. */
         fun afficherTransfertEffectué()

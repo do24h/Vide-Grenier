@@ -1,10 +1,10 @@
 package ca.videgrenier.présentation.favoris
 data class ArticleFavoriAffichage(
     val titre: String,
-    val prix: Double,
+    val prix: Long,
     val taille: String,
     val quartier: String,
-    val prixPrécédent: Double?,
+    val prixPrécédent: Long?,
     val baisseDePrix: Boolean,
     val photoUri: String? = null
 )

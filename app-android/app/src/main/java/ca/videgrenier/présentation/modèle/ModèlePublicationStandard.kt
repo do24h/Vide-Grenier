@@ -7,6 +7,7 @@ import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
+import java.math.BigDecimal
 
 class ModèlePublicationStandard(
     private val sourceDonnées: SourceDonnées,
@@ -134,9 +135,9 @@ class ModèlePublicationStandard(
             erreurs["description"] = "publication_erreur_description"
         }
 
-        val prixNumérique = prix.trim().replace(',', '.').toDoubleOrNull()
+        val prixEnCents = convertirEnCents(prix)
 
-        if (prixNumérique == null || !prixNumérique.isFinite() || prixNumérique <= 0) {
+        if (prixEnCents == null || prixEnCents <= 0) {
             erreurs["prix"] = "publication_erreur_prix"
         }
 
@@ -194,13 +195,11 @@ class ModèlePublicationStandard(
             validerPublication(titre, description, prix, marque).isEmpty()
         )
 
-        val prixNumérique = prix.trim()
-            .replace(',', '.')
-            .toDouble()
+        val prixEnCents = requireNotNull(convertirEnCents(prix))
 
         val article = Article(
             titre = titre.trim(),
-            prix = prixNumérique,
+            prix = prixEnCents,
             taille = taille,
             catégorie = catégorie,
             état = état,
@@ -211,7 +210,7 @@ class ModèlePublicationStandard(
             quartier = "Rosemont · La Petite-Patrie",
             largeurCm = 45,
             longueurCm = 60,
-            prixLivraison = 5.0,
+            prixLivraison = 500,
             photoUri = photosSélectionnées.firstOrNull(),
             photosUri = photosSélectionnées.toList()
         )
@@ -220,4 +219,18 @@ class ModèlePublicationStandard(
 
         viderBrouillon()
     }
+
+    /**
+     * Convertit le prix saisi en cents : « 12 » donne 1200, « 12,5 » et « 12.50 » donnent 1250.
+     * Retourne null si le texte n'est pas un prix valide (lettres, plus de 2 décimales…).
+     */
+    private fun convertirEnCents(prix: String): Long? =
+        try {
+            val montant = BigDecimal(prix.trim().replace(',', '.'))
+            if (montant.scale() > 2) null else montant.movePointRight(2).longValueExact()
+        } catch (exception: NumberFormatException) {
+            null
+        } catch (exception: ArithmeticException) {
+            null
+        }
 }

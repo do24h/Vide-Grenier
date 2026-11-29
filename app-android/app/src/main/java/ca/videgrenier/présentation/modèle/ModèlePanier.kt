@@ -17,5 +17,5 @@ interface ModèlePanier {
     suspend fun listerPanier(): List<Article>
 
     /** Calcule le total des articles et de leurs frais de livraison. */
-    suspend fun calculerTotal(): Double
+    suspend fun calculerTotal(): Long
 }

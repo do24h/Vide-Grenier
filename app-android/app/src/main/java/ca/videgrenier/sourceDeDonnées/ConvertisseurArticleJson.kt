@@ -7,6 +7,7 @@ import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
+import org.json.JSONException
 
 object ConvertisseurArticleJson {
 
@@ -15,7 +16,7 @@ object ConvertisseurArticleJson {
         return JSONObject().apply {
             put("identifiant", clé)
             put("titre", article.titre)
-            put("prix", article.prix)
+            put("prixCents", article.prix)
             put("taille", article.taille.name)
             put("categorie", article.catégorie.name)
             put("etat", article.état.name)
@@ -26,9 +27,9 @@ object ConvertisseurArticleJson {
             put("quartier", article.quartier)
             put("largeurCm", article.largeurCm)
             put("longueurCm", article.longueurCm)
-            put("prixLivraison", article.prixLivraison)
+            put("prixLivraisonCents", article.prixLivraison)
             put(
-                "prixPrecedent",
+                "prixPrecedentCents",
                 article.prixPrécédent ?: JSONObject.NULL
             )
             put("courrielVendeur", article.courrielVendeur)
@@ -53,7 +54,8 @@ object ConvertisseurArticleJson {
 
         return Article(
             titre = objetJson.getString("titre"),
-            prix = objetJson.getDouble("prix"),
+            prix = MontantsJson.lireCents(objetJson, "prixCents", "prix")
+                ?: throw JSONException("Prix manquant"),
             taille = lireValeur<Taille>(objetJson.getString("taille")),
             catégorie = lireValeur<Catégorie>(objetJson.getString("categorie")),
             état = lireValeur<État>(objetJson.getString("etat")),
@@ -64,12 +66,9 @@ object ConvertisseurArticleJson {
             quartier = objetJson.getString("quartier"),
             largeurCm = objetJson.getInt("largeurCm"),
             longueurCm = objetJson.getInt("longueurCm"),
-            prixLivraison = objetJson.getDouble("prixLivraison"),
-            prixPrécédent = if (objetJson.isNull("prixPrecedent")) {
-                null
-            } else {
-                objetJson.getDouble("prixPrecedent")
-            },
+            prixLivraison = MontantsJson.lireCents(objetJson, "prixLivraisonCents", "prixLivraison")
+                ?: throw JSONException("Prix de livraison manquant"),
+            prixPrécédent = MontantsJson.lireCents(objetJson, "prixPrecedentCents", "prixPrecedent"),
             courrielVendeur = objetJson.getString("courrielVendeur"),
             photoUri = if (objetJson.isNull("photoUri")) {
                 null

@@ -22,7 +22,7 @@ class PrésentateurPorteMonnaie(
 
     private var explicationVisible = false
 
-    private var soldeAffiché = 0.0
+    private var soldeAffiché = 0L
 
     /** Charge le porte-monnaie au démarrage de l'écran. */
     public override fun traiterDémarrage() {
@@ -37,7 +37,7 @@ class PrésentateurPorteMonnaie(
 
     /** Demande à la vue de confirmer le transfert du solde affiché, s'il est positif. */
     public override fun traiterTransfert() {
-        if (soldeAffiché <= 0.0) {
+        if (soldeAffiché <= 0L) {
             return
         }
         vue?.afficherConfirmationTransfert(soldeAffiché)
@@ -98,7 +98,7 @@ class PrésentateurPorteMonnaie(
                 vue?.afficherMontants(porteMonnaie.solde, porteMonnaie.montantEnAttente)
                 vue?.afficherMouvements(mouvements)
                 vue?.afficherAucunMouvement(mouvements.isEmpty())
-                vue?.afficherTransfertPossible(porteMonnaie.solde > 0.0)
+                vue?.afficherTransfertPossible(porteMonnaie.solde > 0L)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {

@@ -8,7 +8,7 @@ package ca.videgrenier.domaine.entité
  */
 data class Mouvement(
     val titre: String,
-    val montant: Double,
+    val montant: Long,
     val date: String,
     val type: TypeMouvement
 ) {

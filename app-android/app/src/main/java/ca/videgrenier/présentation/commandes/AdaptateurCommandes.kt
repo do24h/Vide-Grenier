@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
+import ca.videgrenier.présentation.FormateurMontant
 import ca.videgrenier.databinding.ElementCommandeBinding
 import ca.videgrenier.domaine.entité.EntitéCommande
 import ca.videgrenier.domaine.entité.ÉtatCommande
@@ -15,7 +16,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.NumberFormat
 
 class AdaptateurCommandes(private val portée: CoroutineScope) : RecyclerView.Adapter<AdaptateurCommandes.SupportCommande>() {
     private var commandes = emptyList<EntitéCommande>()
@@ -39,11 +39,8 @@ class AdaptateurCommandes(private val portée: CoroutineScope) : RecyclerView.Ad
         val liaison = support.liaison
         val contexte = liaison.root.context
         liaison.titreCommande.text = commande.article.titre
-        val formatNombre = NumberFormat.getNumberInstance(contexte.resources.configuration.locales[0]).apply {
-            minimumFractionDigits = 2
-            maximumFractionDigits = 2
-        }
-        liaison.prixCommande.text = contexte.getString(R.string.format_prix_article, formatNombre.format(commande.prix))
+        val langue = contexte.resources.configuration.locales[0]
+        liaison.prixCommande.text = contexte.getString(R.string.format_prix_article, FormateurMontant.formater(commande.prix, langue))
         liaison.etatCommande.setText(when (commande.état) {
             ÉtatCommande.EN_COURS -> R.string.commandes_etat_en_cours
             ÉtatCommande.ANNULÉE -> R.string.commandes_etat_annulee

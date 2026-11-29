@@ -13,9 +13,9 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ca.videgrenier.R
+import ca.videgrenier.présentation.FormateurMontant
 import ca.videgrenier.databinding.ElementFavoriBinding
 import ca.videgrenier.databinding.FragmentFavorisBinding
-import java.text.NumberFormat
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
 class FragmentFavoris :
@@ -173,12 +173,7 @@ class FragmentFavoris :
                 }
             }
 
-            val formatNombre = NumberFormat.getNumberInstance(
-                contexte.resources.configuration.locales[0]
-            ).apply {
-                minimumFractionDigits = 2
-                maximumFractionDigits = 2
-            }
+            val langue = contexte.resources.configuration.locales[0]
 
             liaisonCarte.titreArticle.text = article.titre
 
@@ -191,7 +186,7 @@ class FragmentFavoris :
 
             liaisonCarte.prixArticle.text = contexte.getString(
                 R.string.format_prix_article,
-                formatNombre.format(article.prix)
+                FormateurMontant.formater(article.prix, langue)
             )
 
             liaisonCarte.baissePrixArticle.visibility =
