@@ -4,4 +4,12 @@
     <string name="carte_erreur_expiration">Fecha no válida (formato MM/AA).</string>
     <string name="carte_erreur_expiree">Esta tarjeta ha caducado.</string>
     <string name="carte_erreur_cvc">CVC no válido (3 o 4 dígitos).</string>
+    <string name="carte_titre">Tarjeta bancaria</string>
+    <string name="carte_retour">Volver</string>
+    <string name="carte_mention_simule">Pago simulado: no se cobra ninguna cantidad.</string>
+    <string name="carte_numero">Número de tarjeta</string>
+    <string name="carte_expiration">Caducidad (MM/AA)</string>
+    <string name="carte_cvc">CVC</string>
+    <string name="carte_payer">Pagar</string>
+    <string name="carte_acceptee">Pago aceptado con la tarjeta que termina en %1$s (simulado).</string>
 </resources>

@@ -4,4 +4,12 @@
     <string name="carte_erreur_expiration">Invalid date (MM/YY format).</string>
     <string name="carte_erreur_expiree">This card has expired.</string>
     <string name="carte_erreur_cvc">Invalid CVC (3 or 4 digits).</string>
+    <string name="carte_titre">Bank card</string>
+    <string name="carte_retour">Back</string>
+    <string name="carte_mention_simule">Simulated payment: no money is charged.</string>
+    <string name="carte_numero">Card number</string>
+    <string name="carte_expiration">Expiry (MM/YY)</string>
+    <string name="carte_cvc">CVC</string>
+    <string name="carte_payer">Pay</string>
+    <string name="carte_acceptee">Payment accepted with the card ending in %1$s (simulated).</string>
 </resources>
