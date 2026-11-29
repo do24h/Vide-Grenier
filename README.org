@@ -59,6 +59,31 @@ git clone https://git.dti.crosemont.quebec/2124464/vide-grenier-app.git
 2. Attendre la fin de la synchronisation Gradle.
 3. Lancer l'application sur l'émulateur ou l'appareil.
 
+** Lancer l'API pour tester l'application
+
+L'application lit ses données dans l'API Vide Grenier (dépôt =api_vide_grenier=), qui tourne dans Docker sur votre ordinateur.
+
+#+begin_src bash
+cd api_vide_grenier
+git fetch --tags
+git checkout sprint4-android
+cd API
+docker compose up
+#+end_src
+
+- L'API répond sur =http://localhost:8080= ; depuis l'émulateur, la même adresse s'écrit =http://10.0.2.2:8080= (=BuildConfig.URL_API=).
+- Le HTTP non chiffré n'est permis que vers =10.0.2.2= (voir =res/xml/network_security_config.xml=).
+- Si l'API est arrêtée, l'application affiche « Impossible de joindre le serveur ».
+
+*Après un changement de la base de données dans l'API* (nouvelle colonne, nouvelles données de départ), il faut recréer la base, car ses scripts ne s'exécutent qu'à la première création du volume :
+
+#+begin_src bash
+docker compose down -v
+docker compose up --build
+#+end_src
+
+*Sur un vrai téléphone* plutôt que l'émulateur : remplacer =10.0.2.2= par l'adresse IP de l'ordinateur sur le Wi-Fi (ex. =192.168.1.25=), dans =URL_API= (=app/build.gradle.kts=) et dans =network_security_config.xml=. Le téléphone et l'ordinateur doivent être sur le même réseau.
+
 * Architecture
 
 L'application suit le patron *MVP* (Modèle, Vue, Présentateur) :
