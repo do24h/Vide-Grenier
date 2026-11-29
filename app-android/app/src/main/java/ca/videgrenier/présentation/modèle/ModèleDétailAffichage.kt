@@ -1,4 +1,4 @@
-package ca.videgrenier.`présentation`.`détails`
+package ca.videgrenier.présentation.modèle
 
 /**
  * Informations formatées que l'écran de détail affiche pour un article.
@@ -14,5 +14,7 @@ data class `ModèleDétailAffichage`(
     val estFavori: Boolean,
     val libelléFavori: String,
     val photoUri: String? = null,
-    val estDansPanier: Boolean = false
+    val estDansPanier: Boolean = false,
+    val ancienPrix: String? = null,
+    val photosUri: List<String> = emptyList()
 )

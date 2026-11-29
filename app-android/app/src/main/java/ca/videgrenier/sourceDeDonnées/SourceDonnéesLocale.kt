@@ -2,6 +2,7 @@ package ca.videgrenier.sourceDeDonnées
 
 import android.content.Context
 import android.util.AtomicFile
+import ca.videgrenier.domaine.entité.EntitéCommande
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.Utilisateur
@@ -13,6 +14,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileNotFoundException
+import ca.videgrenier.domaine.entité.Mouvement
 
 /**
  * Source enregistrée dans un fichier JSON local.
@@ -30,6 +32,8 @@ class SourceDonnéesLocale(
     )
 
     private val soldeInitial = 48.0
+
+    private val montantEnAttenteInitial = 19.0
 
     /** Lit les données enregistrées ou initialise le catalogue. */
     public fun lireDonnées(): JSONObject {
@@ -274,7 +278,17 @@ class SourceDonnéesLocale(
     public override suspend fun obtenirPortefeuille(): Portefeuille = withContext(Dispatchers.IO) {
         verrou.withLock {
             val données = lireDonnées()
-            Portefeuille(solde = données.optDouble("solde", soldeInitial))
+            Portefeuille(
+                solde = données.optDouble("solde", soldeInitial),
+                montantEnAttente = données.optDouble("montantEnAttente", montantEnAttenteInitial)
+            )
         }
     }
+
+    /** Retourne une liste vide tant que les commandes du paiement ne sont pas raccordées. */
+    public override suspend fun listerCommandes(): List<EntitéCommande> = emptyList()
+
+    /** Retourne les mouvements du portefeuille de démonstration, en attendant l'API. */
+    public override suspend fun listerMouvements(): List<Mouvement> =
+        créerMouvementsFictifs()
 }

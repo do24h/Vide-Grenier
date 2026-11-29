@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="commandes_titre">Mes ventes et achats</string>
+    <string name="commandes_ventes">Ventes</string>
+    <string name="commandes_achats">Achats</string>
+    <string name="commandes_toutes">Toutes</string>
+    <string name="commandes_en_cours">En cours</string>
+    <string name="commandes_annulees">Annulées</string>
+    <string name="commandes_finalisees">Finalisées</string>
+    <string name="commandes_etat_en_cours">En cours</string>
+    <string name="commandes_etat_annulee">Annulée</string>
+    <string name="commandes_etat_finalisee">Finalisée</string>
+    <string name="commandes_vide">Aucune commande pour cette sélection.</string>
+    <string name="commandes_erreur">Impossible de charger les commandes. Réessaie plus tard.</string>
+    <string name="commandes_description_photo">Photo de %1$s</string>
+    <string name="commandes_retour">Retour</string>
+</resources>

@@ -52,7 +52,8 @@ class MainActivity : AppCompatActivity() {
             when (menuItem.itemId) {
                 R.id.catalogFragment,
                 R.id.favorites,
-                R.id.publishFragment -> {
+                R.id.publishFragment,
+                R.id.panierFragment -> {
                     ouvrirDestination(navController, menuItem.itemId)
                     true
                 }
@@ -65,7 +66,8 @@ class MainActivity : AppCompatActivity() {
             when (menuItem.itemId) {
                 R.id.catalogFragment,
                 R.id.favorites,
-                R.id.publishFragment -> {
+                R.id.publishFragment,
+                R.id.panierFragment -> {
                     ouvrirDestination(navController, menuItem.itemId)
                 }
             }
@@ -73,11 +75,13 @@ class MainActivity : AppCompatActivity() {
 
         navController.addOnDestinationChangedListener { _, destination, arguments ->
             val selectedDestinationId = when (destination.id) {
+                R.id.rechercheFragment -> R.id.catalogFragment
+
                 R.id.detailFragment -> {
-                    if (arguments?.getString("origin") == "favorites") {
-                        R.id.favorites
-                    } else {
-                        R.id.catalogFragment
+                    when (arguments?.getString("origin")) {
+                        "favorites" -> R.id.favorites
+                        "panier" -> R.id.panierFragment
+                        else -> R.id.catalogFragment
                     }
                 }
 
@@ -97,7 +101,9 @@ class MainActivity : AppCompatActivity() {
             R.id.listeArticles,
             R.id.liste_favoris,
             R.id.defilement_publication,
-            R.id.defilement_detail
+            R.id.defilement_detail,
+            R.id.contenu_panier,
+            R.id.contenu_commandes
         )
 
         liaison.root.viewTreeObserver.addOnGlobalLayoutListener {

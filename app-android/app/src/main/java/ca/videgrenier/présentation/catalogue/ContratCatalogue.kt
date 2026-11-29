@@ -34,6 +34,11 @@ interface ContratCatalogue {
         fun ouvrirProfil()
 
         /**
+         * Ouvre l'écran de recherche.
+         */
+        fun ouvrirRecherche()
+
+        /**
          * Propose les valeurs d'un critère, chacune avec son nombre d'articles.
          */
         fun afficherValeursFiltre(valeurs: List<ValeurFiltre>)
@@ -95,6 +100,11 @@ interface ContratCatalogue {
          * Réagit au toucher de l'icône du profil.
          */
         fun traiterSélectionProfil()
+
+        /**
+         * Réagit au toucher de la loupe de recherche.
+         */
+        fun traiterSélectionRecherche()
 
         /**
          * Réagit au toucher du cœur de l'article affiché à cette position.

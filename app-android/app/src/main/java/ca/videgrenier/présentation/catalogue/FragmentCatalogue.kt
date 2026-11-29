@@ -38,7 +38,7 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
         val présentateurCréé = FabriqueDépendances.créerPrésentateurCatalogue(this)
 
         val adaptateurCréé = AdaptateurCatalogue(présentateurCréé)
-        val nombreColonnes = 2
+        val nombreColonnes = resources.getInteger(R.integer.colonnes_catalogue)
 
         liaison = liaisonCréée
         présentateur = présentateurCréé
@@ -48,6 +48,7 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
         liaisonCréée.listeArticles.adapter = adaptateurCréé
         liaisonCréée.boutonTri.setOnClickListener { ouvrirMenuClassement() }
         liaisonCréée.iconeProfil.setOnClickListener { présentateurCréé.traiterSélectionProfil() }
+        liaisonCréée.boutonRecherche.setOnClickListener { présentateurCréé.traiterSélectionRecherche() }
 
         présentateurCréé.traiterDémarrage()
     }
@@ -193,6 +194,13 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
      */
     public override fun ouvrirProfil() {
         findNavController().navigate(R.id.action_catalog_to_profil)
+    }
+
+    /**
+     * Navigue vers l'écran de recherche.
+     */
+    public override fun ouvrirRecherche() {
+        findNavController().navigate(R.id.action_catalog_to_recherche)
     }
 
     /**

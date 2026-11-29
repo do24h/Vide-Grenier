@@ -22,7 +22,7 @@
             android:layout_weight="1"
             android:text="@string/catalogue_titre"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="28sp" />
+            android:textSize="@dimen/taille_titre_application" />
 
         <ImageView
             android:id="@+id/iconeProfil"
@@ -35,31 +35,49 @@
             android:focusable="true"/>
     </LinearLayout>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/boutonTri"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-        android:layout_width="wrap_content"
-        android:layout_height="32dp"
-        android:layout_gravity="start"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="8dp"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:minHeight="0dp"
-        android:paddingHorizontal="12dp"
-        android:text="@string/catalogue_bouton_tri"
-        android:textAllCaps="false"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="12sp"
-        app:cornerRadius="16dp"
-        app:icon="@drawable/icone_filtre"
-        app:iconGravity="textEnd"
-        app:iconSize="16dp"
-        app:iconTint="?attr/colorOnSurface"
-        app:strokeColor="?attr/colorPrimary"
-        app:strokeWidth="1dp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/boutonTri"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="0dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/catalogue_bouton_tri"
+            android:textAllCaps="false"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="12sp"
+            app:cornerRadius="16dp"
+            app:icon="@drawable/icone_filtre"
+            app:iconGravity="textEnd"
+            app:iconSize="16dp"
+            app:iconTint="?attr/colorOnSurface"
+            app:strokeColor="?attr/colorPrimary"
+            app:strokeWidth="1dp" />
+
+        <ImageButton
+            android:id="@+id/boutonRecherche"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/recherche_description_loupe"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/icone_recherche"
+            app:tint="?attr/colorOnSurface" />
+
+    </LinearLayout>
 
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/groupeFiltresActifs"

@@ -10,7 +10,7 @@
     <LinearLayout
         android:id="@+id/entete_favoris"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="@dimen/hauteur_entete"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -20,7 +20,7 @@
             android:layout_weight="1"
             android:text="@string/app_name"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="28sp" />
+            android:textSize="@dimen/taille_titre_application" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:layout_width="40dp"
@@ -39,17 +39,17 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="@dimen/marge_haut_titre_page"
         android:text="@string/titre_favoris"
         android:textColor="?attr/colorOnSurface"
-        android:textSize="26sp"
+        android:textSize="@dimen/taille_titre_page"
         android:textStyle="bold"/>
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="@dimen/marge_bas_sous_titre"
         android:text="@string/sous_titre_favoris"
         android:textColor="?attr/colorOnSurface"
         android:textSize="16sp" />

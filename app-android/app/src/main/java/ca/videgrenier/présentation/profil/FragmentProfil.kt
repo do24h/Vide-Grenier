@@ -3,12 +3,14 @@ package ca.videgrenier.présentation.profil
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import androidx.navigation.fragment.findNavController
 import androidx.fragment.app.Fragment
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentProfilBinding
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import java.text.NumberFormat
+import androidx.navigation.fragment.findNavController
 
 /**
  * Écran Profil : affiche ce que le Présentateur demande et lui transmet les choix de l'utilisateur.
@@ -95,14 +97,18 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
     public override fun ouvrirMesAnnonces() = Unit
 
     /**
-     * Ouvrira l'écran Mon porte-monnaie ; la destination est ajoutée par la tâche de navigation.
+     * Ouvre l'écran Mon porte-monnaie.
      */
-    public override fun ouvrirPorteMonnaie() = Unit
+    public override fun ouvrirPorteMonnaie() {
+        findNavController().navigate(R.id.action_profil_to_porte_monnaie)
+    }
 
     /**
-     * Ouvrira l'écran Mes ventes et achats ; la destination est ajoutée par la tâche de navigation.
+     * Ouvre l'écran Mes ventes et achats depuis le profil.
      */
-    public override fun ouvrirVentesAchats() = Unit
+    public override fun ouvrirVentesAchats() {
+        findNavController().navigate(R.id.commandesFragment)
+    }
 
     /**
      * Ouvrira l'écran Mode vacances ; la destination est ajoutée par la tâche de navigation.
