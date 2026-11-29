@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="carte_erreur_numero">Numéro de carte invalide.</string>
+    <string name="carte_erreur_expiration">Date invalide (format MM/AA).</string>
+    <string name="carte_erreur_expiree">Cette carte est expirée.</string>
+    <string name="carte_erreur_cvc">CVC invalide (3 ou 4 chiffres).</string>
+    <string name="carte_titre">Carte bancaire</string>
+    <string name="carte_retour">Retour</string>
+    <string name="carte_mention_simule">Paiement simulé : aucune somme n\'est prélevée.</string>
+    <string name="carte_numero">Numéro de carte</string>
+    <string name="carte_expiration">Expiration (MM/AA)</string>
+    <string name="carte_cvc">CVC</string>
+    <string name="carte_payer">Payer</string>
+    <string name="carte_acceptee">Paiement accepté avec la carte se terminant par %1$s (simulé).</string>
+</resources>

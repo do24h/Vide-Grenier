@@ -48,11 +48,11 @@ import ca.videgrenier.présentation.recherche.ContratRecherche
 import ca.videgrenier.présentation.recherche.PrésentateurRecherche
 import ca.videgrenier.présentation.annonces.ContratAnnonces
 import ca.videgrenier.présentation.annonces.PrésentateurAnnonces
-
-
 import ca.videgrenier.présentation.modevacances.ContratModeVacances
 import ca.videgrenier.présentation.modevacances.PrésentateurModeVacances
 import ca.videgrenier.présentation.modèle.ModèleModeVacancesStandard
+import ca.videgrenier.présentation.carte.ContratCarte
+import ca.videgrenier.présentation.carte.PrésentateurCarte
 
 object FabriqueDépendances {
 
@@ -300,4 +300,9 @@ object FabriqueDépendances {
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
+
+
+    /** Crée le présentateur de la carte bancaire simulée. */
+    public fun créerPrésentateurCarte(vue: ContratCarte.Vue): ContratCarte.Présentateur =
+        PrésentateurCarte(vue = vue)
 }
