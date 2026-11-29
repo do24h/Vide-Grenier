@@ -3,11 +3,11 @@ package ca.videgrenier.présentation.modèle
 import ca.videgrenier.domaine.entité.Mouvement
 
 /**
- * Contenu du porte-monnaie : les montants arrondis au cent et les mouvements du plus récent au plus ancien.
+ * Contenu du porte-monnaie : les montants en cents et les mouvements du plus récent au plus ancien.
  */
 data class PorteMonnaie(
-    val solde: Double,
-    val montantEnAttente: Double,
+    val solde: Long,
+    val montantEnAttente: Long,
     val mouvements: List<Mouvement>
 )
 
@@ -28,7 +28,7 @@ interface ModèlePortefeuille {
     suspend fun obtenirPorteMonnaie(): PorteMonnaie
 
     /** Retourne le montant du mouvement avec son signe : positif pour une vente, négatif pour un achat. */
-    fun montantSigné(mouvement: Mouvement): Double
+    fun montantSigné(mouvement: Mouvement): Long
 
     /** Transfère tout le montant disponible vers le compte bancaire, ou refuse si le solde est nul. */
     suspend fun transférerSolde(): RésultatTransfert
