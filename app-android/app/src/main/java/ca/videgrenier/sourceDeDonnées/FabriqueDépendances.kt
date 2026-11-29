@@ -45,6 +45,10 @@ import ca.videgrenier.présentation.modèle.ModèleRechercheStandard
 import ca.videgrenier.présentation.recherche.ContratRecherche
 import ca.videgrenier.présentation.recherche.PrésentateurRecherche
 
+import ca.videgrenier.présentation.modevacances.ContratModeVacances
+import ca.videgrenier.présentation.modevacances.PrésentateurModeVacances
+import ca.videgrenier.présentation.modèle.ModèleModeVacancesStandard
+
 object FabriqueDépendances {
 
     private const val UTILISER_SOURCE_LOCALE = true
@@ -260,6 +264,14 @@ object FabriqueDépendances {
             vue = vue,
             modèlePanier = modèlePanier,
             modèleDétail = modèleDétail,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+    /** Crée le présentateur Mode vacances avec la source partagée et les répartiteurs adaptés. */
+    public fun créerPrésentateurModeVacances(vue: ContratModeVacances.Vue): ContratModeVacances.Présentateur =
+        PrésentateurModeVacances(
+            vue = vue,
+            modèle = ModèleModeVacancesStandard(sourceDonnées),
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )

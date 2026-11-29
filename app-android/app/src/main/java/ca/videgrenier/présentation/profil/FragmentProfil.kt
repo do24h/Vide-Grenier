@@ -10,7 +10,7 @@ import ca.videgrenier.databinding.FragmentProfilBinding
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import java.text.NumberFormat
-import androidx.navigation.fragment.findNavController
+
 
 /**
  * Écran Profil : affiche ce que le Présentateur demande et lui transmet les choix de l'utilisateur.
@@ -37,7 +37,7 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
         liaisonCreee.ligneVentesAchats.setOnClickListener { présentateurCréé.traiterSélectionVentesAchats() }
         liaisonCreee.ligneModeVacances.setOnClickListener { présentateurCréé.traiterSélectionModeVacances() }
 
-        présentateurCréé.traiterDémarrage()
+
     }
 
     /**
@@ -111,9 +111,11 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
     }
 
     /**
-     * Ouvrira l'écran Mode vacances ; la destination est ajoutée par la tâche de navigation.
+     * Ouvre le réglage du mode vacances.
      */
-    public override fun ouvrirModeVacances() = Unit
+    public override fun ouvrirModeVacances() {
+        findNavController().navigate(R.id.modeVacancesFragment)
+    }
 
     /**
      * Libère le Présentateur et la liaison avec la vue.
@@ -123,5 +125,10 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
         présentateur = null
         liaison = null
         super.onDestroyView()
+    }
+    /** Recharge le profil au retour du réglage Mode vacances. */
+    public override fun onResume() {
+        super.onResume()
+        présentateur?.traiterDémarrage()
     }
 }

@@ -96,4 +96,9 @@
         android:name="ca.videgrenier.présentation.commandes.FragmentCommandes"
         android:label="@string/commandes_titre" />
 
+    <fragment
+        android:id="@+id/modeVacancesFragment"
+        android:name="ca.videgrenier.présentation.modevacances.FragmentModeVacances"
+        android:label="@string/mode_vacances_titre" />
+
 </navigation>
