@@ -16,6 +16,7 @@ import ca.videgrenier.présentation.modèle.ModèleDétailAffichage
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayoutMediator
+import ca.videgrenier.présentation.afficherSnackbarErreur
 
 
 /**
@@ -236,6 +237,9 @@ class FragmentDétail :
     public override fun fermerÉcran() {
         findNavController().popBackStack()
     }
+
+    /** Affiche le message d'une erreur du domaine en bas de l'écran. */
+    public override fun afficherMessageErreur(message: Int) = afficherSnackbarErreur(message)
 
     /**
      * Détache le présentateur et libère la liaison avec la vue.

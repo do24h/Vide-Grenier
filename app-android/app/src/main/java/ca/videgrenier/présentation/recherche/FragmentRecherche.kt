@@ -18,6 +18,7 @@ import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.chip.Chip
 import androidx.core.content.ContextCompat
 import android.content.res.ColorStateList
+import ca.videgrenier.présentation.afficherSnackbarErreur
 
 class FragmentRecherche :
     Fragment(R.layout.fragment_recherche),
@@ -249,6 +250,9 @@ class FragmentRecherche :
     public override fun revenirAuCatalogue() {
         findNavController().popBackStack()
     }
+
+    /** Affiche le message d'une erreur du domaine en bas de l'écran. */
+    public override fun afficherMessageErreur(message: Int) = afficherSnackbarErreur(message)
 
     public override fun onDestroyView() {
         présentateur?.détacherVue()

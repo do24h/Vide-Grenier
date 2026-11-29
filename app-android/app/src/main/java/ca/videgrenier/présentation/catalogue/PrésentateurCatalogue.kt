@@ -15,6 +15,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ca.videgrenier.domaine.erreur.ErreurDonnées
+import ca.videgrenier.présentation.LibellésErreur
+import kotlinx.coroutines.Job
 
 class PrésentateurCatalogue(
     private var vue: ContratCatalogue.Vue?,
@@ -65,7 +68,7 @@ class PrésentateurCatalogue(
 
     /** Charge en arrière-plan les valeurs du critère, les retient, puis les envoie à la vue. */
     public override fun traiterDemandeValeursFiltre(critère: CritèreClassement) {
-        portée.launch {
+        lancer {
             val valeurs = withContext(répartiteurArrièrePlan) {
                 modèleCatalogue.listerValeursFiltre(critère)
             }
@@ -111,7 +114,7 @@ class PrésentateurCatalogue(
     /** Ajoute ou retire le favori de l'article à cette position, puis actualise le catalogue. */
     public override fun traiterFavori(position: Int) {
         val article = articlesAffichés.getOrNull(position)?.article ?: return
-        portée.launch {
+        lancer {
             withContext(répartiteurArrièrePlan) {
                 modèleFavoris.basculerFavori(article)
             }
@@ -122,7 +125,7 @@ class PrésentateurCatalogue(
     /** Ajoute l'article à cette position au panier, puis actualise le catalogue. */
     public override fun traiterAjoutPanier(position: Int) {
         val article = articlesAffichés.getOrNull(position)?.article ?: return
-        portée.launch {
+        lancer {
             withContext(répartiteurArrièrePlan) {
                 modèlePanier.ajouterAuPanier(article)
             }
@@ -136,7 +139,7 @@ class PrésentateurCatalogue(
      */
     public fun chargerArticles() {
         val filtres = filtresActifs.toList()
-        portée.launch {
+        lancer {
             val articles = withContext(répartiteurArrièrePlan) {
                 modèleCatalogue.listerArticles(
                     critère = critèreActif,
@@ -153,6 +156,19 @@ class PrésentateurCatalogue(
             )
         }
     }
+
+    /**
+     * Lance une tâche dans la portée du présentateur. Si une source lève une erreur du domaine,
+     * la vue affiche son message au lieu que l'application plante.
+     */
+    private fun lancer(tâche: suspend CoroutineScope.() -> Unit): Job =
+        portée.launch {
+            try {
+                tâche()
+            } catch (erreur: ErreurDonnées) {
+                vue?.afficherMessageErreur(LibellésErreur.messageDe(erreur))
+            }
+        }
 
     /** Annule les tâches en cours et libère la référence à la vue. */
     public override fun détacherVue() {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="erreur_serveur_inaccessible">Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.</string>
+    <string name="erreur_non_authentifie">Votre session a expiré. Reconnectez-vous.</string>
+    <string name="erreur_introuvable">Cet élément n\'existe plus.</string>
+    <string name="erreur_donnee_invalide">Les informations envoyées sont invalides.</string>
+    <string name="erreur_conflit">Cette action n\'est plus possible : les données ont changé.</string>
+    <string name="erreur_imprevue">Une erreur inattendue est survenue. Réessayez plus tard.</string>
+</resources>

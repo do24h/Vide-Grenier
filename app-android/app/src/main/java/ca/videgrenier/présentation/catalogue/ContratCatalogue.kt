@@ -5,13 +5,14 @@ import ca.videgrenier.présentation.modèle.CritèreClassement
 import ca.videgrenier.présentation.modèle.FiltreCatalogue
 import ca.videgrenier.présentation.modèle.OrdrePrix
 import ca.videgrenier.présentation.modèle.ValeurFiltre
+import ca.videgrenier.présentation.VueErreur
 
 /**
  * Contrat de l'écran Catalogue : ce que la vue affiche et les événements qu'elle signale au Présentateur.
  */
 interface ContratCatalogue {
 
-    interface Vue {
+    interface Vue : VueErreur {
 
         /**
          * Affiche la grille d'articles et indique lesquels sont des favoris.
