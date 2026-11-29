@@ -10,6 +10,7 @@ import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentCarteBinding
 import ca.videgrenier.présentation.afficherSnackbarErreur
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
+import android.view.WindowManager
 
 /**
  * Écran de saisie d'une carte bancaire simulée.
@@ -60,15 +61,32 @@ class FragmentCarte : Fragment(R.layout.fragment_carte), ContratCarte.Vue {
         liaison?.boutonPayerCarte?.isEnabled = actif
     }
 
+    /** Confirme le paiement simulé, puis efface la carte saisie. */
     override fun afficherCarteAcceptée(quatreDerniersChiffres: String) {
-        liaison?.confirmationCarte?.apply {
-            text = getString(R.string.carte_acceptee, quatreDerniersChiffres)
-            visibility = View.VISIBLE
+        liaison?.apply {
+            saisieNumeroCarte.text?.clear()
+            saisieExpirationCarte.text?.clear()
+            saisieCvcCarte.text?.clear()
+            boutonPayerCarte.isEnabled = false
+            confirmationCarte.text = getString(R.string.carte_acceptee, quatreDerniersChiffres)
+            confirmationCarte.visibility = View.VISIBLE
         }
     }
 
     /** Affiche le message d'une erreur du domaine en bas de l'écran. */
     override fun afficherMessageErreur(message: Int) = afficherSnackbarErreur(message)
+
+    /** Empêche les captures d'écran et l'aperçu dans les applications récentes pendant la saisie. */
+    override fun onResume() {
+        super.onResume()
+        requireActivity().window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    /** Rétablit les captures d'écran en quittant l'écran de la carte. */
+    override fun onPause() {
+        requireActivity().window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        super.onPause()
+    }
 
     /** Libère le présentateur et la liaison. */
     override fun onDestroyView() {

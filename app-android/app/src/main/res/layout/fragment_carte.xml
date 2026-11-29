@@ -61,7 +61,9 @@
                 android:layout_height="wrap_content"
                 android:digits="0123456789 "
                 android:inputType="number"
-                android:maxLength="23" />
+                android:maxLength="23"
+                android:importantForAutofill="no"
+                android:saveEnabled="false"/>
         </com.google.android.material.textfield.TextInputLayout>
 
         <LinearLayout
@@ -83,7 +85,9 @@
                     android:layout_height="wrap_content"
                     android:digits="0123456789/"
                     android:inputType="number"
-                    android:maxLength="5" />
+                    android:maxLength="5"
+                    android:importantForAutofill="no"
+                    android:saveEnabled="false"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -99,7 +103,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="numberPassword"
-                    android:maxLength="4" />
+                    android:maxLength="4"
+                    android:importantForAutofill="no"
+                    android:saveEnabled="false"/>
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
