@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_vacances_titre">Modo vacaciones</string>
+    <string name="mode_vacances_masquer">Ocultar mis artículos</string>
+    <string name="mode_vacances_description">Tus artículos se ocultan del catálogo y de la búsqueda durante tus vacaciones. Desactiva este modo para mostrarlos de nuevo.</string>
+    <string name="mode_vacances_active">Activado</string>
+    <string name="mode_vacances_desactive">Desactivado</string>
+    <string name="mode_vacances_erreur">No se puede cargar o modificar el modo vacaciones. Vuelve a abrir esta pantalla para intentarlo de nuevo.</string>
+    <string name="mode_vacances_retour">Volver</string>
+</resources>
