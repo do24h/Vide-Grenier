@@ -70,7 +70,7 @@ class PrésentateurAnnoncesTests {
         Assert.assertEquals(
             listOf(
                 listOf(
-                    AnnonceAffichage("Veste", "M", 20.0, "content://photo/1", 12, 3)
+                    AnnonceAffichage("Veste", "M", 20.0, "content://photo/1", 3)
                 )
             ),
             vue.listes
@@ -208,7 +208,6 @@ class PrésentateurAnnoncesTests {
             photoUri = "content://photo/1"
         ),
         estVendue = false,
-        nombreVues = 12,
         nombreFavoris = 3
     )
 
