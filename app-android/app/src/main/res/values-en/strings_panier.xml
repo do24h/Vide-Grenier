@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panier_titre">My cart</string>
+    <string name="panier_vide">Your cart is empty.</string>
+    <string name="panier_total">Total (including delivery)</string>
+    <string name="panier_format_livraison">Delivery fee: %1$s</string>
+    <string name="panier_retirer">Remove</string>
+    <string name="panier_description_retirer">Remove %1$s from cart</string>
+    <string name="panier_description_photo">Photo of %1$s</string>
+    <string name="panier_erreur">Unable to load or update the cart. Please try again.</string>
+</resources>

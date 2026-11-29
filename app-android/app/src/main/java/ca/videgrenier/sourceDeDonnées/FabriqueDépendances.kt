@@ -34,6 +34,12 @@ import ca.videgrenier.présentation.modèle.ModèlePortefeuille
 import ca.videgrenier.présentation.modèle.ModèlePortefeuilleStandard
 import ca.videgrenier.présentation.portemonnaie.ContratPorteMonnaie
 import ca.videgrenier.présentation.portemonnaie.PrésentateurPorteMonnaie
+import ca.videgrenier.présentation.panier.ContratPanier
+import ca.videgrenier.présentation.panier.PrésentateurPanier
+import ca.videgrenier.présentation.commandes.ContratCommandes
+import ca.videgrenier.présentation.commandes.PrésentateurCommandes
+import ca.videgrenier.présentation.modèle.ModèleCommandes
+import ca.videgrenier.présentation.modèle.ModèleCommandesStandard
 
 object FabriqueDépendances {
 
@@ -52,6 +58,9 @@ object FabriqueDépendances {
         private set
 
     lateinit var modèleDétail: ModèleDétail
+        private set
+
+    lateinit var modèleCommandes: ModèleCommandes
         private set
 
     lateinit var modèleProfil: ModèleProfil
@@ -102,6 +111,7 @@ object FabriqueDépendances {
         modèlePanier = ModèlePanierStandard(sourceDonnées)
         modèleDétail = ModèleDétailStandard()
         modèleProfil = ModèleProfilStandard(sourceDonnées)
+        modèleCommandes = ModèleCommandesStandard(SourceDonnéesBidon(nomVendeur))
         modèlePortefeuille = ModèlePortefeuilleStandard(sourceDonnées)
 
         modèlePublication = ModèlePublicationStandard(
@@ -199,6 +209,15 @@ object FabriqueDépendances {
         )
 
 
+    /** Crée le présentateur des commandes de démonstration en attendant le raccordement au paiement. */
+    public fun créerPrésentateurCommandes(vue: ContratCommandes.Vue): ContratCommandes.Présentateur =
+        PrésentateurCommandes(
+            vue = vue,
+            modèle = modèleCommandes,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+
     /**
      * Crée le présentateur Porte-monnaie avec le modèle partagé et ses répartiteurs.
      */
@@ -208,6 +227,15 @@ object FabriqueDépendances {
         PrésentateurPorteMonnaie(
             vue = vue,
             modèlePortefeuille = modèlePortefeuille,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+    /** Crée le présentateur Panier avec les modèles partagés et ses répartiteurs. */
+    fun créerPrésentateurPanier(vue: ContratPanier.Vue): ContratPanier.Présentateur =
+        PrésentateurPanier(
+            vue = vue,
+            modèlePanier = modèlePanier,
+            modèleDétail = modèleDétail,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )
