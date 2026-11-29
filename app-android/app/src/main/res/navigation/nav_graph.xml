@@ -79,6 +79,20 @@
         <action
             android:id="@+id/action_profil_to_porte_monnaie"
             app:destination="@id/porteMonnaieFragment" />
+
+        <action
+            android:id="@+id/action_profil_to_annonces"
+            app:destination="@id/annoncesFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/annoncesFragment"
+        android:name="ca.videgrenier.présentation.annonces.FragmentAnnonces"
+        android:label="@string/annonces_titre">
+
+        <action
+            android:id="@+id/action_annonces_to_detail"
+            app:destination="@id/detailFragment" />
     </fragment>
 
     <fragment

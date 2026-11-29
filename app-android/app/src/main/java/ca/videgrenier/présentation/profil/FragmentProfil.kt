@@ -92,10 +92,11 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
     }
 
     /**
-     * Ouvrira l'écran Mes annonces ; la destination est ajoutée par la tâche de navigation.
+     * Ouvre l'écran Mes annonces depuis la carte de l'utilisateur.
      */
-    public override fun ouvrirMesAnnonces() = Unit
-
+    public override fun ouvrirMesAnnonces() {
+        findNavController().navigate(R.id.action_profil_to_annonces)
+    }
     /**
      * Ouvre l'écran Mon porte-monnaie.
      */

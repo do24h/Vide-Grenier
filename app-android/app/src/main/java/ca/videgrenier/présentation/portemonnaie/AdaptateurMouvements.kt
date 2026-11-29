@@ -54,7 +54,11 @@ class AdaptateurMouvements : RecyclerView.Adapter<AdaptateurMouvements.SupportMo
         val langue = contexte.resources.configuration.locales[0]
 
         with(holder.liaison) {
-            titreMouvement.text = mouvement.titre
+            titreMouvement.text = if (mouvement.estTransfert) {
+                contexte.getString(R.string.porte_monnaie_transfert_titre)
+            } else {
+                mouvement.titre
+            }
             dateMouvement.text = formaterDate(mouvement.date, langue)
 
             val formatNombre = NumberFormat.getNumberInstance(langue).apply {

@@ -6,6 +6,7 @@ import ca.videgrenier.domaine.entité.EntitéCommande
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.Utilisateur
+import ca.videgrenier.domaine.entité.Annonce
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -288,7 +289,50 @@ class SourceDonnéesLocale(
     /** Retourne une liste vide tant que les commandes du paiement ne sont pas raccordées. */
     public override suspend fun listerCommandes(): List<EntitéCommande> = emptyList()
 
-    /** Retourne les mouvements du portefeuille de démonstration, en attendant l'API. */
-    public override suspend fun listerMouvements(): List<Mouvement> =
-        créerMouvementsFictifs()
+    /** Retourne les mouvements enregistrés dans le fichier local. */
+    public override suspend fun listerMouvements(): List<Mouvement> = withContext(Dispatchers.IO) {
+        verrou.withLock {
+            lireMouvements(lireDonnées())
+        }
+    }
+
+    /** Retire le montant du transfert du solde, ajoute le mouvement en tête et enregistre le fichier. */
+    public override suspend fun enregistrerTransfert(
+        mouvement: Mouvement
+    ): Unit = withContext(Dispatchers.IO) {
+        verrou.withLock {
+            val données = lireDonnées()
+            val solde = données.optDouble("solde", soldeInitial)
+            val mouvements = listOf(mouvement) + lireMouvements(données)
+
+            données.put("solde", solde - mouvement.montant)
+            données.put(
+                "mouvements",
+                JSONArray(mouvements.map { ConvertisseurMouvementJson.convertirEnJson(it) })
+            )
+
+            enregistrerDonnées(données)
+        }
+    }
+
+    /** Retourne les articles publiés par l'utilisateur, puis ses ventes finalisées de démonstration. */
+    public override suspend fun listerAnnonces(): List<Annonce> = withContext(Dispatchers.IO) {
+        verrou.withLock {
+            val annoncesActives = lireArticles(lireDonnées())
+                .filter { it.vendeur == nomVendeur }
+                .map { article -> créerAnnonce(article, false) }
+
+            annoncesActives + créerAnnoncesVendues(créerCommandesFictives(nomVendeur))
+        }
+    }
+
+    /** Retourne les mouvements du fichier, ou les mouvements fictifs s'il n'en contient pas encore. */
+    public fun lireMouvements(données: JSONObject): List<Mouvement> {
+        val tableauMouvements =
+            données.optJSONArray("mouvements") ?: return créerMouvementsFictifs()
+
+        return List(tableauMouvements.length()) { indice ->
+            ConvertisseurMouvementJson.convertirEnMouvement(tableauMouvements.getJSONObject(indice))
+        }
+    }
 }

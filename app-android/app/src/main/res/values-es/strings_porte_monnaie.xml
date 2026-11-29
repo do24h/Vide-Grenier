@@ -14,4 +14,10 @@
     <string name="porte_monnaie_montant">%1$s $</string>
     <string name="porte_monnaie_montant_positif">+%1$s $</string>
     <string name="porte_monnaie_montant_negatif">−%1$s $</string>
+    <string name="porte_monnaie_transfert_titre">Transferencia al banco</string>
+    <string name="porte_monnaie_confirmation_titre">¿Transferir tu saldo?</string>
+    <string name="porte_monnaie_confirmation_message">Se transferirán %1$s a tu cuenta bancaria. Esta transferencia es simulada: no se envía dinero.</string>
+    <string name="porte_monnaie_annuler">Cancelar</string>
+    <string name="porte_monnaie_transfert_effectue">La transferencia a tu cuenta bancaria se ha realizado.</string>
+    <string name="porte_monnaie_erreur_transfert">No se pudo realizar la transferencia.</string>
 </resources>

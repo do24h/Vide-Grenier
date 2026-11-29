@@ -4,6 +4,7 @@ import ca.videgrenier.domaine.entité.EntitéCommande
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.Utilisateur
+import ca.videgrenier.domaine.entité.Annonce
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -32,7 +33,9 @@ class SourceDonnéesBidon(
         modeVacances = false
     )
 
-    private val portefeuille = Portefeuille(solde = 48.0, montantEnAttente = 19.0)
+    private var portefeuille = Portefeuille(solde = 48.0, montantEnAttente = 19.0)
+
+    private val mouvements = créerMouvementsFictifs().toMutableList()
 
     /** Retourne les articles, triés par prix si demandé. */
     public override suspend fun listerArticles(
@@ -159,6 +162,28 @@ class SourceDonnéesBidon(
     /** Retourne les mouvements du portefeuille de démonstration. */
     public override suspend fun listerMouvements(): List<Mouvement> {
         delay(200)
-        return créerMouvementsFictifs()
+        return verrou.withLock { mouvements.toList() }
+    }
+
+    /** Retire le montant du transfert du solde et l'ajoute en tête des mouvements. */
+    public override suspend fun enregistrerTransfert(mouvement: Mouvement) {
+        delay(200)
+        verrou.withLock {
+            portefeuille = portefeuille.copy(solde = portefeuille.solde - mouvement.montant)
+            mouvements.add(0, mouvement)
+        }
+    }
+
+    /** Retourne les articles publiés par l'utilisateur, puis ses ventes finalisées. */
+    public override suspend fun listerAnnonces(): List<Annonce> {
+        delay(200)
+
+        return verrou.withLock {
+            val annoncesActives = articles
+                .filter { it.vendeur == nomVendeur }
+                .map { article -> créerAnnonce(article, false) }
+
+            annoncesActives + créerAnnoncesVendues(commandes)
+        }
     }
 }
