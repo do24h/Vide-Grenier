@@ -104,7 +104,8 @@ class MainActivity : AppCompatActivity() {
             R.id.defilement_detail,
             R.id.contenu_panier,
             R.id.contenu_commandes,
-            R.id.liste_annonces
+            R.id.liste_annonces,
+            R.id.contenu_mode_vacances
         )
 
         liaison.root.viewTreeObserver.addOnGlobalLayoutListener {

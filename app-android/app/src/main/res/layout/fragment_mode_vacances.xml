@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/contenu_mode_vacances" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false"
+    android:background="?attr/colorSurface" android:paddingHorizontal="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
+            <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/retour_mode_vacances"
+                android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/icone_retour"
+                app:tint="?attr/colorOnSurface" android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/mode_vacances_retour" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/mode_vacances_titre" android:textSize="26sp" android:textColor="?attr/colorOnSurface" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp"
+            android:text="@string/mode_vacances_description" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+        <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/interrupteur_mode_vacances"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="64dp"
+            android:layout_marginTop="24dp" android:enabled="false" android:text="@string/mode_vacances_masquer"
+            android:textColor="?attr/colorOnSurface" android:textSize="18sp" app:useMaterialThemeColors="true" />
+        <TextView android:id="@+id/etat_mode_vacances" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="?attr/colorOnSurface" android:accessibilityLiveRegion="polite" />
+        <ProgressBar android:id="@+id/progression_mode_vacances" android:layout_width="48dp" android:layout_height="48dp"
+            android:layout_gravity="center_horizontal" android:visibility="gone" />
+        <TextView android:id="@+id/erreur_mode_vacances" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="@string/mode_vacances_erreur" android:textColor="?attr/colorError"
+            android:accessibilityLiveRegion="polite" android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

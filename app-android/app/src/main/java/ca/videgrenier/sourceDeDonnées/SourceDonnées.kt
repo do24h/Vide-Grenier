@@ -44,6 +44,9 @@ interface SourceDonnées {
      */
     suspend fun obtenirUtilisateurConnecté(): Utilisateur
 
+    /** Active ou désactive le mode vacances de l'utilisateur connecté. */
+    suspend fun modifierModeVacances(estActivé: Boolean)
+
     /** Retourne le portefeuille de l'utilisateur connecté (GET /utilisateurs/{utilisateurId}/portefeuille). */
     suspend fun obtenirPortefeuille(): Portefeuille
     /** Retourne les ventes et les achats de l'utilisateur connecté. */
