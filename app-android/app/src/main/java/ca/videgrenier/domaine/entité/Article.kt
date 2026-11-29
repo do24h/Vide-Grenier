@@ -5,7 +5,7 @@ package ca.videgrenier.domaine.entité
  */
 data class Article(
     val titre: String,
-    val prix: Double,
+    val prix: Long,
     val taille: Taille,
     val catégorie: Catégorie,
     val état: État,
@@ -16,8 +16,8 @@ data class Article(
     val quartier: String,
     val largeurCm: Int,
     val longueurCm: Int,
-    val prixLivraison: Double,
-    val prixPrécédent: Double? = null,
+    val prixLivraison: Long,
+    val prixPrécédent: Long? = null,
     val courrielVendeur: String = "vendeur@example.com",
     val photoUri: String? = null,
     val photosUri: List<String> = emptyList()
