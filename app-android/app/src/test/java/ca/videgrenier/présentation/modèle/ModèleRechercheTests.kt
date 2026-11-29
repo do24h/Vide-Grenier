@@ -1,5 +1,6 @@
 package ca.videgrenier.présentation.modèle
 
+import ca.videgrenier.domaine.entité.Utilisateur
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
@@ -43,6 +44,7 @@ class ModèleRechercheTests {
         articles: List<Article>
     ): ModèleRecherche {
         val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
+        Mockito.`when`(sourceDonnées.obtenirUtilisateurConnecté()).thenReturn(Utilisateur("Vendeur", null, false))
 
         Mockito.`when`(sourceDonnées.listerArticles(false))
             .thenReturn(articles)
