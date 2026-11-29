@@ -21,6 +21,7 @@ import ca.videgrenier.présentation.modèle.ValeurFiltre
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.chip.Chip
 import com.google.android.material.color.MaterialColors
+import ca.videgrenier.présentation.afficherSnackbarErreur
 
 class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogue.Vue {
 
@@ -222,6 +223,9 @@ class FragmentCatalogue : Fragment(R.layout.fragment_catalogue), ContratCatalogu
         bouton.setTextColor(couleurTexte)
         bouton.iconTint = ColorStateList.valueOf(couleurTexte)
     }
+
+    /** Affiche le message d'une erreur du domaine en bas de l'écran. */
+    public override fun afficherMessageErreur(message: Int) = afficherSnackbarErreur(message)
 
     /**
      * Libère le Présentateur, l'adaptateur et la liaison avec la vue.

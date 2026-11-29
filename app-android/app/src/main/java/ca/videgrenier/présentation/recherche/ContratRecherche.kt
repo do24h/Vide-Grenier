@@ -1,11 +1,12 @@
 package ca.videgrenier.présentation.recherche
 
+import ca.videgrenier.présentation.VueErreur
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
 import ca.videgrenier.présentation.modèle.FiltreCatalogue
 
 interface ContratRecherche {
 
-    interface Vue {
+    interface Vue : VueErreur{
 
         /** Affiche les articles correspondant à la recherche. */
         fun afficherArticles(articles: List<ArticleCatalogue>)

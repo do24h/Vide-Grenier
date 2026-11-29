@@ -1,5 +1,6 @@
 package ca.videgrenier.présentation.détails
 
+import ca.videgrenier.présentation.VueErreur
 import ca.videgrenier.présentation.modèle.ModèleDétailAffichage
 
 /**
@@ -10,7 +11,7 @@ interface ContratDétail {
     /**
      * Ce que l'écran de détail sait afficher et faire.
      */
-    interface Vue {
+    interface Vue : VueErreur {
 
         /**
          * Affiche les informations de l'article.

@@ -13,6 +13,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import ca.videgrenier.domaine.erreur.ErreurDonnées
+import ca.videgrenier.présentation.LibellésErreur
+import kotlinx.coroutines.Job
 
 /**
  * Présentateur de l'écran de détail : fait le lien entre la vue et les modèles.
@@ -60,7 +63,7 @@ class PrésentateurDétail(
      * Lance le chargement et l'affichage de l'article courant.
      */
     public fun afficherArticleCourant() {
-        portée.launch {
+        lancer {
             afficherArticleCourantEnCours()
         }
     }
@@ -162,7 +165,7 @@ class PrésentateurDétail(
      */
     public override fun basculerPanier() {
         val article = articleCourant ?: return
-        portée.launch {
+        lancer {
             val estDansPanier = withContext(répartiteurArrièrePlan) {
                 article in modèlePanier.listerPanier()
             }
@@ -184,7 +187,7 @@ class PrésentateurDétail(
      */
     public override fun basculerFavori() {
         val article = articleCourant ?: return
-        portée.launch {
+        lancer {
             withContext(répartiteurArrièrePlan) {
                 modèleFavoris.basculerFavori(article)
             }
@@ -197,7 +200,7 @@ class PrésentateurDétail(
      * Charge l'article en arrière-plan et demande à la vue d'ouvrir son courriel.
      */
     public override fun contacterVendeur() {
-        portée.launch {
+        lancer {
             val résultat = withContext(répartiteurArrièrePlan) {
                 modèleDétail.obtenirArticle()
             }
@@ -210,6 +213,19 @@ class PrésentateurDétail(
             }
         }
     }
+
+    /**
+     * Lance une tâche dans la portée du présentateur. Si une source lève une erreur du domaine,
+     * la vue affiche son message au lieu que l'application plante.
+     */
+    private fun lancer(tâche: suspend CoroutineScope.() -> Unit): Job =
+        portée.launch {
+            try {
+                tâche()
+            } catch (erreur: ErreurDonnées) {
+                vue?.afficherMessageErreur(LibellésErreur.messageDe(erreur))
+            }
+        }
 
     /**
      * Annule les tâches en cours et libère la référence à la vue.

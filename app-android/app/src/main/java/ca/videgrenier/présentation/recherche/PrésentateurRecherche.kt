@@ -13,6 +13,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ca.videgrenier.domaine.erreur.ErreurDonnées
+import ca.videgrenier.présentation.LibellésErreur
 
 class PrésentateurRecherche(
     private var vue: ContratRecherche.Vue?,
@@ -71,7 +73,7 @@ class PrésentateurRecherche(
     public override fun traiterFavori(position: Int) {
         val article = articlesAffichés.getOrNull(position)?.article ?: return
 
-        portée.launch {
+        lancer {
             withContext(répartiteurArrièrePlan) {
                 modèleFavoris.basculerFavori(article)
             }
@@ -85,7 +87,7 @@ class PrésentateurRecherche(
     public override fun traiterAjoutPanier(position: Int) {
         val article = articlesAffichés.getOrNull(position)?.article ?: return
 
-        portée.launch {
+        lancer {
             withContext(répartiteurArrièrePlan) {
                 modèlePanier.ajouterAuPanier(article)
             }
@@ -122,7 +124,7 @@ class PrésentateurRecherche(
             return
         }
 
-        tâcheRecherche = portée.launch {
+        tâcheRecherche = lancer {
             val articles = withContext(répartiteurArrièrePlan) {
                 modèleRecherche.rechercherArticles(
                     motClé = motClé,
@@ -138,6 +140,19 @@ class PrésentateurRecherche(
             vue?.afficherAucunArticle(articles.isEmpty())
         }
     }
+
+    /**
+     * Lance une tâche dans la portée du présentateur. Si une source lève une erreur du domaine,
+     * la vue affiche son message au lieu que l'application plante.
+     */
+    private fun lancer(tâche: suspend CoroutineScope.() -> Unit): Job =
+        portée.launch {
+            try {
+                tâche()
+            } catch (erreur: ErreurDonnées) {
+                vue?.afficherMessageErreur(LibellésErreur.messageDe(erreur))
+            }
+        }
 
     public override fun détacherVue() {
         portée.cancel()
