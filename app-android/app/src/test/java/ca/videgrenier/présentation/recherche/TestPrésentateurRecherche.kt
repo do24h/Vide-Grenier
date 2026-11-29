@@ -527,6 +527,13 @@ class FausseVueRecherche : ContratRecherche.Vue {
     var nombreRetoursCatalogue = 0
     var nombreOuverturesDétail = 0
 
+    /** Messages d'erreur reçus, pour vérifier ce que la vue a affiché. */
+    val messagesErreur = mutableListOf<Int>()
+
+    override fun afficherMessageErreur(message: Int) {
+        messagesErreur.add(message)
+    }
+
     /** Retient les articles affichés. */
     public override fun afficherArticles(articles: List<ArticleCatalogue>) {
         listesAffichées.add(articles)

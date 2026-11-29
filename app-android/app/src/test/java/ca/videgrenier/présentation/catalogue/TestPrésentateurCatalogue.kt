@@ -412,6 +412,13 @@ class FausseVueCatalogue : ContratCatalogue.Vue {
     var nombreOuverturesProfil = 0
     var nombreOuverturesRecherche = 0
 
+    /** Messages d'erreur reçus, pour vérifier ce que la vue a affiché. */
+    val messagesErreur = mutableListOf<Int>()
+
+    override fun afficherMessageErreur(message: Int) {
+        messagesErreur.add(message)
+    }
+
     /** Retient la liste d'articles affichée. */
     public override fun afficherArticles(articles: List<ArticleCatalogue>) {
         listesAffichées.add(articles)
