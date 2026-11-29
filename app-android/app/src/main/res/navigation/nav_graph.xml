@@ -60,7 +60,17 @@
     <fragment
         android:id="@+id/profilFragment"
         android:name="ca.videgrenier.présentation.profil.FragmentProfil"
-        android:label="@string/profil_titre" />
+        android:label="@string/profil_titre">
+
+        <action
+            android:id="@+id/action_profil_to_porte_monnaie"
+            app:destination="@id/porteMonnaieFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/porteMonnaieFragment"
+        android:name="ca.videgrenier.présentation.portemonnaie.FragmentPorteMonnaie"
+        android:label="@string/porte_monnaie_titre" />
 
     <fragment
         android:id="@+id/panierFragment"

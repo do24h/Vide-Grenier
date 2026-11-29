@@ -30,6 +30,10 @@ import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
+import ca.videgrenier.présentation.modèle.ModèlePortefeuille
+import ca.videgrenier.présentation.modèle.ModèlePortefeuilleStandard
+import ca.videgrenier.présentation.portemonnaie.ContratPorteMonnaie
+import ca.videgrenier.présentation.portemonnaie.PrésentateurPorteMonnaie
 import ca.videgrenier.présentation.panier.ContratPanier
 import ca.videgrenier.présentation.panier.PrésentateurPanier
 import ca.videgrenier.présentation.commandes.ContratCommandes
@@ -60,6 +64,9 @@ object FabriqueDépendances {
         private set
 
     lateinit var modèleProfil: ModèleProfil
+        private set
+
+    lateinit var modèlePortefeuille: ModèlePortefeuille
         private set
 
     lateinit var modèlePublication: ModèlePublication
@@ -105,6 +112,7 @@ object FabriqueDépendances {
         modèleDétail = ModèleDétailStandard()
         modèleProfil = ModèleProfilStandard(sourceDonnées)
         modèleCommandes = ModèleCommandesStandard(SourceDonnéesBidon(nomVendeur))
+        modèlePortefeuille = ModèlePortefeuilleStandard(sourceDonnées)
 
         modèlePublication = ModèlePublicationStandard(
             sourceDonnées = sourceDonnées,
@@ -200,21 +208,34 @@ object FabriqueDépendances {
             répartiteurArrièrePlan = Dispatchers.IO
         )
 
-    /** Crée le présentateur Panier avec les modèles partagés et ses répartiteurs. */
-    fun créerPrésentateurPanier(vue: ContratPanier.Vue): ContratPanier.Présentateur =
-        PrésentateurPanier(
-            vue = vue,
-            modèlePanier = modèlePanier,
-            modèleDétail = modèleDétail,
-            répartiteurPrincipal = Dispatchers.Main.immediate,
-            répartiteurArrièrePlan = Dispatchers.IO
-        )
 
     /** Crée le présentateur des commandes de démonstration en attendant le raccordement au paiement. */
     public fun créerPrésentateurCommandes(vue: ContratCommandes.Vue): ContratCommandes.Présentateur =
         PrésentateurCommandes(
             vue = vue,
             modèle = modèleCommandes,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+
+    /**
+     * Crée le présentateur Porte-monnaie avec le modèle partagé et ses répartiteurs.
+     */
+    public fun créerPrésentateurPorteMonnaie(
+        vue: ContratPorteMonnaie.Vue
+    ): ContratPorteMonnaie.Présentateur =
+        PrésentateurPorteMonnaie(
+            vue = vue,
+            modèlePortefeuille = modèlePortefeuille,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+    /** Crée le présentateur Panier avec les modèles partagés et ses répartiteurs. */
+    fun créerPrésentateurPanier(vue: ContratPanier.Vue): ContratPanier.Présentateur =
+        PrésentateurPanier(
+            vue = vue,
+            modèlePanier = modèlePanier,
+            modèleDétail = modèleDétail,
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )

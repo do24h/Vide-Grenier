@@ -10,6 +10,7 @@ import ca.videgrenier.databinding.FragmentProfilBinding
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import java.text.NumberFormat
+import androidx.navigation.fragment.findNavController
 
 /**
  * Écran Profil : affiche ce que le Présentateur demande et lui transmet les choix de l'utilisateur.
@@ -96,9 +97,11 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
     public override fun ouvrirMesAnnonces() = Unit
 
     /**
-     * Ouvrira l'écran Mon porte-monnaie ; la destination est ajoutée par la tâche de navigation.
+     * Ouvre l'écran Mon porte-monnaie.
      */
-    public override fun ouvrirPorteMonnaie() = Unit
+    public override fun ouvrirPorteMonnaie() {
+        findNavController().navigate(R.id.action_profil_to_porte_monnaie)
+    }
 
     /**
      * Ouvre l'écran Mes ventes et achats depuis le profil.

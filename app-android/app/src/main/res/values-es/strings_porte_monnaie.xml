@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="porte_monnaie_titre">Mi monedero</string>
+    <string name="porte_monnaie_retour">Volver</string>
+    <string name="porte_monnaie_disponible">Saldo disponible</string>
+    <string name="porte_monnaie_en_attente">Pendiente</string>
+    <string name="porte_monnaie_description_information">¿Qué es el importe pendiente?</string>
+    <string name="porte_monnaie_explication_en_attente">El importe pendiente viene de tus ventas que el comprador aún no ha confirmado. Pasa a tu saldo disponible en cuanto el comprador confirma la recepción.</string>
+    <string name="porte_monnaie_transferer">Transferir</string>
+    <string name="porte_monnaie_acheter">Comprar</string>
+    <string name="porte_monnaie_historique">Historial</string>
+    <string name="porte_monnaie_aucun_mouvement">Todavía no hay movimientos.</string>
+    <string name="porte_monnaie_erreur_chargement">No se pudo cargar el monedero.</string>
+    <string name="porte_monnaie_montant">%1$s $</string>
+    <string name="porte_monnaie_montant_positif">+%1$s $</string>
+    <string name="porte_monnaie_montant_negatif">−%1$s $</string>
+</resources>
