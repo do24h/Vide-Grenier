@@ -75,6 +75,8 @@ class MainActivity : AppCompatActivity() {
 
         navController.addOnDestinationChangedListener { _, destination, arguments ->
             val selectedDestinationId = when (destination.id) {
+                R.id.rechercheFragment -> R.id.catalogFragment
+
                 R.id.detailFragment -> {
                     when (arguments?.getString("origin")) {
                         "favorites" -> R.id.favorites

@@ -13,8 +13,19 @@ import android.net.Uri
 import android.graphics.Paint
 
 class AdaptateurCatalogue(
-    private val présentateur: ContratCatalogue.Présentateur
+    private val traiterSélectionArticle: (Int) -> Unit,
+    private val traiterFavori: (Int) -> Unit,
+    private val traiterAjoutPanier: (Int) -> Unit
 ) : RecyclerView.Adapter<AdaptateurCatalogue.SupportArticle>() {
+
+    /**
+     * Crée l'adaptateur à partir du présentateur du catalogue.
+     */
+    constructor(présentateur: ContratCatalogue.Présentateur) : this(
+        traiterSélectionArticle = présentateur::traiterSélectionArticle,
+        traiterFavori = présentateur::traiterFavori,
+        traiterAjoutPanier = présentateur::traiterAjoutPanier
+    )
 
     private var articles: List<ArticleCatalogue> = emptyList()
 
@@ -80,7 +91,6 @@ class AdaptateurCatalogue(
                 R.string.catalogue_prix,
                 formatNombre.format(article.prix)
             )
-
 
             val prixPrécédent = article.prixPrécédent
             if (articleCatalogue.aBaisseDePrix && prixPrécédent != null) {
@@ -155,15 +165,15 @@ class AdaptateurCatalogue(
             boutonPanier.isEnabled = !articleCatalogue.estDansPanier
 
             carteArticle.setOnClickListener {
-                présentateur.traiterSélectionArticle(holder.bindingAdapterPosition)
+                traiterSélectionArticle(holder.bindingAdapterPosition)
             }
 
             boutonFavori.setOnClickListener {
-                présentateur.traiterFavori(holder.bindingAdapterPosition)
+                traiterFavori(holder.bindingAdapterPosition)
             }
 
             boutonPanier.setOnClickListener {
-                présentateur.traiterAjoutPanier(holder.bindingAdapterPosition)
+                traiterAjoutPanier(holder.bindingAdapterPosition)
             }
         }
     }

@@ -40,6 +40,10 @@ import ca.videgrenier.présentation.commandes.ContratCommandes
 import ca.videgrenier.présentation.commandes.PrésentateurCommandes
 import ca.videgrenier.présentation.modèle.ModèleCommandes
 import ca.videgrenier.présentation.modèle.ModèleCommandesStandard
+import ca.videgrenier.présentation.modèle.ModèleRecherche
+import ca.videgrenier.présentation.modèle.ModèleRechercheStandard
+import ca.videgrenier.présentation.recherche.ContratRecherche
+import ca.videgrenier.présentation.recherche.PrésentateurRecherche
 
 object FabriqueDépendances {
 
@@ -52,6 +56,9 @@ object FabriqueDépendances {
         private set
 
     lateinit var modèleCatalogue: ModèleCatalogue
+        private set
+
+    lateinit var modèleRecherche: ModèleRecherche
         private set
 
     lateinit var modèlePanier: ModèlePanier
@@ -108,6 +115,7 @@ object FabriqueDépendances {
 
         modèleFavoris = ModèleFavorisStandard(sourceDonnées)
         modèleCatalogue = ModèleCatalogueStandard(sourceDonnées)
+        modèleRecherche = ModèleRechercheStandard(modèleCatalogue)
         modèlePanier = ModèlePanierStandard(sourceDonnées)
         modèleDétail = ModèleDétailStandard()
         modèleProfil = ModèleProfilStandard(sourceDonnées)
@@ -144,6 +152,22 @@ object FabriqueDépendances {
         PrésentateurCatalogue(
             vue = vue,
             modèleCatalogue = modèleCatalogue,
+            modèleFavoris = modèleFavoris,
+            modèlePanier = modèlePanier,
+            modèleDétail = modèleDétail,
+            répartiteurPrincipal = Dispatchers.Main.immediate,
+            répartiteurArrièrePlan = Dispatchers.IO
+        )
+
+    /**
+     * Crée le présentateur Recherche avec les modèles partagés et ses répartiteurs.
+     */
+    public fun créerPrésentateurRecherche(
+        vue: ContratRecherche.Vue
+    ): ContratRecherche.Présentateur =
+        PrésentateurRecherche(
+            vue = vue,
+            modèleRecherche = modèleRecherche,
             modèleFavoris = modèleFavoris,
             modèlePanier = modèlePanier,
             modèleDétail = modèleDétail,
