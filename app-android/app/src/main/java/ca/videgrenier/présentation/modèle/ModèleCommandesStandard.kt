@@ -3,10 +3,10 @@ package ca.videgrenier.présentation.modèle
 import ca.videgrenier.domaine.entité.EntitéCommande
 import ca.videgrenier.domaine.entité.RôleCommande
 import ca.videgrenier.domaine.entité.ÉtatCommande
-import ca.videgrenier.sourceDeDonnées.SourceDonnées
+import ca.videgrenier.sourceDeDonnées.SourceCommandes
 
 class ModèleCommandesStandard(
-    private val sourceDonnées: SourceDonnées
+    private val sourceCommandes: SourceCommandes
 ) : ModèleCommandes {
 
     /**
@@ -16,7 +16,7 @@ class ModèleCommandesStandard(
     public override suspend fun listerCommandes(
         rôle: RôleCommande,
         état: ÉtatCommande?
-    ): List<EntitéCommande> = sourceDonnées.listerCommandes().filter { commande ->
+    ): List<EntitéCommande> = sourceCommandes.listerCommandes().filter { commande ->
         commande.rôle == rôle && (état == null || commande.état == état)
     }
 }

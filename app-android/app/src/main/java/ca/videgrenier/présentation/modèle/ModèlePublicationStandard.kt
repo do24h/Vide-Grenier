@@ -2,7 +2,7 @@ package ca.videgrenier.présentation.modèle
 
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.BrouillonPublication
-import ca.videgrenier.sourceDeDonnées.SourceDonnées
+import ca.videgrenier.sourceDeDonnées.SourceArticles
 import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
@@ -10,7 +10,7 @@ import ca.videgrenier.domaine.entité.État
 import java.math.BigDecimal
 
 class ModèlePublicationStandard(
-    private val sourceDonnées: SourceDonnées,
+    private val sourceArticles: SourceArticles,
     private val optionsPublication: OptionsPublication,
     private val nomVendeur: String,
     private val obtenirHeureActuelle: () -> Long = System::currentTimeMillis
@@ -215,7 +215,7 @@ class ModèlePublicationStandard(
             photosUri = photosSélectionnées.toList()
         )
 
-        sourceDonnées.publierArticle(article)
+        sourceArticles.publierArticle(article)
 
         viderBrouillon()
     }

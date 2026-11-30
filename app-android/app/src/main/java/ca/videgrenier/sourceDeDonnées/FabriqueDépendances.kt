@@ -58,8 +58,13 @@ object FabriqueDépendances {
 
     private const val UTILISER_SOURCE_LOCALE = true
 
-    lateinit var sourceDonnées: SourceDonnées
-        private set
+    // Une source par domaine : chacune peut être locale, bidon ou HTTP, sans changer les modèles.
+    private lateinit var sourceArticles: SourceArticles
+    private lateinit var sourceFavoris: SourceFavoris
+    private lateinit var sourcePanier: SourcePanier
+    private lateinit var sourceUtilisateurs: SourceUtilisateurs
+    private lateinit var sourcePortefeuille: SourcePortefeuille
+    private lateinit var sourceCommandes: SourceCommandes
 
     lateinit var modèleFavoris: ModèleFavoris
         private set
@@ -96,10 +101,10 @@ object FabriqueDépendances {
     private lateinit var nomVendeur: String
 
     /**
-     * Initialise une seule source partagée avec les textes des ressources.
+     * Choisit les sources de chaque domaine, puis crée les modèles partagés.
      */
     public fun initialiser(contexte: Context) {
-        if (::sourceDonnées.isInitialized) {
+        if (::sourceArticles.isInitialized) {
             return
         }
 
@@ -114,32 +119,51 @@ object FabriqueDépendances {
             R.string.publication_vendeur_actuel
         )
 
-        sourceDonnées = if (UTILISER_SOURCE_LOCALE) {
-            SourceDonnéesLocale(
-                contexte = contexte.applicationContext,
-                nomVendeur = nomVendeur
-            )
-        } else {
-            SourceDonnéesBidon(
-                nomVendeur = nomVendeur
-            )
-        }
+        choisirSources(contexte)
 
-        modèleFavoris = ModèleFavorisStandard(sourceDonnées)
-        modèleCatalogue = ModèleCatalogueStandard(sourceDonnées)
+        modèleFavoris = ModèleFavorisStandard(sourceFavoris)
+        modèleCatalogue = ModèleCatalogueStandard(
+            sourceArticles = sourceArticles,
+            sourceFavoris = sourceFavoris,
+            sourcePanier = sourcePanier,
+            sourceUtilisateurs = sourceUtilisateurs
+        )
         modèleRecherche = ModèleRechercheStandard(modèleCatalogue)
-        modèlePanier = ModèlePanierStandard(sourceDonnées)
+        modèlePanier = ModèlePanierStandard(sourcePanier)
         modèleDétail = ModèleDétailStandard()
-        modèleProfil = ModèleProfilStandard(sourceDonnées)
-        modèleCommandes = ModèleCommandesStandard(SourceDonnéesBidon(nomVendeur))
-        modèleAnnonces = ModèleAnnoncesStandard(sourceDonnées)
-        modèlePortefeuille = ModèlePortefeuilleStandard(sourceDonnées)
-
+        modèleProfil = ModèleProfilStandard(
+            sourceUtilisateurs = sourceUtilisateurs,
+            sourcePortefeuille = sourcePortefeuille
+        )
+        modèleCommandes = ModèleCommandesStandard(sourceCommandes)
+        modèleAnnonces = ModèleAnnoncesStandard(sourceArticles)
+        modèlePortefeuille = ModèlePortefeuilleStandard(sourcePortefeuille)
         modèlePublication = ModèlePublicationStandard(
-            sourceDonnées = sourceDonnées,
+            sourceArticles = sourceArticles,
             optionsPublication = optionsPublication,
             nomVendeur = nomVendeur
         )
+    }
+
+
+    /**
+     * Choisit la source de chaque domaine. C'est le seul endroit à modifier
+     * pour brancher une source HTTP (ex. sourceArticles = SourceArticlesHttp(clientHttp)).
+     */
+    private fun choisirSources(contexte: Context) {
+        val sourceLocale = SourceDonnéesLocale(
+            contexte = contexte.applicationContext,
+            nomVendeur = nomVendeur
+        )
+        val sourceBidon = SourceDonnéesBidon(nomVendeur = nomVendeur)
+
+        sourceArticles = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
+        sourceFavoris = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
+        sourcePanier = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
+        sourceUtilisateurs = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
+        sourcePortefeuille = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
+        // Les ventes et achats de démonstration viennent de la source bidon, comme avant.
+        sourceCommandes = sourceBidon
     }
 
     /**
@@ -296,7 +320,7 @@ object FabriqueDépendances {
     public fun créerPrésentateurModeVacances(vue: ContratModeVacances.Vue): ContratModeVacances.Présentateur =
         PrésentateurModeVacances(
             vue = vue,
-            modèle = ModèleModeVacancesStandard(sourceDonnées),
+            modèle = ModèleModeVacancesStandard(sourceUtilisateurs),
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO
         )

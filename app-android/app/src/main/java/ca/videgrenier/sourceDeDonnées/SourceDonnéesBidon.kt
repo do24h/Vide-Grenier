@@ -15,7 +15,12 @@ import ca.videgrenier.domaine.entité.Mouvement
  */
 class SourceDonnéesBidon(
     private val nomVendeur: String
-) : SourceDonnées {
+) : SourceArticles,
+    SourceFavoris,
+    SourcePanier,
+    SourceUtilisateurs,
+    SourcePortefeuille,
+    SourceCommandes {
 
     private val verrou = Mutex()
 

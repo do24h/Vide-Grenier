@@ -1,13 +1,13 @@
 package ca.videgrenier.présentation.modèle
 
-import ca.videgrenier.sourceDeDonnées.SourceDonnées
+import ca.videgrenier.sourceDeDonnées.SourceUtilisateurs
 
-class ModèleModeVacancesStandard(private val sourceDonnées: SourceDonnées) : ModèleModeVacances {
+class ModèleModeVacancesStandard(private val sourceUtilisateurs: SourceUtilisateurs) : ModèleModeVacances {
     /** Lit l'état du vendeur connecté dans la source partagée. */
-    override suspend fun obtenirÉtat(): Boolean = sourceDonnées.obtenirUtilisateurConnecté().modeVacances
+    override suspend fun obtenirÉtat(): Boolean = sourceUtilisateurs.obtenirUtilisateurConnecté().modeVacances
 
     /** Enregistre l'état dans la source partagée sans supprimer les articles. */
     override suspend fun modifierÉtat(estActivé: Boolean) {
-        sourceDonnées.modifierModeVacances(estActivé)
+        sourceUtilisateurs.modifierModeVacances(estActivé)
     }
 }
