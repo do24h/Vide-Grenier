@@ -6,7 +6,7 @@ import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.Utilisateur
 import ca.videgrenier.domaine.entité.État
-import ca.videgrenier.sourceDeDonnées.SourceDonnées
+import ca.videgrenier.sourceDeDonnées.SourceDonnéesTest
 import ca.videgrenier.sourceDeDonnées.SourceDonnéesBidon
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert
@@ -16,13 +16,13 @@ import org.mockito.Mockito
 class ModèleModeVacancesTests {
     /** Crée un article associé au vendeur choisi. */
     fun créerArticle(vendeur: String, marque: String = "Simons") = Article(
-        "Chemise", 20.0, Taille.M, Catégorie.HAUTS, État.BON, marque,
-        Genre.UNISEXE, "Chemise bleue", vendeur, "Verdun", 40, 60, 5.0
+        "Chemise", 2000L, Taille.M, Catégorie.HAUTS, État.BON, marque,
+        Genre.UNISEXE, "Chemise bleue", vendeur, "Verdun", 40, 60, 500L
     )
 
     /** Prépare une source contenant un article personnel et celui d'un autre vendeur. */
-    suspend fun créerSource(estActivé: Boolean): SourceDonnées {
-        val source = Mockito.mock(SourceDonnées::class.java)
+    suspend fun créerSource(estActivé: Boolean): SourceDonnéesTest {
+        val source = Mockito.mock(SourceDonnéesTest::class.java)
         Mockito.`when`(source.obtenirUtilisateurConnecté()).thenReturn(Utilisateur("Camille", null, estActivé))
         Mockito.`when`(source.listerArticles(false)).thenReturn(listOf(créerArticle("Camille", "Nike"), créerArticle("Sophie")))
         Mockito.`when`(source.listerFavoris()).thenReturn(emptyList())
@@ -62,7 +62,7 @@ class ModèleModeVacancesTests {
     @Test
     fun `étant donné un vendeur en vacances lorsque le catalogue charge alors les autres vendeurs restent visibles`() = runTest {
         val source = créerSource(true)
-        Assert.assertEquals(listOf("Sophie"), ModèleCatalogueStandard(source).listerArticles().map { it.article.vendeur })
+        Assert.assertEquals(listOf("Sophie"), ModèleCatalogueStandard(source, source, source, source).listerArticles().map { it.article.vendeur })
         Mockito.verify(source, Mockito.never()).retirerDuPanier(créerArticle("Camille", "Nike"))
         Mockito.verify(source, Mockito.never()).basculerFavori(créerArticle("Camille", "Nike"))
     }
@@ -70,7 +70,7 @@ class ModèleModeVacancesTests {
     /** Vérifie que la recherche partage la règle du catalogue avec un mot-clé et un filtre. */
     @Test
     fun `étant donné les vacances lorsque la recherche filtre une chemise alors mon article reste masqué`() = runTest {
-        val modèle = ModèleRechercheStandard(ModèleCatalogueStandard(créerSource(true)))
+        val modèle = ModèleRechercheStandard(créerCatalogue())
         val résultat = modèle.rechercherArticles("chemise", FiltreCatalogue.ParCatégorie(Catégorie.HAUTS))
         Assert.assertEquals(listOf("Sophie"), résultat.map { it.article.vendeur })
     }
@@ -79,7 +79,7 @@ class ModèleModeVacancesTests {
     @Test
     fun `étant donné des vacances lorsquon les désactive alors les articles réapparaissent sans être recréés`() = runTest {
         val source = créerSource(true)
-        val catalogue = ModèleCatalogueStandard(source)
+        val catalogue = ModèleCatalogueStandard(source, source, source, source)
         val recherche = ModèleRechercheStandard(catalogue)
         Assert.assertEquals(1, catalogue.listerArticles().size)
         Assert.assertEquals(1, recherche.rechercherArticles("chemise").size)
@@ -91,7 +91,7 @@ class ModèleModeVacancesTests {
     /** Vérifie que les filtres ne révèlent pas les marques des articles masqués. */
     @Test
     fun `étant donné les vacances lorsquon demande les marques alors les compteurs excluent mes articles`() = runTest {
-        val résultat = ModèleCatalogueStandard(créerSource(true)).listerValeursFiltre(CritèreClassement.MARQUE)
+        val résultat = créerCatalogue().listerValeursFiltre(CritèreClassement.MARQUE)
         Assert.assertEquals(listOf(ValeurFiltre(FiltreCatalogue.ParMarque("Simons"), 1)), résultat)
     }
 
@@ -100,7 +100,7 @@ class ModèleModeVacancesTests {
     fun `étant donné uniquement mes articles et les vacances lorsque je recherche alors le résultat est vide`() = runTest {
         val source = créerSource(true)
         Mockito.`when`(source.listerArticles(false)).thenReturn(listOf(créerArticle("Camille")))
-        Assert.assertTrue(ModèleRechercheStandard(ModèleCatalogueStandard(source)).rechercherArticles("chemise").isEmpty())
+        Assert.assertTrue(ModèleRechercheStandard(ModèleCatalogueStandard(source, source, source, source)).rechercherArticles("chemise").isEmpty())
     }
 
     /** Vérifie la propagation d'une erreur de sauvegarde vers le présentateur. */
@@ -115,5 +115,10 @@ class ModèleModeVacancesTests {
         } catch (erreurReçue: IllegalStateException) {
             Assert.assertSame(erreur, erreurReçue)
         }
+    }
+    /** Injecte les interfaces actuelles dans le catalogue utilisé par les tests d'exclusion. */
+    suspend fun créerCatalogue(): ModèleCatalogueStandard {
+        val source = créerSource(true)
+        return ModèleCatalogueStandard(source, source, source, source)
     }
 }

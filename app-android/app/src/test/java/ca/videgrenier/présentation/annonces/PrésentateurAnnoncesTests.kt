@@ -70,7 +70,7 @@ class PrésentateurAnnoncesTests {
         Assert.assertEquals(
             listOf(
                 listOf(
-                    AnnonceAffichage("Veste", "M", 20.0, "content://photo/1", 3)
+                    AnnonceAffichage("Veste", "M", 2000L, "content://photo/1", 3)
                 )
             ),
             vue.listes
@@ -203,8 +203,8 @@ class PrésentateurAnnoncesTests {
     /** Crée une annonce indépendante d'Android. */
     fun créerAnnonce(titre: String) = Annonce(
         article = Article(
-            titre, 20.0, Taille.M, Catégorie.HAUTS, État.BON, "Simons",
-            Genre.UNISEXE, "Veste bleue", "Vous", "Verdun", 45, 60, 5.0,
+            titre, 2000L, Taille.M, Catégorie.HAUTS, État.BON, "Simons",
+            Genre.UNISEXE, "Veste bleue", "Vous", "Verdun", 45, 60, 500L,
             photoUri = "content://photo/1"
         ),
         estVendue = false,
@@ -291,6 +291,6 @@ class PrésentateurAnnoncesTests {
 
         /** Retourne un profil fixe pour vérifier l'en-tête. */
         override suspend fun obtenirProfil(): ProfilUtilisateur =
-            ProfilUtilisateur("Marie", null, 0.0, false)
+            ProfilUtilisateur("Marie", null, 0L, false)
     }
 }
