@@ -14,6 +14,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileNotFoundException
 import ca.videgrenier.domaine.entité.Mouvement
+import ca.videgrenier.domaine.erreur.ErreurDonnées
 
 /**
  * Source enregistrée dans un fichier JSON local.
@@ -138,7 +139,7 @@ class SourceDonnéesLocale(
     /** Retourne les articles, triés par prix si demandé. */
     public override suspend fun listerArticles(
         trierParPrix: Boolean
-    ): List<Article> = verrou.withLock {
+    ): List<Article> = accéder {
         val articles = lireArticles(lireDonnées())
 
         if (trierParPrix) {
@@ -151,9 +152,9 @@ class SourceDonnéesLocale(
     /** Indique si un article est dans les favoris. */
     public override suspend fun estFavori(
         article: Article
-    ): Boolean = verrou.withLock {
+    ): Boolean = accéder {
         val données = lireDonnées()
-        val clé = trouverClé(données, article) ?: return@withLock false
+        val clé = trouverClé(données, article) ?: return@accéder false
 
         clé in lireClés(données, "favoris")
     }
@@ -161,9 +162,9 @@ class SourceDonnéesLocale(
     /** Ajoute ou retire un favori et retourne son nouvel état. */
     public override suspend fun basculerFavori(
         article: Article
-    ): Boolean = verrou.withLock {
+    ): Boolean = accéder {
         val données = lireDonnées()
-        val clé = trouverClé(données, article) ?: return@withLock false
+        val clé = trouverClé(données, article) ?: return@accéder false
         val clésFavoris = lireClés(données, "favoris")
 
         if (clé in clésFavoris) {
@@ -181,16 +182,16 @@ class SourceDonnéesLocale(
 
     /** Retourne les articles favoris. */
     public override suspend fun listerFavoris():
-            List<Article> = verrou.withLock {
+            List<Article> = accéder {
         lireArticlesDeLaListe(lireDonnées(), "favoris")
     }
 
     /** Ajoute un article au panier sans doublon. */
     public override suspend fun ajouterAuPanier(
         article: Article
-    ): Unit = verrou.withLock {
+    ): Unit = accéder {
         val données = lireDonnées()
-        val clé = trouverClé(données, article) ?: return@withLock
+        val clé = trouverClé(données, article) ?: return@accéder
         val clésPanier = lireClés(données, "panier")
 
         clésPanier.add(clé)
@@ -203,9 +204,9 @@ class SourceDonnéesLocale(
     /** Retire un article du panier et enregistre les modifications. */
     public override suspend fun retirerDuPanier(
         article: Article
-    ): Unit = verrou.withLock {
+    ): Unit = accéder {
         val données = lireDonnées()
-        val clé = trouverClé(données, article) ?: return@withLock
+        val clé = trouverClé(données, article) ?: return@accéder
         val clésPanier = lireClés(données, "panier")
 
         clésPanier.remove(clé)
@@ -217,7 +218,7 @@ class SourceDonnéesLocale(
 
     /** Retourne les articles du panier. */
     public override suspend fun listerPanier():
-            List<Article> = verrou.withLock {
+            List<Article> = accéder {
         lireArticlesDeLaListe(lireDonnées(), "panier")
     }
 
@@ -225,7 +226,7 @@ class SourceDonnéesLocale(
     /** Enregistre l'article publié en tête du catalogue, avec une nouvelle clé interne. */
     public override suspend fun publierArticle(
         article: Article
-    ): Unit = verrou.withLock {
+    ): Unit = accéder {
         val données = lireDonnées()
         val objetsArticles = lireObjetsArticles(données)
 
@@ -243,7 +244,7 @@ class SourceDonnéesLocale(
     }
 
     /** Retourne l'utilisateur connecté et son état de vacances enregistré. */
-    public override suspend fun obtenirUtilisateurConnecté(): Utilisateur = verrou.withLock {
+    public override suspend fun obtenirUtilisateurConnecté(): Utilisateur = accéder {
         Utilisateur(
             prénom = nomVendeur,
             photo = null,
@@ -252,14 +253,14 @@ class SourceDonnéesLocale(
     }
 
     /** Enregistre le mode vacances sans modifier les articles, les favoris ou le panier. */
-    public override suspend fun modifierModeVacances(estActivé: Boolean): Unit = verrou.withLock {
+    public override suspend fun modifierModeVacances(estActivé: Boolean): Unit = accéder {
         val données = lireDonnées()
         données.put("modeVacances", estActivé)
         enregistrerDonnées(données)
     }
 
     /** Retourne le portefeuille enregistré dans le fichier local (GET /utilisateurs/{utilisateurId}/portefeuille). */
-    public override suspend fun obtenirPortefeuille(): Portefeuille = verrou.withLock {
+    public override suspend fun obtenirPortefeuille(): Portefeuille = accéder {
         val données = lireDonnées()
         Portefeuille(
             solde = MontantsJson.lireCents(données, "soldeCents", "solde") ?: soldeInitial,
@@ -272,14 +273,14 @@ class SourceDonnéesLocale(
     public override suspend fun listerCommandes(): List<EntitéCommande> = emptyList()
 
     /** Retourne les mouvements enregistrés dans le fichier local. */
-    public override suspend fun listerMouvements(): List<Mouvement> = verrou.withLock {
+    public override suspend fun listerMouvements(): List<Mouvement> = accéder {
         lireMouvements(lireDonnées())
     }
 
     /** Retire le montant du transfert du solde, ajoute le mouvement en tête et enregistre le fichier. */
     public override suspend fun enregistrerTransfert(
         mouvement: Mouvement
-    ): Unit = verrou.withLock {
+    ): Unit = accéder {
         val données = lireDonnées()
         val solde = MontantsJson.lireCents(données, "soldeCents", "solde") ?: soldeInitial
         val mouvements = listOf(mouvement) + lireMouvements(données)
@@ -295,7 +296,7 @@ class SourceDonnéesLocale(
     }
 
     /** Retourne les articles publiés par l'utilisateur, puis ses ventes finalisées de démonstration. */
-    public override suspend fun listerAnnonces(): List<Annonce> = verrou.withLock {
+    public override suspend fun listerAnnonces(): List<Annonce> = accéder {
         val annoncesActives = lireArticles(lireDonnées())
             .filter { it.vendeur == nomVendeur }
             .map { article -> créerAnnonce(article, false) }
@@ -312,4 +313,20 @@ class SourceDonnéesLocale(
             ConvertisseurMouvementJson.convertirEnMouvement(tableauMouvements.getJSONObject(indice))
         }
     }
+
+    /**
+     * Exécute une opération sur le fichier, une seule à la fois.
+     * Une erreur de lecture, d'écriture ou de JSON devient une ErreurDonnées.Imprévue :
+     * aucune exception propre au stockage ne sort de la source.
+     */
+    private suspend fun <T> accéder(opération: () -> T): T =
+        verrou.withLock {
+            try {
+                opération()
+            } catch (erreur: ErreurDonnées) {
+                throw erreur
+            } catch (exception: Exception) {
+                throw ErreurDonnées.Imprévue()
+            }
+        }
 }
