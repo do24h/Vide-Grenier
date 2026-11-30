@@ -7,10 +7,8 @@ import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.Utilisateur
 import ca.videgrenier.domaine.entité.Annonce
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -140,197 +138,169 @@ class SourceDonnéesLocale(
     /** Retourne les articles, triés par prix si demandé. */
     public override suspend fun listerArticles(
         trierParPrix: Boolean
-    ): List<Article> = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            val articles = lireArticles(lireDonnées())
+    ): List<Article> = verrou.withLock {
+        val articles = lireArticles(lireDonnées())
 
-            if (trierParPrix) {
-                articles.sortedBy { it.prix }
-            } else {
-                articles
-            }
+        if (trierParPrix) {
+            articles.sortedBy { it.prix }
+        } else {
+            articles
         }
     }
 
     /** Indique si un article est dans les favoris. */
     public override suspend fun estFavori(
         article: Article
-    ): Boolean = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            val données = lireDonnées()
-            val clé = trouverClé(données, article) ?: return@withLock false
+    ): Boolean = verrou.withLock {
+        val données = lireDonnées()
+        val clé = trouverClé(données, article) ?: return@withLock false
 
-            clé in lireClés(données, "favoris")
-        }
+        clé in lireClés(données, "favoris")
     }
 
     /** Ajoute ou retire un favori et retourne son nouvel état. */
     public override suspend fun basculerFavori(
         article: Article
-    ): Boolean = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            val données = lireDonnées()
-            val clé = trouverClé(données, article) ?: return@withLock false
-            val clésFavoris = lireClés(données, "favoris")
+    ): Boolean = verrou.withLock {
+        val données = lireDonnées()
+        val clé = trouverClé(données, article) ?: return@withLock false
+        val clésFavoris = lireClés(données, "favoris")
 
-            if (clé in clésFavoris) {
-                clésFavoris.remove(clé)
-            } else {
-                clésFavoris.add(clé)
-            }
-
-            données.put("favoris", JSONArray(clésFavoris.toList()))
-
-            enregistrerDonnées(données)
-
-            clé in clésFavoris
+        if (clé in clésFavoris) {
+            clésFavoris.remove(clé)
+        } else {
+            clésFavoris.add(clé)
         }
+
+        données.put("favoris", JSONArray(clésFavoris.toList()))
+
+        enregistrerDonnées(données)
+
+        clé in clésFavoris
     }
 
     /** Retourne les articles favoris. */
     public override suspend fun listerFavoris():
-            List<Article> = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            lireArticlesDeLaListe(lireDonnées(), "favoris")
-        }
+            List<Article> = verrou.withLock {
+        lireArticlesDeLaListe(lireDonnées(), "favoris")
     }
 
     /** Ajoute un article au panier sans doublon. */
     public override suspend fun ajouterAuPanier(
         article: Article
-    ): Unit = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            val données = lireDonnées()
-            val clé = trouverClé(données, article) ?: return@withLock
-            val clésPanier = lireClés(données, "panier")
+    ): Unit = verrou.withLock {
+        val données = lireDonnées()
+        val clé = trouverClé(données, article) ?: return@withLock
+        val clésPanier = lireClés(données, "panier")
 
-            clésPanier.add(clé)
+        clésPanier.add(clé)
 
-            données.put("panier", JSONArray(clésPanier.toList()))
+        données.put("panier", JSONArray(clésPanier.toList()))
 
-            enregistrerDonnées(données)
-        }
+        enregistrerDonnées(données)
     }
 
     /** Retire un article du panier et enregistre les modifications. */
     public override suspend fun retirerDuPanier(
         article: Article
-    ): Unit = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            val données = lireDonnées()
-            val clé = trouverClé(données, article) ?: return@withLock
-            val clésPanier = lireClés(données, "panier")
+    ): Unit = verrou.withLock {
+        val données = lireDonnées()
+        val clé = trouverClé(données, article) ?: return@withLock
+        val clésPanier = lireClés(données, "panier")
 
-            clésPanier.remove(clé)
+        clésPanier.remove(clé)
 
-            données.put("panier", JSONArray(clésPanier.toList()))
+        données.put("panier", JSONArray(clésPanier.toList()))
 
-            enregistrerDonnées(données)
-        }
+        enregistrerDonnées(données)
     }
 
     /** Retourne les articles du panier. */
     public override suspend fun listerPanier():
-            List<Article> = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            lireArticlesDeLaListe(lireDonnées(), "panier")
-        }
+            List<Article> = verrou.withLock {
+        lireArticlesDeLaListe(lireDonnées(), "panier")
     }
 
 
     /** Enregistre l'article publié en tête du catalogue, avec une nouvelle clé interne. */
     public override suspend fun publierArticle(
         article: Article
-    ): Unit = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            val données = lireDonnées()
-            val objetsArticles = lireObjetsArticles(données)
+    ): Unit = verrou.withLock {
+        val données = lireDonnées()
+        val objetsArticles = lireObjetsArticles(données)
 
-            val nouvelleClé =
-                (objetsArticles.maxOfOrNull { ConvertisseurArticleJson.lireClé(it) } ?: 0L) + 1L
+        val nouvelleClé =
+            (objetsArticles.maxOfOrNull { ConvertisseurArticleJson.lireClé(it) } ?: 0L) + 1L
 
-            val tableauArticles = JSONArray().apply {
-                put(ConvertisseurArticleJson.convertirEnJson(article, nouvelleClé))
-                objetsArticles.forEach { objetJson -> put(objetJson) }
-            }
-
-            données.put("articles", tableauArticles)
-
-            enregistrerDonnées(données)
+        val tableauArticles = JSONArray().apply {
+            put(ConvertisseurArticleJson.convertirEnJson(article, nouvelleClé))
+            objetsArticles.forEach { objetJson -> put(objetJson) }
         }
+
+        données.put("articles", tableauArticles)
+
+        enregistrerDonnées(données)
     }
 
     /** Retourne l'utilisateur connecté et son état de vacances enregistré. */
-    public override suspend fun obtenirUtilisateurConnecté(): Utilisateur = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            Utilisateur(
-                prénom = nomVendeur,
-                photo = null,
-                modeVacances = lireDonnées().optBoolean("modeVacances", false)
-            )
-        }
+    public override suspend fun obtenirUtilisateurConnecté(): Utilisateur = verrou.withLock {
+        Utilisateur(
+            prénom = nomVendeur,
+            photo = null,
+            modeVacances = lireDonnées().optBoolean("modeVacances", false)
+        )
     }
 
     /** Enregistre le mode vacances sans modifier les articles, les favoris ou le panier. */
-    public override suspend fun modifierModeVacances(estActivé: Boolean): Unit = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            val données = lireDonnées()
-            données.put("modeVacances", estActivé)
-            enregistrerDonnées(données)
-        }
+    public override suspend fun modifierModeVacances(estActivé: Boolean): Unit = verrou.withLock {
+        val données = lireDonnées()
+        données.put("modeVacances", estActivé)
+        enregistrerDonnées(données)
     }
 
     /** Retourne le portefeuille enregistré dans le fichier local (GET /utilisateurs/{utilisateurId}/portefeuille). */
-    public override suspend fun obtenirPortefeuille(): Portefeuille = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            val données = lireDonnées()
-            Portefeuille(
-                solde = MontantsJson.lireCents(données, "soldeCents", "solde") ?: soldeInitial,
-                montantEnAttente = MontantsJson.lireCents(données, "montantEnAttenteCents", "montantEnAttente")
-                    ?: montantEnAttenteInitial
-            )
-        }
+    public override suspend fun obtenirPortefeuille(): Portefeuille = verrou.withLock {
+        val données = lireDonnées()
+        Portefeuille(
+            solde = MontantsJson.lireCents(données, "soldeCents", "solde") ?: soldeInitial,
+            montantEnAttente = MontantsJson.lireCents(données, "montantEnAttenteCents", "montantEnAttente")
+                ?: montantEnAttenteInitial
+        )
     }
 
     /** Retourne une liste vide tant que les commandes du paiement ne sont pas raccordées. */
     public override suspend fun listerCommandes(): List<EntitéCommande> = emptyList()
 
     /** Retourne les mouvements enregistrés dans le fichier local. */
-    public override suspend fun listerMouvements(): List<Mouvement> = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            lireMouvements(lireDonnées())
-        }
+    public override suspend fun listerMouvements(): List<Mouvement> = verrou.withLock {
+        lireMouvements(lireDonnées())
     }
 
     /** Retire le montant du transfert du solde, ajoute le mouvement en tête et enregistre le fichier. */
     public override suspend fun enregistrerTransfert(
         mouvement: Mouvement
-    ): Unit = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            val données = lireDonnées()
-            val solde = MontantsJson.lireCents(données, "soldeCents", "solde") ?: soldeInitial
-            val mouvements = listOf(mouvement) + lireMouvements(données)
+    ): Unit = verrou.withLock {
+        val données = lireDonnées()
+        val solde = MontantsJson.lireCents(données, "soldeCents", "solde") ?: soldeInitial
+        val mouvements = listOf(mouvement) + lireMouvements(données)
 
-            données.put("soldeCents", solde - mouvement.montant)
-            données.remove("solde")
-            données.put(
-                "mouvements",
-                JSONArray(mouvements.map { ConvertisseurMouvementJson.convertirEnJson(it) })
-            )
+        données.put("soldeCents", solde - mouvement.montant)
+        données.remove("solde")
+        données.put(
+            "mouvements",
+            JSONArray(mouvements.map { ConvertisseurMouvementJson.convertirEnJson(it) })
+        )
 
-            enregistrerDonnées(données)
-        }
+        enregistrerDonnées(données)
     }
 
     /** Retourne les articles publiés par l'utilisateur, puis ses ventes finalisées de démonstration. */
-    public override suspend fun listerAnnonces(): List<Annonce> = withContext(Dispatchers.IO) {
-        verrou.withLock {
-            val annoncesActives = lireArticles(lireDonnées())
-                .filter { it.vendeur == nomVendeur }
-                .map { article -> créerAnnonce(article, false) }
+    public override suspend fun listerAnnonces(): List<Annonce> = verrou.withLock {
+        val annoncesActives = lireArticles(lireDonnées())
+            .filter { it.vendeur == nomVendeur }
+            .map { article -> créerAnnonce(article, false) }
 
-            annoncesActives + créerAnnoncesVendues(créerCommandesFictives(nomVendeur))
-        }
+        annoncesActives + créerAnnoncesVendues(créerCommandesFictives(nomVendeur))
     }
 
     /** Retourne les mouvements du fichier, ou les mouvements fictifs s'il n'en contient pas encore. */
