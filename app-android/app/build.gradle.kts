@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation("androidx.viewpager2:viewpager2:1.1.0")
     testImplementation(libs.junit)
+    testImplementation("com.vaadin.external.google:android-json:0.0.20131108.vaadin1")
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockito.core)
     androidTestImplementation(libs.androidx.junit)

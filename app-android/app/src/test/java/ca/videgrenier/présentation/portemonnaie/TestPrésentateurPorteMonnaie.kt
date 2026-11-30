@@ -22,15 +22,15 @@ class TestPrésentateurPorteMonnaie {
     /** Crée le porte-monnaie de démonstration : une vente récente et un achat plus ancien. */
     fun créerPorteMonnaie(mouvements: List<Mouvement> = créerMouvements()): PorteMonnaie =
         PorteMonnaie(
-            solde = 48.0,
-            montantEnAttente = 19.0,
+            solde = 4800L,
+            montantEnAttente = 1900L,
             mouvements = mouvements
         )
 
     /** Crée les mouvements de démonstration, déjà du plus récent au plus ancien. */
     fun créerMouvements(): List<Mouvement> = listOf(
-        Mouvement(titre = "Chemise en lin", montant = 19.0, date = "2026-11-21", type = TypeMouvement.VENTE),
-        Mouvement(titre = "Jean droit", montant = 25.0, date = "2026-11-12", type = TypeMouvement.ACHAT)
+        Mouvement(titre = "Chemise en lin", montant = 1900L, date = "2026-11-21", type = TypeMouvement.VENTE),
+        Mouvement(titre = "Jean droit", montant = 2500L, date = "2026-11-12", type = TypeMouvement.ACHAT)
     )
 
     /** Vérifie que la vue reçoit les montants et l'historique avec une vente positive et un achat négatif. */
@@ -41,12 +41,12 @@ class TestPrésentateurPorteMonnaie {
         environnement.présentateur.traiterDémarrage()
         advanceUntilIdle()
 
-        assertEquals(listOf(48.0 to 19.0), environnement.vue.montantsAffichés)
+        assertEquals(listOf(4800L to 1900L), environnement.vue.montantsAffichés)
         assertEquals(
             listOf(
                 listOf(
-                    MouvementAffichage(titre = "Chemise en lin", date = "2026-11-21", montantSigné = 19.0),
-                    MouvementAffichage(titre = "Jean droit", date = "2026-11-12", montantSigné = -25.0)
+                    MouvementAffichage(titre = "Chemise en lin", date = "2026-11-21", montantSigné = 1900L),
+                    MouvementAffichage(titre = "Jean droit", date = "2026-11-12", montantSigné = -2500L)
                 )
             ),
             environnement.vue.mouvementsAffichés
@@ -168,7 +168,7 @@ class TestPrésentateurPorteMonnaie {
     fun `étant donné un solde nul lorsque l'on touche Transférer alors le transfert est impossible et rien n'est demandé`() = runTest {
         val environnement = EnvironnementPorteMonnaie(
             this,
-            FauxModèlePortefeuille(créerPorteMonnaie().copy(solde = 0.0))
+            FauxModèlePortefeuille(créerPorteMonnaie().copy(solde = 0L))
         )
 
         environnement.présentateur.traiterDémarrage()
@@ -189,7 +189,7 @@ class TestPrésentateurPorteMonnaie {
         advanceUntilIdle()
         environnement.présentateur.traiterTransfert()
 
-        assertEquals(listOf(48.0), environnement.vue.confirmationsDemandées)
+        assertEquals(listOf(4800L), environnement.vue.confirmationsDemandées)
         environnement.présentateur.détacherVue()
     }
 
@@ -207,9 +207,9 @@ class TestPrésentateurPorteMonnaie {
 
         assertEquals(1, modèle.nombreTransferts)
         assertEquals(1, environnement.vue.nombreTransfertsEffectués)
-        assertEquals(0.0 to 19.0, environnement.vue.montantsAffichés.last())
+        assertEquals(0L to 1900L, environnement.vue.montantsAffichés.last())
         assertEquals(
-            MouvementAffichage(titre = "", date = "2026-11-27", montantSigné = -48.0, estTransfert = true),
+            MouvementAffichage(titre = "", date = "2026-11-27", montantSigné = -4800L, estTransfert = true),
             environnement.vue.mouvementsAffichés.last().first()
         )
         assertEquals(false, environnement.vue.étatsTransfertPossible.last())
@@ -230,7 +230,7 @@ class TestPrésentateurPorteMonnaie {
 
         assertEquals(0, modèle.nombreTransferts)
         assertEquals(0, environnement.vue.nombreTransfertsEffectués)
-        assertEquals(listOf(48.0 to 19.0), environnement.vue.montantsAffichés)
+        assertEquals(listOf(4800L to 1900L), environnement.vue.montantsAffichés)
         environnement.présentateur.détacherVue()
     }
 
@@ -272,12 +272,12 @@ class EnvironnementPorteMonnaie(portéeTest: TestScope, val modèle: FauxModèle
  * Fausse vue qui retient tous les appels reçus du Présentateur.
  */
 class FausseVuePorteMonnaie : ContratPorteMonnaie.Vue {
-    val montantsAffichés = mutableListOf<Pair<Double, Double>>()
+    val montantsAffichés = mutableListOf<Pair<Long, Long>>()
     val mouvementsAffichés = mutableListOf<List<MouvementAffichage>>()
     val étatsAucunMouvement = mutableListOf<Boolean>()
     val étatsExplication = mutableListOf<Boolean>()
     val étatsTransfertPossible = mutableListOf<Boolean>()
-    val confirmationsDemandées = mutableListOf<Double>()
+    val confirmationsDemandées = mutableListOf<Long>()
     var nombreErreurs = 0
     var nombreTransfertsEffectués = 0
     var nombreErreursTransfert = 0
@@ -285,7 +285,7 @@ class FausseVuePorteMonnaie : ContratPorteMonnaie.Vue {
     var nombreFermetures = 0
 
     /** Retient le montant disponible et le montant en attente. */
-    public override fun afficherMontants(solde: Double, montantEnAttente: Double) {
+    public override fun afficherMontants(solde: Long, montantEnAttente: Long) {
         montantsAffichés.add(solde to montantEnAttente)
     }
 
@@ -315,7 +315,7 @@ class FausseVuePorteMonnaie : ContratPorteMonnaie.Vue {
     }
 
     /** Retient le montant dont la confirmation est demandée. */
-    public override fun afficherConfirmationTransfert(montant: Double) {
+    public override fun afficherConfirmationTransfert(montant: Long) {
         confirmationsDemandées.add(montant)
     }
 
@@ -362,7 +362,7 @@ class FauxModèlePortefeuille(
     }
 
     /** Retourne le montant positif pour une vente et négatif pour un achat ou un transfert. */
-    public override fun montantSigné(mouvement: Mouvement): Double =
+    public override fun montantSigné(mouvement: Mouvement): Long =
         if (mouvement.type == TypeMouvement.VENTE) mouvement.montant else -mouvement.montant
 
     /** Met le solde à zéro et ajoute le transfert en tête, refuse un solde nul, ou lance une erreur. */
@@ -371,7 +371,7 @@ class FauxModèlePortefeuille(
         if (transfertEnÉchec) {
             throw IllegalStateException()
         }
-        if (porteMonnaie.solde <= 0.0) {
+        if (porteMonnaie.solde <= 0L) {
             return RésultatTransfert.SOLDE_VIDE
         }
         val transfert = Mouvement(
@@ -381,7 +381,7 @@ class FauxModèlePortefeuille(
             type = TypeMouvement.TRANSFERT
         )
         porteMonnaie = porteMonnaie.copy(
-            solde = 0.0,
+            solde = 0L,
             mouvements = listOf(transfert) + porteMonnaie.mouvements
         )
         return RésultatTransfert.EFFECTUÉ

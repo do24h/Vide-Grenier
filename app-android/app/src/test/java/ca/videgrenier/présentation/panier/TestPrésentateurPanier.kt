@@ -52,11 +52,11 @@ class TestPrésentateurPanier {
     @Test
     fun `étant donné un panier rempli lorsque lécran démarre alors la vue reçoit les cartes et le total`() {
         modèle.articles.add(créerArticle())
-        modèle.total = 17.0
+        modèle.total = 1700L
         présentateur.traiterDémarrage()
         exécuterTâches()
-        Assert.assertEquals(listOf(ArticlePanierAffichage("Veste", Taille.M, 12.0, 5.0, "photo-veste")), vue.articles)
-        Assert.assertEquals(listOf(17.0), vue.totaux)
+        Assert.assertEquals(listOf(ArticlePanierAffichage("Veste", Taille.M, 1200L, 500L, "photo-veste")), vue.articles)
+        Assert.assertEquals(listOf(1700L), vue.totaux)
         Assert.assertEquals(listOf(false), vue.étatsVides)
         Assert.assertEquals(0, vue.nombreErreurs)
     }
@@ -64,12 +64,12 @@ class TestPrésentateurPanier {
     /** Vérifie que le total provient du modèle, livraison comprise. */
     @Test
     fun `étant donné plusieurs articles lorsque le modèle fournit le total alors la vue reçoit ce total`() {
-        modèle.articles.addAll(listOf(créerArticle(), créerArticle().copy(titre = "Robe", prix = 28.0)))
-        modèle.total = 50.0
+        modèle.articles.addAll(listOf(créerArticle(), créerArticle().copy(titre = "Robe", prix = 2800L)))
+        modèle.total = 5000L
         présentateur.traiterDémarrage()
         exécuterTâches()
         Assert.assertEquals(2, vue.articles.size)
-        Assert.assertEquals(listOf(50.0), vue.totaux)
+        Assert.assertEquals(listOf(5000L), vue.totaux)
     }
 
     /** Vérifie le message vide sans demande d'affichage du total. */
@@ -86,16 +86,16 @@ class TestPrésentateurPanier {
     @Test
     fun `étant donné deux articles lorsquon retire le second alors la liste et le total sont actualisés`() {
         val premierArticle = créerArticle()
-        val secondArticle = premierArticle.copy(titre = "Robe", prix = 28.0)
+        val secondArticle = premierArticle.copy(titre = "Robe", prix = 2800L)
         modèle.articles.addAll(listOf(premierArticle, secondArticle))
         présentateur.traiterDémarrage()
         exécuterTâches()
-        modèle.total = 17.0
+        modèle.total = 1700L
         présentateur.traiterRetrait(1)
         exécuterTâches()
         Assert.assertEquals(listOf(secondArticle), modèle.retraits)
         Assert.assertEquals(listOf("Veste"), vue.articles.map { it.titre })
-        Assert.assertEquals(17.0, vue.totaux.last(), 0.0)
+        Assert.assertEquals(1700L, vue.totaux.last())
         Assert.assertEquals(2, modèle.nombreChargements)
     }
 
@@ -235,13 +235,13 @@ class TestPrésentateurPanier {
     }
 
     /** Crée un article complet pour les scénarios du panier. */
-    fun créerArticle() = Article("Veste", 12.0, Taille.M, Catégorie.HAUTS, État.BON,
-        "Simons", Genre.UNISEXE, "Veste bleue", "Camille", "Verdun", 45, 60, 5.0,
+    fun créerArticle() = Article("Veste", 1200L, Taille.M, Catégorie.HAUTS, État.BON,
+        "Simons", Genre.UNISEXE, "Veste bleue", "Camille", "Verdun", 45, 60, 500L,
         photoUri = "photo-veste")
 
     class FausseVue : ContratPanier.Vue {
         var articles = emptyList<ArticlePanierAffichage>()
-        val totaux = mutableListOf<Double>()
+        val totaux = mutableListOf<Long>()
         val étatsVides = mutableListOf<Boolean>()
         var nombreErreurs = 0
         var nombreOuvertures = 0
@@ -249,7 +249,7 @@ class TestPrésentateurPanier {
         /** Retient les cartes reçues. */
         override fun afficherArticles(articles: List<ArticlePanierAffichage>) { this.articles = articles }
         /** Retient les totaux reçus. */
-        override fun afficherTotal(total: Double) { totaux.add(total) }
+        override fun afficherTotal(total: Long) { totaux.add(total) }
         /** Retient les changements d'état vide. */
         override fun afficherÉtatVide(estVide: Boolean) { étatsVides.add(estVide) }
         /** Compte les erreurs présentées. */
@@ -261,7 +261,7 @@ class TestPrésentateurPanier {
     class FauxModèlePanier(val répartiteurAttendu: CoroutineDispatcher) : ModèlePanier {
         val articles = mutableListOf<Article>()
         val retraits = mutableListOf<Article>()
-        var total = 0.0
+        var total = 0L
         var nombreChargements = 0
         var échecChargement = false
         var échecRetrait = false
@@ -289,7 +289,7 @@ class TestPrésentateurPanier {
             return articles.toList()
         }
         /** Fournit le total configuré pour le scénario. */
-        override suspend fun calculerTotal(): Double {
+        override suspend fun calculerTotal(): Long {
             vérifierRépartiteur()
             return total
         }

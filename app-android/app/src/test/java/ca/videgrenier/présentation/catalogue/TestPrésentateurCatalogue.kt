@@ -30,7 +30,7 @@ import ca.videgrenier.présentation.modèle.ValeurFiltre
 class TestPrésentateurCatalogue {
 
     /** Crée un article de démonstration avec les valeurs utiles aux tests. */
-    fun créerArticle(titre: String, prix: Double): ArticleCatalogue =
+    fun créerArticle(titre: String, prix: Long): ArticleCatalogue =
         ArticleCatalogue(
             article = Article(
                 titre = titre,
@@ -45,7 +45,7 @@ class TestPrésentateurCatalogue {
                 quartier = "Rosemont",
                 largeurCm = 40,
                 longueurCm = 60,
-                prixLivraison = 5.0
+                prixLivraison = 500L
             ),
             estFavori = false,
             aBaisseDePrix = false,
@@ -55,7 +55,7 @@ class TestPrésentateurCatalogue {
     /** Vérifie que la vue affiche les articles fournis par le modèle. */
     @Test
     fun `étant donné des articles lorsque le catalogue se charge alors la vue les affiche`() = runTest {
-        val articles = listOf(créerArticle("Veste", 30.0), créerArticle("Robe", 25.0))
+        val articles = listOf(créerArticle("Veste", 3000L), créerArticle("Robe", 2500L))
         val environnement = EnvironnementCatalogue(this, articles)
 
         environnement.présentateur.traiterDémarrage()
@@ -81,7 +81,7 @@ class TestPrésentateurCatalogue {
     /** Vérifie que le modèle est appelé sur le répartiteur d'arrière-plan et la vue seulement après. */
     @Test
     fun `étant donné un chargement lorsque les tâches ne sont pas exécutées alors rien n'est affiché et le modèle tourne en arrière-plan`() = runTest {
-        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 30.0)))
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 3000L)))
 
         environnement.présentateur.traiterDémarrage()
 
@@ -146,7 +146,7 @@ class TestPrésentateurCatalogue {
     /** Vérifie que le choix d'une position ouvre le détail de l'article affiché à cette position. */
     @Test
     fun `étant donné un article affiché lorsque l'on choisit sa position alors la vue ouvre son détail`() = runTest {
-        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 30.0)))
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 3000L)))
 
         environnement.présentateur.traiterDémarrage()
         advanceUntilIdle()
@@ -182,7 +182,7 @@ class TestPrésentateurCatalogue {
     /** Vérifie que le favori est basculé par le modèle des favoris, puis que le catalogue est rechargé. */
     @Test
     fun `étant donné un article lorsque l'on bascule son favori alors le modèle des favoris le reçoit et la grille est rechargée`() = runTest {
-        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Jupe", 18.0)))
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Jupe", 1800L)))
 
         environnement.présentateur.traiterDémarrage()
         advanceUntilIdle()
@@ -197,7 +197,7 @@ class TestPrésentateurCatalogue {
     /** Vérifie que l'ajout au panier passe par le modèle du panier et garde le classement choisi. */
     @Test
     fun `étant donné un classement lorsque l'on ajoute au panier alors le modèle du panier le reçoit et le classement est conservé`() = runTest {
-        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Chemise", 22.0)))
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Chemise", 2200L)))
 
         environnement.présentateur.traiterClassement(CritèreClassement.CATÉGORIE)
         advanceUntilIdle()
@@ -212,7 +212,7 @@ class TestPrésentateurCatalogue {
     /** Vérifie qu'aucune tâche n'appelle la vue après son détachement. */
     @Test
     fun `étant donné un chargement en cours lorsque la vue est détachée alors la vue ne reçoit rien`() = runTest {
-        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 30.0)))
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 3000L)))
 
         environnement.présentateur.traiterDémarrage()
         environnement.présentateur.détacherVue()
@@ -240,7 +240,7 @@ class TestPrésentateurCatalogue {
     /** Vérifie que la valeur choisie devient un filtre envoyé au modèle et affiché en capsule. */
     @Test
     fun `étant donné les valeurs d'un critère lorsque l'on choisit une valeur alors le modèle reçoit le filtre et la vue affiche sa capsule`() = runTest {
-        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 30.0)))
+        val environnement = EnvironnementCatalogue(this, listOf(créerArticle("Veste", 3000L)))
         val hauts = FiltreCatalogue.ParCatégorie(Catégorie.HAUTS)
         environnement.modèleCatalogue.valeursFiltre = listOf(
             ValeurFiltre(hauts, 1),
@@ -538,7 +538,7 @@ class FauxModèlePanier : ModèlePanier {
     public override suspend fun listerPanier(): List<Article> = emptyList()
 
     /** Retourne un total nul. */
-    public override suspend fun calculerTotal(): Double = 0.0
+    public override suspend fun calculerTotal(): Long = 0L
 }
 
 /**

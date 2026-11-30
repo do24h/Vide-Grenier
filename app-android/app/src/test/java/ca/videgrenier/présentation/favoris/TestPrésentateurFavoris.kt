@@ -65,10 +65,10 @@ class TestPrésentateurFavoris {
 
         val carteAttendue = ArticleFavoriAffichage(
             titre = "Veste",
-            prix = 12.0,
+            prix = 1200L,
             taille = "M",
             quartier = "Verdun",
-            prixPrécédent = 15.0,
+            prixPrécédent = 1500L,
             baisseDePrix = true,
             photoUri = "photo-veste"
         )
@@ -277,7 +277,7 @@ class TestPrésentateurFavoris {
     /** Crée les données de l’article utilisé dans les scénarios. */
     fun créerArticle(): Article = Article(
         titre = "Veste",
-        prix = 12.0,
+        prix = 1200L,
         taille = Taille.M,
         catégorie = Catégorie.HAUTS,
         état = État.BON,
@@ -288,8 +288,8 @@ class TestPrésentateurFavoris {
         quartier = "Verdun",
         largeurCm = 45,
         longueurCm = 60,
-        prixLivraison = 5.0,
-        prixPrécédent = 15.0,
+        prixLivraison = 500L,
+        prixPrécédent = 1500L,
         photoUri = "photo-veste"
     )
 

@@ -222,9 +222,9 @@ class TestPrésentateurCommandes {
 
     /** Crée une commande indépendante d'Android. */
     fun créerCommande() = EntitéCommande(
-        Article("Veste", 20.0, Taille.M, Catégorie.HAUTS, État.BON, "Simons",
-            Genre.UNISEXE, "Veste bleue", "Camille", "Verdun", 45, 60, 5.0),
-        15.0, RôleCommande.VENTE, ÉtatCommande.EN_COURS
+        Article("Veste", 2000L, Taille.M, Catégorie.HAUTS, État.BON, "Simons",
+            Genre.UNISEXE, "Veste bleue", "Camille", "Verdun", 45, 60, 500L),
+        1500L, RôleCommande.VENTE, ÉtatCommande.EN_COURS
     )
 
     class FausseVue : ContratCommandes.Vue {

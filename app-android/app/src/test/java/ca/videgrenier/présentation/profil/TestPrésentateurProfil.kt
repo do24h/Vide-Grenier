@@ -21,7 +21,7 @@ class TestPrésentateurProfil {
         ProfilUtilisateur(
             prénom = "Camille",
             photo = null,
-            solde = 48.0,
+            solde = 4800L,
             modeVacances = false
         )
 

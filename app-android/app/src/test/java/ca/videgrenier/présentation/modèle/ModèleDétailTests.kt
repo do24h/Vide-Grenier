@@ -15,7 +15,7 @@ class ModèleDétailTests {
     public fun créerArticle(titre: String): Article {
         return Article(
             titre = titre,
-            prix = 20.0,
+            prix = 2000L,
             taille = Taille.M,
             catégorie = Catégorie.HAUTS,
             état = État.BON,
@@ -26,7 +26,7 @@ class ModèleDétailTests {
             quartier = "Rosemont",
             largeurCm = 30,
             longueurCm = 50,
-            prixLivraison = 5.0
+            prixLivraison = 500L
         )
     }
 
