@@ -40,7 +40,7 @@ class SourceDonnéesLocale(
     private val montantEnAttenteInitial = 1900L
 
     /** Lit les données enregistrées ou initialise le catalogue. */
-    public fun lireDonnées(): JSONObject {
+    private fun lireDonnées(): JSONObject {
         return try {
             JSONObject(
                 fichier.readFully().toString(Charsets.UTF_8)
@@ -73,7 +73,7 @@ class SourceDonnéesLocale(
     }
 
     /** Enregistre les données dans le fichier local. */
-    public fun enregistrerDonnées(données: JSONObject) {
+    private fun enregistrerDonnées(données: JSONObject) {
         val flux = fichier.startWrite()
 
         try {
@@ -89,7 +89,7 @@ class SourceDonnéesLocale(
     }
 
     /** Retourne les objets JSON des articles enregistrés. */
-    public fun lireObjetsArticles(données: JSONObject): List<JSONObject> {
+    private fun lireObjetsArticles(données: JSONObject): List<JSONObject> {
         val tableauArticles = données.getJSONArray("articles")
 
         return List(tableauArticles.length()) { indice ->
@@ -98,13 +98,13 @@ class SourceDonnéesLocale(
     }
 
     /** Reconstruit la liste des articles enregistrés. */
-    public fun lireArticles(données: JSONObject): List<Article> =
+    private fun lireArticles(données: JSONObject): List<Article> =
         lireObjetsArticles(données).map { objetJson ->
             ConvertisseurArticleJson.convertirEnArticle(objetJson)
         }
 
     /** Retourne les clés internes enregistrées dans une liste JSON (« favoris » ou « panier »). */
-    public fun lireClés(
+    private fun lireClés(
         données: JSONObject,
         nomListe: String
     ): MutableSet<Long> {
@@ -116,7 +116,7 @@ class SourceDonnéesLocale(
     }
 
     /** Retrouve la clé interne de l'article, ou null s'il n'est pas dans le catalogue. */
-    public fun trouverClé(données: JSONObject, article: Article): Long? =
+    private fun trouverClé(données: JSONObject, article: Article): Long? =
         lireObjetsArticles(données)
             .firstOrNull { objetJson ->
                 ConvertisseurArticleJson.convertirEnArticle(objetJson) == article
@@ -124,7 +124,7 @@ class SourceDonnéesLocale(
             ?.let { objetJson -> ConvertisseurArticleJson.lireClé(objetJson) }
 
     /** Retourne, dans l'ordre du catalogue, les articles dont la clé figure dans la liste JSON. */
-    public fun lireArticlesDeLaListe(
+    private fun lireArticlesDeLaListe(
         données: JSONObject,
         nomListe: String
     ): List<Article> {
@@ -304,7 +304,7 @@ class SourceDonnéesLocale(
     }
 
     /** Retourne les mouvements du fichier, ou les mouvements fictifs s'il n'en contient pas encore. */
-    public fun lireMouvements(données: JSONObject): List<Mouvement> {
+    private fun lireMouvements(données: JSONObject): List<Mouvement> {
         val tableauMouvements =
             données.optJSONArray("mouvements") ?: return créerMouvementsFictifs()
 
