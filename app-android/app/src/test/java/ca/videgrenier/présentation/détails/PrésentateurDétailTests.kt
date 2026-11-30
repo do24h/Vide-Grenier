@@ -1,5 +1,7 @@
 package ca.videgrenier.présentation.détails
 
+import ca.videgrenier.R
+import ca.videgrenier.domaine.erreur.ErreurDonnées
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.présentation.modèle.ModèleDétail
 import ca.videgrenier.présentation.modèle.ModèleFavoris
@@ -306,6 +308,90 @@ class PrésentateurDétailTests {
             assertTrue(contexte.modèleDétail.lectureTerminée)
         }
 
+    /** Vérifie le libellé affiché lorsque le chargement échoue avec ServeurInaccessible. */
+    @Test
+    public fun erreurServeurInaccessibleAfficheLeMessageCorrespondant() = runTest {
+        val contexte = créerContexte()
+        contexte.modèleDétail.erreur = ErreurDonnées.ServeurInaccessible()
+
+        contexte.présentateur.demarrer()
+        contexte.exécuterTâches()
+
+        assertEquals(listOf(R.string.erreur_serveur_inaccessible), contexte.vue.messagesErreur)
+        assertTrue(contexte.vue.articlesAffichés.isEmpty())
+        contexte.présentateur.détacherVue()
+    }
+
+    /** Vérifie le libellé affiché lorsque le chargement échoue avec NonAuthentifié. */
+    @Test
+    public fun erreurNonAuthentifiéAfficheLeMessageCorrespondant() = runTest {
+        val contexte = créerContexte()
+        contexte.modèleDétail.erreur = ErreurDonnées.NonAuthentifié()
+
+        contexte.présentateur.demarrer()
+        contexte.exécuterTâches()
+
+        assertEquals(listOf(R.string.erreur_non_authentifie), contexte.vue.messagesErreur)
+        assertTrue(contexte.vue.articlesAffichés.isEmpty())
+        contexte.présentateur.détacherVue()
+    }
+
+    /** Vérifie le libellé affiché lorsque le chargement échoue avec Introuvable. */
+    @Test
+    public fun erreurIntrouvableAfficheLeMessageCorrespondant() = runTest {
+        val contexte = créerContexte()
+        contexte.modèleDétail.erreur = ErreurDonnées.Introuvable()
+
+        contexte.présentateur.demarrer()
+        contexte.exécuterTâches()
+
+        assertEquals(listOf(R.string.erreur_introuvable), contexte.vue.messagesErreur)
+        assertTrue(contexte.vue.articlesAffichés.isEmpty())
+        contexte.présentateur.détacherVue()
+    }
+
+    /** Vérifie le libellé affiché lorsque le chargement échoue avec DonnéeInvalide. */
+    @Test
+    public fun erreurDonnéeInvalideAfficheLeMessageCorrespondant() = runTest {
+        val contexte = créerContexte()
+        contexte.modèleDétail.erreur = ErreurDonnées.DonnéeInvalide()
+
+        contexte.présentateur.demarrer()
+        contexte.exécuterTâches()
+
+        assertEquals(listOf(R.string.erreur_donnee_invalide), contexte.vue.messagesErreur)
+        assertTrue(contexte.vue.articlesAffichés.isEmpty())
+        contexte.présentateur.détacherVue()
+    }
+
+    /** Vérifie le libellé affiché lorsque le chargement échoue avec Conflit. */
+    @Test
+    public fun erreurConflitAfficheLeMessageCorrespondant() = runTest {
+        val contexte = créerContexte()
+        contexte.modèleDétail.erreur = ErreurDonnées.Conflit()
+
+        contexte.présentateur.demarrer()
+        contexte.exécuterTâches()
+
+        assertEquals(listOf(R.string.erreur_conflit), contexte.vue.messagesErreur)
+        assertTrue(contexte.vue.articlesAffichés.isEmpty())
+        contexte.présentateur.détacherVue()
+    }
+
+    /** Vérifie le libellé affiché lorsque le chargement échoue avec Imprévue. */
+    @Test
+    public fun erreurImprévueAfficheLeMessageCorrespondant() = runTest {
+        val contexte = créerContexte()
+        contexte.modèleDétail.erreur = ErreurDonnées.Imprévue()
+
+        contexte.présentateur.demarrer()
+        contexte.exécuterTâches()
+
+        assertEquals(listOf(R.string.erreur_imprevue), contexte.vue.messagesErreur)
+        assertTrue(contexte.vue.articlesAffichés.isEmpty())
+        contexte.présentateur.détacherVue()
+    }
+
     /**
      * Crée les doubles et le présentateur pour un scénario de test.
      */
@@ -477,6 +563,7 @@ class PrésentateurDétailTests {
         private val article: Article
     ) : ModèleDétail {
 
+        var erreur: ErreurDonnées? = null
         var nombreLectures = 0
         var résultat: RésultatArticle = RésultatArticle.Trouve(article)
         var attenteArticle: CompletableDeferred<Unit>? = null
@@ -491,6 +578,7 @@ class PrésentateurDétailTests {
 
             try {
                 attenteArticle?.await()
+                erreur?.let { erreurPrévue -> throw erreurPrévue }
                 return résultat
             } finally {
                 lectureTerminée = true

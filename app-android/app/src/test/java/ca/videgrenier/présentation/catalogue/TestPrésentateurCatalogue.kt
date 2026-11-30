@@ -1,6 +1,8 @@
 package ca.videgrenier.présentation.catalogue
 
 import ca.videgrenier.domaine.entité.Article
+import ca.videgrenier.R
+import ca.videgrenier.domaine.erreur.ErreurDonnées
 import ca.videgrenier.présentation.modèle.ArticleCatalogue
 import ca.videgrenier.présentation.modèle.CritèreClassement
 import ca.videgrenier.présentation.modèle.ModèleCatalogue
@@ -375,6 +377,91 @@ class TestPrésentateurCatalogue {
         assertTrue(environnement.modèleCatalogue.filtresReçus.isEmpty())
         environnement.présentateur.détacherVue()
     }
+
+    /** Vérifie le libellé affiché pour une erreur de type ServeurInaccessible. */
+    @Test
+    public fun `étant donné une erreur de type ServeurInaccessible lorsque le catalogue se charge alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        environnement.modèleCatalogue.erreur = ErreurDonnées.ServeurInaccessible()
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_serveur_inaccessible), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie le libellé affiché pour une erreur de type NonAuthentifié. */
+    @Test
+    public fun `étant donné une erreur de type NonAuthentifié lorsque le catalogue se charge alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        environnement.modèleCatalogue.erreur = ErreurDonnées.NonAuthentifié()
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_non_authentifie), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie le libellé affiché pour une erreur de type Introuvable. */
+    @Test
+    public fun `étant donné une erreur de type Introuvable lorsque le catalogue se charge alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        environnement.modèleCatalogue.erreur = ErreurDonnées.Introuvable()
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_introuvable), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie le libellé affiché pour une erreur de type DonnéeInvalide. */
+    @Test
+    public fun `étant donné une erreur de type DonnéeInvalide lorsque le catalogue se charge alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        environnement.modèleCatalogue.erreur = ErreurDonnées.DonnéeInvalide()
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_donnee_invalide), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie le libellé affiché pour une erreur de type Conflit. */
+    @Test
+    public fun `étant donné une erreur de type Conflit lorsque le catalogue se charge alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        environnement.modèleCatalogue.erreur = ErreurDonnées.Conflit()
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_conflit), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie le libellé affiché pour une erreur de type Imprévue. */
+    @Test
+    public fun `étant donné une erreur de type Imprévue lorsque le catalogue se charge alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+        environnement.modèleCatalogue.erreur = ErreurDonnées.Imprévue()
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_imprevue), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
 }
 
 /**
@@ -471,6 +558,7 @@ class FauxModèleCatalogue(val articles: List<ArticleCatalogue>) : ModèleCatalo
     val critèresValeursDemandés = mutableListOf<CritèreClassement>()
     val répartiteursUtilisés = mutableListOf<ContinuationInterceptor?>()
     var valeursFiltre: List<ValeurFiltre> = emptyList()
+    var erreur: ErreurDonnées? = null
 
     /** Retient le critère, l'ordre, les filtres et le répartiteur, puis retourne les articles prévus. */
     public override suspend fun listerArticles(
@@ -482,6 +570,7 @@ class FauxModèleCatalogue(val articles: List<ArticleCatalogue>) : ModèleCatalo
         ordresReçus.add(ordrePrix)
         filtresReçus.add(filtres)
         répartiteursUtilisés.add(currentCoroutineContext()[ContinuationInterceptor])
+        erreur?.let { erreurReçue -> throw erreurReçue }
         return articles
     }
 
