@@ -3,7 +3,7 @@ package ca.videgrenier.présentation.modèle
 import ca.videgrenier.domaine.entité.Mouvement
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.entité.TypeMouvement
-import ca.videgrenier.sourceDeDonnées.SourceDonnéesTest
+import ca.videgrenier.sourceDeDonnées.SourcePortefeuille
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -18,7 +18,7 @@ class ModèlePortefeuilleTests {
     /** Vérifie que l'historique va du plus récent au plus ancien. */
     @Test
     public fun `étant donné des mouvements dans le désordre lorsqu'on obtient le porte-monnaie alors ils vont du plus récent au plus ancien`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePortefeuille::class.java)
         val ancien = créerMouvement("Ancien", "2026-11-05", TypeMouvement.ACHAT)
         val récent = créerMouvement("Récent", "2026-11-21", TypeMouvement.VENTE)
         val milieu = créerMouvement("Milieu", "2026-11-12", TypeMouvement.VENTE)
@@ -31,24 +31,24 @@ class ModèlePortefeuilleTests {
         assertEquals(listOf(récent, milieu, ancien), porteMonnaie.mouvements)
     }
 
-    /** Vérifie que les montants entiers en cents sont conservés exactement. */
+    /** Vérifie que les montants en cents sont conservés. */
     @Test
-    public fun `étant donné des montants en cents lorsqu'on obtient le porte-monnaie alors ils sont conservés exactement`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+    public fun `étant donné des montants en cents lorsqu'on obtient le porte-monnaie alors ils sont conservés sans arrondi`() = runTest {
+        val sourceDonnées = Mockito.mock(SourcePortefeuille::class.java)
 
-        Mockito.`when`(sourceDonnées.obtenirPortefeuille()).thenReturn(Portefeuille(4800L, 2000L))
+        Mockito.`when`(sourceDonnées.obtenirPortefeuille()).thenReturn(Portefeuille(4801L, 1999L))
         Mockito.`when`(sourceDonnées.listerMouvements()).thenReturn(emptyList())
 
         val porteMonnaie = ModèlePortefeuilleStandard(sourceDonnées).obtenirPorteMonnaie()
 
-        assertEquals(4800L, porteMonnaie.solde)
-        assertEquals(2000L, porteMonnaie.montantEnAttente)
+        assertEquals(4801L, porteMonnaie.solde)
+        assertEquals(1999L, porteMonnaie.montantEnAttente)
     }
 
     /** Vérifie qu'une vente est positive, et qu'un achat et un transfert sont négatifs. */
     @Test
     public fun `étant donné une vente, un achat et un transfert lorsqu'on calcule leur montant signé alors seule la vente est positive`() {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePortefeuille::class.java)
         val modèle = ModèlePortefeuilleStandard(sourceDonnées)
 
         assertEquals(1000L, modèle.montantSigné(créerMouvement("Vente", "2026-11-21", TypeMouvement.VENTE)))
@@ -60,7 +60,7 @@ class ModèlePortefeuilleTests {
     /** Vérifie que le transfert enregistre un mouvement du montant disponible, daté d'aujourd'hui. */
     @Test
     public fun `étant donné un solde positif lorsqu'on transfère le solde alors un transfert de ce montant est enregistré`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePortefeuille::class.java)
         Mockito.`when`(sourceDonnées.obtenirPortefeuille()).thenReturn(Portefeuille(4800L, 1900L))
 
         val modèle = ModèlePortefeuilleStandard(sourceDonnées) { "2026-11-27" }
@@ -76,7 +76,7 @@ class ModèlePortefeuilleTests {
     /** Vérifie qu'un solde nul est refusé et que rien n'est enregistré. */
     @Test
     public fun `étant donné un solde nul lorsqu'on transfère le solde alors le transfert est refusé et rien n'est enregistré`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePortefeuille::class.java)
         Mockito.`when`(sourceDonnées.obtenirPortefeuille()).thenReturn(Portefeuille(0L, 1900L))
 
         val modèle = ModèlePortefeuilleStandard(sourceDonnées) { "2026-11-27" }

@@ -54,6 +54,8 @@ dependencies {
     testImplementation("com.vaadin.external.google:android-json:0.0.20131108.vaadin1")
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockito.core)
+    testImplementation(libs.mockwebserver)
+    testImplementation(libs.json)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     implementation("androidx.appcompat:appcompat:1.7.0")
@@ -62,5 +64,6 @@ dependencies {
     implementation("androidx.navigation:navigation-ui-ktx:2.8.3")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation(libs.okhttp)
+
 
 }

@@ -1,7 +1,7 @@
 package ca.videgrenier.présentation.modèle
 
 import ca.videgrenier.domaine.entité.Article
-import ca.videgrenier.sourceDeDonnées.SourceDonnéesTest
+import ca.videgrenier.sourceDeDonnées.SourcePanier
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -38,7 +38,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné un article lorsqu'on l'ajoute au panier alors la source reçoit cet article`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
         val modèle = ModèlePanierStandard(sourceDonnées)
         val article = créerArticle(1L)
 
@@ -49,7 +49,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné plusieurs articles lorsqu'on les ajoute au panier alors chaque ajout est transmis`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
         val modèle = ModèlePanierStandard(sourceDonnées)
         val article1 = créerArticle(1L)
         val article2 = créerArticle(2L)
@@ -66,7 +66,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné un article lorsqu'on le retire du panier alors la source reçoit cet article`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
         val modèle = ModèlePanierStandard(sourceDonnées)
         val article = créerArticle(1L)
 
@@ -77,7 +77,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné plusieurs articles lorsqu'on les retire du panier alors chaque retrait est transmis`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
         val modèle = ModèlePanierStandard(sourceDonnées)
         val article1 = créerArticle(1L)
         val article2 = créerArticle(2L)
@@ -91,7 +91,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné un ajout suivi d'un retrait lorsqu'on utilise le panier alors les deux opérations sont transmises dans l'ordre`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
         val modèle = ModèlePanierStandard(sourceDonnées)
         val article = créerArticle(1L)
 
@@ -105,7 +105,7 @@ class ModèlePanierTests {
     }
     @Test
     public fun `étant donné un panier vide lorsqu'on liste les articles alors une liste vide est retournée`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
 
         Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(emptyList())
@@ -120,7 +120,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné un article dans le panier lorsqu'on liste les articles alors cet article est retourné`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
         val article = créerArticle(1L)
 
         Mockito.`when`(sourceDonnées.listerPanier())
@@ -135,7 +135,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné plusieurs articles dans le panier lorsqu'on les liste alors tous les articles sont retournés`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
 
         val articles = listOf(
             créerArticle(1L),
@@ -155,7 +155,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné un panier vide lorsqu'on calcule le total alors le résultat est zéro`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
 
         Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(emptyList())
@@ -169,7 +169,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné un article avec livraison lorsqu'on calcule le total alors le prix et la livraison sont additionnés`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
 
         val article = créerArticle(
             `numéro` = 1L,
@@ -189,7 +189,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné un article avec livraison gratuite lorsqu'on calcule le total alors seul son prix est compté`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
 
         val article = créerArticle(
             `numéro` = 1L,
@@ -209,7 +209,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné plusieurs articles avec livraison lorsqu'on calcule le total alors tous les prix et frais sont additionnés`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
 
         val articles = listOf(
             créerArticle(1L, prix = 2000L, prixLivraison = 500L),
@@ -229,7 +229,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné plusieurs articles sans frais de livraison lorsqu'on calcule le total alors les prix sont additionnés`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
 
         val articles = listOf(
             créerArticle(1L, prix = 1000L, prixLivraison = 0L),
@@ -249,7 +249,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné des prix décimaux lorsqu'on calcule le total alors les montants sont correctement additionnés`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
 
         val articles = listOf(
             créerArticle(1L, prix = 1999L, prixLivraison = 450L),
@@ -268,7 +268,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné un panier modifié lorsqu'on recalcule le total alors le nouveau contenu est utilisé`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
 
         val article1 = créerArticle(1L, prix = 2000L, prixLivraison = 500L)
         val article2 = créerArticle(2L, prix = 3000L, prixLivraison = 500L)
@@ -293,7 +293,7 @@ class ModèlePanierTests {
 
     @Test
     public fun `étant donné un article retiré du panier lorsqu'on recalcule le total alors son prix n'est plus compté`() = runTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        val sourceDonnées = Mockito.mock(SourcePanier::class.java)
 
         val article1 = créerArticle(1L, prix = 2000L, prixLivraison = 500L)
         val article2 = créerArticle(2L, prix = 3000L, prixLivraison = 500L)

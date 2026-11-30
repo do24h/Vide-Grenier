@@ -3,7 +3,10 @@ package ca.videgrenier.présentation.modèle
 import ca.videgrenier.domaine.entité.Utilisateur
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Catégorie
-import ca.videgrenier.sourceDeDonnées.SourceDonnéesTest
+import ca.videgrenier.sourceDeDonnées.SourceArticles
+import ca.videgrenier.sourceDeDonnées.SourceFavoris
+import ca.videgrenier.sourceDeDonnées.SourcePanier
+import ca.videgrenier.sourceDeDonnées.SourceUtilisateurs
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,16 +52,16 @@ class ModèleCatalogueTests {
     public fun `étant donné un catalogue vide lorsqu'on liste les articles alors la liste est vide`() = runTest {
         val sourceDonnées = créerSourceDonnées()
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -76,16 +79,16 @@ class ModèleCatalogueTests {
 
         val articles = listOf(article1, article2, article3)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(articles)
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -101,16 +104,16 @@ class ModèleCatalogueTests {
         val article2 = créerArticle(2L, catégorie = Catégorie.HAUTS)
         val article3 = créerArticle(3L, catégorie = Catégorie.ROBES)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             critère = CritèreClassement.CATÉGORIE
@@ -133,16 +136,16 @@ class ModèleCatalogueTests {
         val article4 = créerArticle(4L, taille = Taille.L)
         val article5 = créerArticle(5L, taille = Taille.S)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3, article4, article5))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             critère = CritèreClassement.TAILLE
@@ -164,16 +167,16 @@ class ModèleCatalogueTests {
         val article2 = créerArticle(2L, marque = "Adidas")
         val article3 = créerArticle(3L, marque = "Puma")
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             critère = CritèreClassement.MARQUE
@@ -194,16 +197,16 @@ class ModèleCatalogueTests {
         val article2 = créerArticle(2L, genre = Genre.UNISEXE)
         val article3 = créerArticle(3L, genre = Genre.FEMME)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             critère = CritèreClassement.GENRE
@@ -224,16 +227,16 @@ class ModèleCatalogueTests {
         val article2 = créerArticle(2L, prix = 1000L)
         val article3 = créerArticle(3L, prix = 2000L)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             ordrePrix = OrdrePrix.CROISSANT
@@ -254,16 +257,16 @@ class ModèleCatalogueTests {
         val article2 = créerArticle(2L, prix = 1000L)
         val article3 = créerArticle(3L, prix = 2000L)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             ordrePrix = OrdrePrix.DÉCROISSANT
@@ -286,16 +289,16 @@ class ModèleCatalogueTests {
 
         val articles = listOf(article1, article2, article3)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(articles)
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             ordrePrix = OrdrePrix.CROISSANT
@@ -314,16 +317,16 @@ class ModèleCatalogueTests {
         val article3 = créerArticle(3L, prix = 2000L, catégorie = Catégorie.HAUTS)
         val article4 = créerArticle(4L, prix = 1000L, catégorie = Catégorie.PANTALONS)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3, article4))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             critère = CritèreClassement.CATÉGORIE,
@@ -346,16 +349,16 @@ class ModèleCatalogueTests {
         val article3 = créerArticle(3L, prix = 4000L, catégorie = Catégorie.HAUTS)
         val article4 = créerArticle(4L, prix = 6000L, catégorie = Catégorie.PANTALONS)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3, article4))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             critère = CritèreClassement.CATÉGORIE,
@@ -371,8 +374,8 @@ class ModèleCatalogueTests {
     /** Vérifie qu'une baisse de prix est détectée. */
     @Test
     public fun `étant donné un prix inférieur au prix précédent lorsqu'on vérifie la baisse de prix alors elle est détectée`() {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val sourceDonnées = SourcesCatalogueTest()
+        val modèle = sourceDonnées.créerCatalogue()
 
         val article = créerArticle(1L, prix = 2000L, prixPrécédent = 3000L)
 
@@ -382,8 +385,8 @@ class ModèleCatalogueTests {
     /** Vérifie qu'une augmentation de prix n'est pas une baisse. */
     @Test
     public fun `étant donné un prix supérieur au prix précédent lorsqu'on vérifie la baisse de prix alors aucune baisse est détectée`() {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val sourceDonnées = SourcesCatalogueTest()
+        val modèle = sourceDonnées.créerCatalogue()
 
         val article = créerArticle(1L, prix = 3000L, prixPrécédent = 2000L)
 
@@ -393,8 +396,8 @@ class ModèleCatalogueTests {
     /** Vérifie qu'un prix inchangé n'est pas une baisse. */
     @Test
     public fun `étant donné un prix égal au prix précédent lorsqu'on vérifie la baisse de prix alors aucune baisse est détectée`() {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val sourceDonnées = SourcesCatalogueTest()
+        val modèle = sourceDonnées.créerCatalogue()
 
         val article = créerArticle(1L, prix = 2000L, prixPrécédent = 2000L)
 
@@ -404,8 +407,8 @@ class ModèleCatalogueTests {
     /** Vérifie qu'un prix précédent absent ne produit aucune baisse. */
     @Test
     public fun `étant donné un article sans prix précédent lorsqu'on vérifie la baisse de prix alors aucune baisse est détectée`() {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val sourceDonnées = SourcesCatalogueTest()
+        val modèle = sourceDonnées.créerCatalogue()
 
         val article = créerArticle(1L, prix = 2000L, prixPrécédent = null)
 
@@ -422,16 +425,16 @@ class ModèleCatalogueTests {
         val article3 = créerArticle(3L, prix = 3000L, prixPrécédent = 2000L)
         val article4 = créerArticle(4L, prix = 2000L, prixPrécédent = null)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3, article4))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -450,16 +453,16 @@ class ModèleCatalogueTests {
         val article2 = créerArticle(2L)
         val article3 = créerArticle(3L)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(listOf(article1, article3))
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -477,16 +480,16 @@ class ModèleCatalogueTests {
         val article1 = créerArticle(1L)
         val article2 = créerArticle(2L)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -501,16 +504,16 @@ class ModèleCatalogueTests {
         val article = créerArticle(1L, prix = 2000L)
         val favori = article.copy()
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(listOf(favori))
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -526,16 +529,16 @@ class ModèleCatalogueTests {
         val article = créerArticle(1L)
         val favori = créerArticle(2L)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(listOf(favori))
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -551,16 +554,16 @@ class ModèleCatalogueTests {
 
         val article = créerArticle(1L, prix = 2000L, prixPrécédent = 3000L)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(listOf(article))
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -586,16 +589,16 @@ class ModèleCatalogueTests {
         val article2 = créerArticle(2L)
         val article3 = créerArticle(3L)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2, article3))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(listOf(article1, article3))
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -613,16 +616,16 @@ class ModèleCatalogueTests {
         val article1 = créerArticle(1L)
         val article2 = créerArticle(2L)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article1, article2))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -637,16 +640,16 @@ class ModèleCatalogueTests {
         val article = créerArticle(1L, prix = 2000L)
         val articlePanier = article.copy()
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(listOf(articlePanier))
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -662,16 +665,16 @@ class ModèleCatalogueTests {
         val article = créerArticle(1L)
         val articlePanier = créerArticle(2L)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(listOf(article))
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(listOf(articlePanier))
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles()
 
@@ -685,28 +688,28 @@ class ModèleCatalogueTests {
     public fun `étant donné un ordre de tri lorsqu'on liste les articles alors le modèle demande les articles non triés à la source`() = runTest {
         val sourceDonnées = créerSourceDonnées()
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         modèle.listerArticles(
             ordrePrix = OrdrePrix.CROISSANT
         )
 
-        Mockito.verify(sourceDonnées).listerArticles(false)
+        Mockito.verify(sourceDonnées.articles).listerArticles(false)
 
-        Mockito.verify(sourceDonnées, Mockito.never())
+        Mockito.verify(sourceDonnées.articles, Mockito.never())
             .listerArticles(true)
 
-        Mockito.verify(sourceDonnées).listerFavoris()
-        Mockito.verify(sourceDonnées).listerPanier()
+        Mockito.verify(sourceDonnées.favoris).listerFavoris()
+        Mockito.verify(sourceDonnées.panier).listerPanier()
     }
 
 
@@ -718,11 +721,11 @@ class ModèleCatalogueTests {
         val haut = créerArticle(1L, catégorie = Catégorie.HAUTS)
         val pantalon = créerArticle(2L, catégorie = Catégorie.PANTALONS)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false)).thenReturn(listOf(haut, pantalon))
-        Mockito.`when`(sourceDonnées.listerFavoris()).thenReturn(emptyList())
-        Mockito.`when`(sourceDonnées.listerPanier()).thenReturn(emptyList())
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false)).thenReturn(listOf(haut, pantalon))
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris()).thenReturn(emptyList())
+        Mockito.`when`(sourceDonnées.panier.listerPanier()).thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             filtres = listOf(FiltreCatalogue.ParCatégorie(Catégorie.HAUTS))
@@ -740,11 +743,11 @@ class ModèleCatalogueTests {
         val hautL = créerArticle(2L, taille = Taille.L, catégorie = Catégorie.HAUTS)
         val pantalonM = créerArticle(3L, taille = Taille.M, catégorie = Catégorie.PANTALONS)
 
-        Mockito.`when`(sourceDonnées.listerArticles(false)).thenReturn(listOf(hautM, hautL, pantalonM))
-        Mockito.`when`(sourceDonnées.listerFavoris()).thenReturn(emptyList())
-        Mockito.`when`(sourceDonnées.listerPanier()).thenReturn(emptyList())
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false)).thenReturn(listOf(hautM, hautL, pantalonM))
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris()).thenReturn(emptyList())
+        Mockito.`when`(sourceDonnées.panier.listerPanier()).thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             filtres = listOf(
@@ -761,11 +764,11 @@ class ModèleCatalogueTests {
     public fun `étant donné un filtre sans article correspondant lorsqu'on liste les articles alors la liste est vide`() = runTest {
         val sourceDonnées = créerSourceDonnées()
 
-        Mockito.`when`(sourceDonnées.listerArticles(false)).thenReturn(listOf(créerArticle(1L)))
-        Mockito.`when`(sourceDonnées.listerFavoris()).thenReturn(emptyList())
-        Mockito.`when`(sourceDonnées.listerPanier()).thenReturn(emptyList())
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false)).thenReturn(listOf(créerArticle(1L)))
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris()).thenReturn(emptyList())
+        Mockito.`when`(sourceDonnées.panier.listerPanier()).thenReturn(emptyList())
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val résultat = modèle.listerArticles(
             filtres = listOf(FiltreCatalogue.ParGenre(Genre.HOMME))
@@ -779,7 +782,7 @@ class ModèleCatalogueTests {
     public fun `étant donné des articles lorsqu'on liste les valeurs de catégorie alors chaque catégorie a son nombre d'articles`() = runTest {
         val sourceDonnées = créerSourceDonnées()
 
-        Mockito.`when`(sourceDonnées.listerArticles(false)).thenReturn(
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false)).thenReturn(
             listOf(
                 créerArticle(1L, catégorie = Catégorie.HAUTS),
                 créerArticle(2L, catégorie = Catégorie.HAUTS),
@@ -787,7 +790,7 @@ class ModèleCatalogueTests {
             )
         )
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val valeurs = modèle.listerValeursFiltre(CritèreClassement.CATÉGORIE)
 
@@ -807,7 +810,7 @@ class ModèleCatalogueTests {
     public fun `étant donné plusieurs marques lorsqu'on liste les valeurs de marque alors elles sont uniques et en ordre alphabétique`() = runTest {
         val sourceDonnées = créerSourceDonnées()
 
-        Mockito.`when`(sourceDonnées.listerArticles(false)).thenReturn(
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false)).thenReturn(
             listOf(
                 créerArticle(1L, marque = "Nike"),
                 créerArticle(2L, marque = "Adidas"),
@@ -815,7 +818,7 @@ class ModèleCatalogueTests {
             )
         )
 
-        val modèle = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
+        val modèle = sourceDonnées.créerCatalogue()
 
         val valeurs = modèle.listerValeursFiltre(CritèreClassement.MARQUE)
 
@@ -828,10 +831,21 @@ class ModèleCatalogueTests {
         )
     }
     /** Prépare une source dont l'utilisateur connecté n'est pas en vacances. */
-    public suspend fun créerSourceDonnées(): SourceDonnéesTest {
-        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
-        Mockito.`when`(sourceDonnées.obtenirUtilisateurConnecté())
+    public suspend fun créerSourceDonnées(): SourcesCatalogueTest {
+        val sourceDonnées = SourcesCatalogueTest()
+        Mockito.`when`(sourceDonnées.utilisateurs.obtenirUtilisateurConnecté())
             .thenReturn(Utilisateur("Vendeur", null, false))
         return sourceDonnées
     }
+}
+
+/** Réunit les doubles des quatre sources nécessaires au catalogue. */
+class SourcesCatalogueTest {
+    val articles = Mockito.mock(SourceArticles::class.java)
+    val favoris = Mockito.mock(SourceFavoris::class.java)
+    val panier = Mockito.mock(SourcePanier::class.java)
+    val utilisateurs = Mockito.mock(SourceUtilisateurs::class.java)
+
+    /** Construit le catalogue avec les sources par domaine. */
+    fun créerCatalogue() = ModèleCatalogueStandard(articles, favoris, panier, utilisateurs)
 }

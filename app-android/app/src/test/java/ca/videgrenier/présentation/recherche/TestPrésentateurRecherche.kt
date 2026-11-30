@@ -1,5 +1,7 @@
 package ca.videgrenier.présentation.recherche
 
+import ca.videgrenier.R
+import ca.videgrenier.domaine.erreur.ErreurDonnées
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
@@ -73,29 +75,19 @@ class TestPrésentateurRecherche {
         environnement.présentateur.détacherVue()
     }
 
-    class TestPrésentateurRecherche {
+    @Test
+    public fun `étant donné la recherche lorsque le mot clé change alors le modèle reçoit le nouveau mot clé`() = runTest {
+        val environnement = EnvironnementRecherche(this)
 
-        @Test
-        public fun `étant donné des articles lorsque la recherche démarre alors aucun article ne est chargé`() = runTest {
-            // Ton test actuel
-        }
+        environnement.présentateur.traiterModificationMotClé("chemise")
+        advanceUntilIdle()
 
-        @Test
-        public fun `étant donné la recherche lorsque le mot clé change alors le modèle reçoit le nouveau mot clé`() = runTest {
-            val environnement = EnvironnementRecherche(this)
+        assertEquals(
+            listOf("chemise"),
+            environnement.modèleRecherche.motsClésReçus
+        )
 
-            environnement.présentateur.traiterModificationMotClé("chemise")
-            advanceUntilIdle()
-
-            assertEquals(
-                listOf("chemise"),
-                environnement.modèleRecherche.motsClésReçus
-            )
-
-            environnement.présentateur.détacherVue()
-        }
-
-        // Les autres tests continuent ici.
+        environnement.présentateur.détacherVue()
     }
 
     /** Vérifie que le filtre sélectionné est transmis au modèle et affiché. */
@@ -485,6 +477,90 @@ class TestPrésentateurRecherche {
 
         environnement.présentateur.détacherVue()
     }
+
+    /** Vérifie le message affiché lorsque la recherche échoue avec ServeurInaccessible. */
+    @Test
+    public fun `étant donné une erreur ServeurInaccessible lorsque la recherche échoue alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementRecherche(this)
+        environnement.modèleRecherche.erreur = ErreurDonnées.ServeurInaccessible()
+
+        environnement.présentateur.traiterModificationMotClé("chemise")
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_serveur_inaccessible), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie le message affiché lorsque la recherche échoue avec NonAuthentifié. */
+    @Test
+    public fun `étant donné une erreur NonAuthentifié lorsque la recherche échoue alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementRecherche(this)
+        environnement.modèleRecherche.erreur = ErreurDonnées.NonAuthentifié()
+
+        environnement.présentateur.traiterModificationMotClé("chemise")
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_non_authentifie), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie le message affiché lorsque la recherche échoue avec Introuvable. */
+    @Test
+    public fun `étant donné une erreur Introuvable lorsque la recherche échoue alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementRecherche(this)
+        environnement.modèleRecherche.erreur = ErreurDonnées.Introuvable()
+
+        environnement.présentateur.traiterModificationMotClé("chemise")
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_introuvable), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie le message affiché lorsque la recherche échoue avec DonnéeInvalide. */
+    @Test
+    public fun `étant donné une erreur DonnéeInvalide lorsque la recherche échoue alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementRecherche(this)
+        environnement.modèleRecherche.erreur = ErreurDonnées.DonnéeInvalide()
+
+        environnement.présentateur.traiterModificationMotClé("chemise")
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_donnee_invalide), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie le message affiché lorsque la recherche échoue avec Conflit. */
+    @Test
+    public fun `étant donné une erreur Conflit lorsque la recherche échoue alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementRecherche(this)
+        environnement.modèleRecherche.erreur = ErreurDonnées.Conflit()
+
+        environnement.présentateur.traiterModificationMotClé("chemise")
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_conflit), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie le message affiché lorsque la recherche échoue avec Imprévue. */
+    @Test
+    public fun `étant donné une erreur Imprévue lorsque la recherche échoue alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementRecherche(this)
+        environnement.modèleRecherche.erreur = ErreurDonnées.Imprévue()
+
+        environnement.présentateur.traiterModificationMotClé("chemise")
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_imprevue), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.listesAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
 }
 
 /**
@@ -577,6 +653,7 @@ class FauxModèleRecherche(
     val filtresReçus = mutableListOf<FiltreCatalogue?>()
     val répartiteursUtilisés = mutableListOf<ContinuationInterceptor?>()
 
+    var erreur: ErreurDonnées? = null
     var délaiRecherche: Long = 0L
 
     /** Retient les paramètres reçus et retourne les articles prévus. */
@@ -593,6 +670,8 @@ class FauxModèleRecherche(
         val résultats = articles
 
         delay(délaiRecherche)
+
+        erreur?.let { erreurÀLever -> throw erreurÀLever }
 
         return résultats
     }
