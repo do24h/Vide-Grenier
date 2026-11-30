@@ -6,6 +6,7 @@ import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
+import ca.videgrenier.sourceDeDonnées.SourceDonnéesTest
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -42,19 +43,19 @@ class ModèleRechercheTests {
     public suspend fun créerModèleRecherche(
         articles: List<Article>
     ): ModèleRecherche {
-        val sourceDonnées = SourcesCatalogueTest()
-        Mockito.`when`(sourceDonnées.utilisateurs.obtenirUtilisateurConnecté()).thenReturn(Utilisateur("Vendeur", null, false))
+        val sourceDonnées = Mockito.mock(SourceDonnéesTest::class.java)
+        Mockito.`when`(sourceDonnées.obtenirUtilisateurConnecté()).thenReturn(Utilisateur("Vendeur", null, false))
 
-        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
+        Mockito.`when`(sourceDonnées.listerArticles(false))
             .thenReturn(articles)
 
-        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
+        Mockito.`when`(sourceDonnées.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.panier.listerPanier())
+        Mockito.`when`(sourceDonnées.listerPanier())
             .thenReturn(emptyList())
 
-        val modèleCatalogue = sourceDonnées.créerCatalogue()
+        val modèleCatalogue = ModèleCatalogueStandard(sourceDonnées, sourceDonnées, sourceDonnées, sourceDonnées)
 
         return ModèleRechercheStandard(modèleCatalogue)
     }
