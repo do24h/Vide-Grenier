@@ -6,7 +6,6 @@ import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
-import ca.videgrenier.sourceDeDonnées.SourceDonnées
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,7 +23,7 @@ class ModèleRechercheTests {
     ): Article {
         return Article(
             titre = titre,
-            prix = 20.0,
+            prix = 2000L,
             taille = Taille.M,
             catégorie = catégorie,
             état = État.BON,
@@ -35,7 +34,7 @@ class ModèleRechercheTests {
             quartier = "Rosemont",
             largeurCm = 30,
             longueurCm = 50,
-            prixLivraison = 5.0
+            prixLivraison = 500L
         )
     }
 
@@ -43,19 +42,19 @@ class ModèleRechercheTests {
     public suspend fun créerModèleRecherche(
         articles: List<Article>
     ): ModèleRecherche {
-        val sourceDonnées = Mockito.mock(SourceDonnées::class.java)
-        Mockito.`when`(sourceDonnées.obtenirUtilisateurConnecté()).thenReturn(Utilisateur("Vendeur", null, false))
+        val sourceDonnées = SourcesCatalogueTest()
+        Mockito.`when`(sourceDonnées.utilisateurs.obtenirUtilisateurConnecté()).thenReturn(Utilisateur("Vendeur", null, false))
 
-        Mockito.`when`(sourceDonnées.listerArticles(false))
+        Mockito.`when`(sourceDonnées.articles.listerArticles(false))
             .thenReturn(articles)
 
-        Mockito.`when`(sourceDonnées.listerFavoris())
+        Mockito.`when`(sourceDonnées.favoris.listerFavoris())
             .thenReturn(emptyList())
 
-        Mockito.`when`(sourceDonnées.listerPanier())
+        Mockito.`when`(sourceDonnées.panier.listerPanier())
             .thenReturn(emptyList())
 
-        val modèleCatalogue = ModèleCatalogueStandard(sourceDonnées)
+        val modèleCatalogue = sourceDonnées.créerCatalogue()
 
         return ModèleRechercheStandard(modèleCatalogue)
     }

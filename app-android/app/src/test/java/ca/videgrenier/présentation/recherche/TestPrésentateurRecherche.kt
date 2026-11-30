@@ -28,7 +28,7 @@ import kotlin.coroutines.ContinuationInterceptor
 class TestPrésentateurRecherche {
 
     /** Crée un article de démonstration pour les tests. */
-    public fun créerArticle(titre: String, prix: Double): ArticleCatalogue =
+    public fun créerArticle(titre: String, prix: Long): ArticleCatalogue =
         ArticleCatalogue(
             article = Article(
                 titre = titre,
@@ -43,7 +43,7 @@ class TestPrésentateurRecherche {
                 quartier = "Rosemont",
                 largeurCm = 40,
                 longueurCm = 60,
-                prixLivraison = 5.0
+                prixLivraison = 500L
             ),
             estFavori = false,
             aBaisseDePrix = false,
@@ -53,8 +53,8 @@ class TestPrésentateurRecherche {
     @Test
     public fun `étant donné des articles lorsque la recherche démarre alors aucun article ne est chargé`() = runTest {
         val articles = listOf(
-            créerArticle("Chemise", 20.0),
-            créerArticle("Pantalon", 30.0)
+            créerArticle("Chemise", 2000L),
+            créerArticle("Pantalon", 3000L)
         )
 
         val environnement = EnvironnementRecherche(this, articles)
@@ -162,8 +162,8 @@ class TestPrésentateurRecherche {
     @Test
     public fun `étant donné deux articles lorsque la recherche se termine alors la vue affiche deux résultats`() = runTest {
         val articles = listOf(
-            créerArticle("Chemise", 20.0),
-            créerArticle("Robe", 25.0)
+            créerArticle("Chemise", 2000L),
+            créerArticle("Robe", 2500L)
         )
 
         val environnement = EnvironnementRecherche(this, articles)
@@ -205,7 +205,7 @@ class TestPrésentateurRecherche {
         advanceUntilIdle()
 
         environnement.modèleRecherche.articles =
-            listOf(créerArticle("Chemise", 20.0))
+            listOf(créerArticle("Chemise", 2000L))
 
         environnement.présentateur.traiterModificationMotClé("chemise")
         advanceUntilIdle()
@@ -230,7 +230,7 @@ class TestPrésentateurRecherche {
 
     @Test
     public fun `étant donné une recherche lorsque les tâches sont exécutées alors le modèle utilise le répartiteur arrière plan`() = runTest {
-        val article = créerArticle("Chemise", 20.0)
+        val article = créerArticle("Chemise", 2000L)
 
         val environnement = EnvironnementRecherche(
             this,
@@ -264,7 +264,7 @@ class TestPrésentateurRecherche {
     public fun `étant donné une recherche en cours lorsque la flèche de retour est touchée alors aucun résultat ne s affiche`() = runTest {
         val environnement = EnvironnementRecherche(
             this,
-            listOf(créerArticle("Chemise", 20.0))
+            listOf(créerArticle("Chemise", 2000L))
         )
 
         environnement.modèleRecherche.délaiRecherche = 1000L
@@ -286,7 +286,7 @@ class TestPrésentateurRecherche {
     public fun `étant donné une recherche en cours lorsque la vue est détachée alors aucun résultat ne lui est transmis`() = runTest {
         val environnement = EnvironnementRecherche(
             this,
-            listOf(créerArticle("Chemise", 20.0))
+            listOf(créerArticle("Chemise", 2000L))
         )
 
         environnement.modèleRecherche.délaiRecherche = 1000L
@@ -307,8 +307,8 @@ class TestPrésentateurRecherche {
     @Test
     public fun `étant donné des résultats lorsque le deuxième article est sélectionné alors son détail est ouvert`() = runTest {
         val articles = listOf(
-            créerArticle("Chemise", 20.0),
-            créerArticle("Robe", 25.0)
+            créerArticle("Chemise", 2000L),
+            créerArticle("Robe", 2500L)
         )
 
         val environnement = EnvironnementRecherche(this, articles)
@@ -331,7 +331,7 @@ class TestPrésentateurRecherche {
     /** Vérifie que le favori est basculé et que les résultats sont rechargés. */
     @Test
     public fun `étant donné un article affiché lorsque son favori est basculé alors les résultats sont rechargés`() = runTest {
-        val article = créerArticle("Chemise", 20.0)
+        val article = créerArticle("Chemise", 2000L)
         val environnement = EnvironnementRecherche(this, listOf(article))
 
         environnement.présentateur.traiterModificationMotClé("chemise")
@@ -357,7 +357,7 @@ class TestPrésentateurRecherche {
     /** Vérifie que le retrait d'un favori recharge son nouvel état. */
     @Test
     public fun `étant donné un article favori lorsque son cœur est touché alors son nouvel état est affiché`() = runTest {
-        val article = créerArticle("Chemise", 20.0).copy(estFavori = true)
+        val article = créerArticle("Chemise", 2000L).copy(estFavori = true)
         val environnement = EnvironnementRecherche(this, listOf(article))
 
         environnement.présentateur.traiterModificationMotClé("chemise")
@@ -386,7 +386,7 @@ class TestPrésentateurRecherche {
     /** Vérifie que l'ajout au panier recharge les résultats. */
     @Test
     public fun `étant donné un article affiché lorsque celui ci est ajouté au panier alors les résultats sont rechargés`() = runTest {
-        val article = créerArticle("Chemise", 20.0)
+        val article = créerArticle("Chemise", 2000L)
         val environnement = EnvironnementRecherche(this, listOf(article))
 
         environnement.présentateur.traiterModificationMotClé("chemise")
@@ -413,7 +413,7 @@ class TestPrésentateurRecherche {
     public fun `étant donné des résultats lorsque la position est invalide alors aucune action ne se produit`() = runTest {
         val environnement = EnvironnementRecherche(
             this,
-            listOf(créerArticle("Chemise", 20.0))
+            listOf(créerArticle("Chemise", 2000L))
         )
 
         environnement.présentateur.traiterDémarrage()
@@ -443,7 +443,7 @@ class TestPrésentateurRecherche {
     public fun `étant donné un mot clé et un filtre lorsque les favoris ou le panier changent alors la recherche est conservée`() = runTest {
         val environnement = EnvironnementRecherche(
             this,
-            listOf(créerArticle("Chemise", 20.0))
+            listOf(créerArticle("Chemise", 2000L))
         )
 
         val filtre = FiltreCatalogue.ParGenre(Genre.FEMME)

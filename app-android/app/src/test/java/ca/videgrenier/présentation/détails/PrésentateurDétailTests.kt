@@ -68,7 +68,7 @@ class PrésentateurDétailTests {
     fun `étant donné un article en baisse de prix lorsque le détail démarre alors la vue reçoit l'ancien prix formaté`() =
         runTest {
             val contexte = créerContexte(
-                article = créerArticle(prixPrécédent = 35.0),
+                article = créerArticle(prixPrécédent = 3500L),
                 baisseDePrix = true
             )
 
@@ -76,8 +76,8 @@ class PrésentateurDétailTests {
             contexte.exécuterTâches()
 
             val détail = contexte.vue.articlesAffichés.single()
-            assertEquals(formaterMontant(12.0), détail.prix)
-            assertEquals(formaterMontant(35.0), détail.ancienPrix)
+            assertEquals(formaterMontant(1200L), détail.prix)
+            assertEquals(formaterMontant(3500L), détail.ancienPrix)
             assertEquals(
                 listOf("T-shirt côtelé"),
                 contexte.modèleFavoris.titresBaisseVérifiés
@@ -93,7 +93,7 @@ class PrésentateurDétailTests {
     fun `étant donné un article sans baisse de prix selon le modèle lorsque le détail démarre alors la vue ne reçoit pas d'ancien prix`() =
         runTest {
             val contexte = créerContexte(
-                article = créerArticle(prixPrécédent = 35.0),
+                article = créerArticle(prixPrécédent = 3500L),
                 baisseDePrix = false
             )
 
@@ -362,10 +362,10 @@ class PrésentateurDétailTests {
     /**
      * Crée l'article utilisé par les scénarios de test, avec un prix précédent facultatif.
      */
-    private fun créerArticle(prixPrécédent: Double? = null): Article =
+    private fun créerArticle(prixPrécédent: Long? = null): Article =
         Article(
             titre = "T-shirt côtelé",
-            prix = 12.0,
+            prix = 1200L,
             taille = Taille.S,
             catégorie = Catégorie.HAUTS,
             état = État.TRÈS_BON,
@@ -376,7 +376,7 @@ class PrésentateurDétailTests {
             quartier = "Rosemont",
             largeurCm = 45,
             longueurCm = 60,
-            prixLivraison = 5.0,
+            prixLivraison = 500L,
             prixPrécédent = prixPrécédent,
             courrielVendeur = "vendeur@example.com"
         )
@@ -384,8 +384,8 @@ class PrésentateurDétailTests {
     /**
      * Formate un montant comme le Présentateur, selon la langue de l'ordinateur qui exécute les tests.
      */
-    private fun formaterMontant(montant: Double): String =
-        String.format(Locale.getDefault(), FORMAT_PRIX, montant)
+    private fun formaterMontant(montant: Long): String =
+        String.format(Locale.getDefault(), FORMAT_PRIX, java.math.BigDecimal.valueOf(montant, 2))
 
     private companion object {
         const val FORMAT_PRIX = "%1\$.2f dollars"
@@ -623,7 +623,7 @@ class PrésentateurDétailTests {
         /**
          * Signale qu'un calcul de total ne devrait pas être demandé.
          */
-        override suspend fun calculerTotal(): Double =
+        override suspend fun calculerTotal(): Long =
             throw AssertionError("Le total du panier ne devrait pas être demandé.")
 
         /**
