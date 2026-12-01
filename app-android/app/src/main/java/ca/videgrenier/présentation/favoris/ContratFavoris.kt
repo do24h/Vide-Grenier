@@ -39,19 +39,19 @@ interface ContratFavoris {
         fun attacherVue(vue: Vue)
 
         /**
-         * Charge les favoris et actualise leur affichage.
+         * Traite le démarrage et charge les favoris et actualise leur affichage.
          */
-        fun chargerFavoris()
+        fun traiterDémarrage()
 
         /**
-         * Demande l'ouverture du détail de l'article affiché à cette position.
+         * Traite la sélection et demande l'ouverture du détail de l'article affiché à cette position.
          */
-        fun selectionnerArticle(position: Int)
+        fun traiterSélection(position: Int)
 
         /**
-         * Retire des favoris l'article affiché à cette position et actualise leur affichage.
+         * Traite le retrait des favoris l'article affiché à cette position et actualise leur affichage.
          */
-        fun retirerFavori(position: Int)
+        fun traiterRetrait(position: Int)
 
         /**
          * Libère la référence à la vue lorsque son affichage est détruit.
