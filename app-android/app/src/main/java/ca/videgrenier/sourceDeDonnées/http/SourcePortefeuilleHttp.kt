@@ -35,9 +35,17 @@ class SourcePortefeuilleHttp(
         )
     }
 
-    /** Le transfert est branché au ticket 348. */
+    /**
+     * Demande le transfert du montant vers la banque (POST /utilisateurs/{id}/portefeuille/mouvements, type retrait).
+     * L'API retire le montant du solde et crée le mouvement ; un montant supérieur au solde donne ErreurDonnées.Conflit.
+     */
     public override suspend fun enregistrerTransfert(mouvement: Mouvement) {
-        TODO("Ticket 348 : POST /utilisateurs/{id}/portefeuille/mouvements")
+        convertir {
+            client.post(
+                "$cheminPortefeuille/mouvements",
+                ConvertisseurPortefeuilleApi.convertirEnJsonRetrait(mouvement.montant)
+            )
+        }
     }
 
     /**

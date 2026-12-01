@@ -60,6 +60,13 @@ object ConvertisseurPortefeuilleApi {
         }
     }
 
+    /** Corps de POST /utilisateurs/{id}/portefeuille/mouvements pour un transfert : retrait, montant en dollars exacts. */
+    public fun convertirEnJsonRetrait(montant: Long): String =
+        JSONObject().apply {
+            put("type", TYPE_RETRAIT)
+            put("montant", BigDecimal.valueOf(montant, 2))
+        }.toString()
+
     /** Convertit un mouvement de l'API, ou retourne null si son type n'existe pas dans l'application. */
     private fun lireMouvement(objet: JSONObject, titresCommandes: Map<Int, String>): Mouvement? {
         val type = when (objet.getString("type")) {
