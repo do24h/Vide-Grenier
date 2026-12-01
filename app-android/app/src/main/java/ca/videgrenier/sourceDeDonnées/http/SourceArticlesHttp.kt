@@ -19,10 +19,17 @@ class SourceArticlesHttp(
     private val identifiantUtilisateur: Int = UTILISATEUR_COURANT
 ) : SourceArticles {
 
-    /** Retourne les articles disponibles, triés par prix si demandé (GET /articles). */
+    /**
+     * Retourne les articles disponibles (GET /articles).
+     * Triés par prix si demandé ; sinon du plus récent au plus ancien,
+     * car l'API les renvoie par identifiant croissant.
+     */
     public override suspend fun listerArticles(trierParPrix: Boolean): List<Article> = convertir {
-        val chemin = if (trierParPrix) "/articles?tri=prix_asc" else "/articles"
-        ConvertisseurArticleApi.lireArticles(client.get(chemin), registre)
+        if (trierParPrix) {
+            ConvertisseurArticleApi.lireArticles(client.get("/articles?tri=prix_asc"), registre)
+        } else {
+            ConvertisseurArticleApi.lireArticles(client.get("/articles"), registre).reversed()
+        }
     }
 
     /**
