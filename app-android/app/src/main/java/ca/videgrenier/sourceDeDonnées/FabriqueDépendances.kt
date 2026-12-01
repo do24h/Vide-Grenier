@@ -58,6 +58,7 @@ import ca.videgrenier.sourceDeDonnées.http.ClientHttp
 import ca.videgrenier.sourceDeDonnées.http.RegistreArticles
 import ca.videgrenier.sourceDeDonnées.http.SourceArticlesHttp
 import ca.videgrenier.sourceDeDonnées.http.SourceFavorisHttp
+import ca.videgrenier.sourceDeDonnées.http.SourcePortefeuilleHttp
 
 object FabriqueDépendances {
 
@@ -162,7 +163,7 @@ object FabriqueDépendances {
         )
         val sourceBidon = SourceDonnéesBidon(nomVendeur = nomVendeur)
 
-        // Sources HTTP : un seul client et un seul registre, partagés par toutes les sources de l'API.
+
         val clientHttp = ClientHttp(BuildConfig.URL_API)
         val registreArticles = RegistreArticles()
 
@@ -170,8 +171,7 @@ object FabriqueDépendances {
         sourceFavoris = SourceFavorisHttp(clientHttp, registreArticles)
         sourcePanier = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
         sourceUtilisateurs = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
-        sourcePortefeuille = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
-        // Les ventes et achats de démonstration viennent de la source bidon, comme avant.
+        sourcePortefeuille = SourcePortefeuilleHttp(clientHttp)
         sourceCommandes = sourceBidon
     }
 
