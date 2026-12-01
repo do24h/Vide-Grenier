@@ -5,6 +5,7 @@ import ca.videgrenier.domaine.entité.Catégorie
 import ca.videgrenier.domaine.entité.Genre
 import ca.videgrenier.domaine.entité.Taille
 import ca.videgrenier.domaine.entité.État
+import ca.videgrenier.domaine.entité.Annonce
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -18,6 +19,8 @@ object ConvertisseurArticleApi {
 
     /** Frais de l'API quand l'article n'en précise pas (FRAIS_LIVRAISON = 7,00 $). */
     private const val FRAIS_LIVRAISON_PAR_DÉFAUT = 700L
+    /** Statuts montrés dans Mes annonces : les articles retirés ou suspendus par la modération n'y sont pas. */
+    private val STATUTS_ANNONCE = setOf("disponible", "vendu")
 
     /**
      * Lit une liste d'articles et retient l'identifiant de chacun dans le registre.
@@ -33,6 +36,25 @@ object ConvertisseurArticleApi {
         return List(tableau.length()) { indice -> tableau.getJSONObject(indice) }
             .filter { objet -> !seulementDisponibles || objet.optString("statut") == "disponible" }
             .mapNotNull { objet -> lireArticle(objet, registre) }
+    }
+
+    /**
+     * Lit les articles d'une vendeuse en annonces : actives (disponibles) ou vendues.
+     * Le nombre de favoris vaut 0 tant que l'API ne le fournit pas (champ nombreFavoris).
+     */
+    public fun lireAnnonces(corps: String, registre: RegistreArticles): List<Annonce> {
+        val tableau = JSONArray(corps)
+        return List(tableau.length()) { indice -> tableau.getJSONObject(indice) }
+            .filter { objet -> objet.optString("statut") in STATUTS_ANNONCE }
+            .mapNotNull { objet ->
+                lireArticle(objet, registre)?.let { article ->
+                    Annonce(
+                        article = article,
+                        estVendue = objet.optString("statut") == "vendu",
+                        nombreFavoris = objet.optInt("nombreFavoris", 0)
+                    )
+                }
+            }
     }
 
     /** Lit un article et retient son identifiant ; null si l'app ne sait pas encore l'afficher. */

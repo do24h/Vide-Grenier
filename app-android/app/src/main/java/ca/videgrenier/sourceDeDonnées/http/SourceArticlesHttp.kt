@@ -41,9 +41,12 @@ class SourceArticlesHttp(
         }
     }
 
-    /** Remplacé au child item #336 (GET /utilisateurs/{id}/articles). */
-    public override suspend fun listerAnnonces(): List<Annonce> {
-        throw ErreurDonnées.Imprévue()
+    /** Retourne les annonces de l'utilisateur connecté, actives et vendues (GET /utilisateurs/{id}/articles). */
+    public override suspend fun listerAnnonces(): List<Annonce> = convertir {
+        ConvertisseurArticleApi.lireAnnonces(
+            client.get("/utilisateurs/$identifiantUtilisateur/articles"),
+            registre
+        )
     }
 
     /** Retrouve l'identifiant de la catégorie dans l'API (GET /categories), d'après son nom. */
