@@ -55,7 +55,7 @@ class FragmentFavoris :
      */
     public override fun onResume() {
         super.onResume()
-        présentateur.chargerFavoris()
+        présentateur.traiterDémarrage()
     }
 
     /**
@@ -205,11 +205,11 @@ class FragmentFavoris :
                 )
 
             liaisonCarte.root.setOnClickListener {
-                présentateur.selectionnerArticle(holder.bindingAdapterPosition)
+                présentateur.traiterSélection(holder.bindingAdapterPosition)
             }
 
             liaisonCarte.retirerFavori.setOnClickListener {
-                présentateur.retirerFavori(holder.bindingAdapterPosition)
+                présentateur.traiterRetrait(holder.bindingAdapterPosition)
             }
         }
 

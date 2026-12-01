@@ -29,8 +29,8 @@ class PrésentateurFavoris(
         this.vue = vue
     }
 
-    /** Charge les favoris en arrière-plan, les retient et transmet leurs cartes à la vue. */
-    override fun chargerFavoris() {
+    /** Traite le démarrage et charge les favoris en arrière-plan, les retient et transmet leurs cartes à la vue. */
+    override fun traiterDémarrage() {
         portée.launch {
             try {
                 val (favoris, articlesFavoris) = withContext(répartiteurArrièrePlan) {
@@ -60,7 +60,7 @@ class PrésentateurFavoris(
     }
 
     /** Retient l’article affiché à cette position, puis demande à la vue d’ouvrir son détail. */
-    override fun selectionnerArticle(position: Int) {
+    override fun traiterSélection(position: Int) {
         val article = favorisAffichés.getOrNull(position) ?: return
         portée.launch {
             modèleDétail.sélectionnerArticle(article)
@@ -68,8 +68,8 @@ class PrésentateurFavoris(
         }
     }
 
-    /** Retire en arrière-plan le favori affiché à cette position, puis recharge la liste. */
-    override fun retirerFavori(position: Int) {
+    /** Traite le retrait en arrière-plan le favori affiché à cette position, puis recharge la liste. */
+    override fun traiterRetrait(position: Int) {
         val article = favorisAffichés.getOrNull(position) ?: return
         portée.launch {
             try {
@@ -82,7 +82,7 @@ class PrésentateurFavoris(
                 vue?.afficherErreurFavoris()
                 return@launch
             }
-            chargerFavoris()
+            traiterDémarrage()
         }
     }
 
