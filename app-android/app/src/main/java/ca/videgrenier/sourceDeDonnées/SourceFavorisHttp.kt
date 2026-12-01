@@ -22,8 +22,39 @@ class SourceFavorisHttp(
         trouverFavori(article) != null
 
     /** Ajoute ou retire un favori et retourne son nouvel état. */
-    public override suspend fun basculerFavori(article: Article): Boolean {
-        TODO("Tâche 344 : ajouter et retirer un favori")
+    public override suspend fun basculerFavori(article: Article): Boolean =
+        convertir {
+            val identifiant = registre.identifiantDe(article)
+                ?: throw ErreurDonnées.DonnéeInvalide(
+                    "Identifiant de l'article introuvable"
+                )
+
+            val favori = trouverFavori(article)
+
+            if (favori != null) {
+                retirerFavori(favori.identifiant)
+                false
+            } else {
+                ajouterFavori(identifiant)
+                true
+            }
+        }
+
+    /** Ajoute un article aux favoris. */
+    private fun ajouterFavori(articleId: Int) {
+        val corps = ConvertisseurFavoriApi
+            .convertirEnJsonCréation(articleId)
+
+        try {
+            client.post("/favoris", corps)
+        } catch (erreur: ErreurDonnées.Conflit) {
+            // L'article est déjà dans les favoris.
+        }
+    }
+
+    /** Retire un favori à partir de son identifiant API. */
+    private fun retirerFavori(favoriId: Int) {
+        client.delete("/favoris/$favoriId")
     }
 
     /** Récupère les favoris depuis l'API. */
