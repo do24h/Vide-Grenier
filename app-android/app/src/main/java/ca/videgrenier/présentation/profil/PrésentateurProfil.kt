@@ -1,5 +1,8 @@
 package ca.videgrenier.présentation.profil
 
+import ca.videgrenier.R
+import ca.videgrenier.domaine.erreur.ErreurDonnées
+import ca.videgrenier.présentation.LibellésErreur
 import ca.videgrenier.présentation.modèle.ModèleProfil
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -28,8 +31,10 @@ class PrésentateurProfil(
                 vue?.afficherProfil(profil)
             } catch (exception: CancellationException) {
                 throw exception
+            } catch (erreur: ErreurDonnées) {
+                vue?.afficherMessageErreur(LibellésErreur.messageDe(erreur))
             } catch (exception: Exception) {
-                vue?.afficherErreurChargement()
+                vue?.afficherMessageErreur(R.string.erreur_imprevue)
             }
         }
     }

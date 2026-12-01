@@ -79,9 +79,10 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
     /**
      * Cache le contenu et affiche que le profil n'a pas pu être chargé.
      */
-    public override fun afficherErreurChargement() {
+    public override fun afficherMessageErreur(message: Int) {
         liaison?.apply {
             contenuProfil.visibility = View.GONE
+            texteErreurProfil.setText(message)
             texteErreurProfil.visibility = View.VISIBLE
         }
     }

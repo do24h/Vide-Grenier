@@ -1,5 +1,6 @@
 package ca.videgrenier.présentation.profil
 
+import ca.videgrenier.présentation.VueErreur
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 
 /**
@@ -7,17 +8,12 @@ import ca.videgrenier.présentation.modèle.ProfilUtilisateur
  */
 interface ContratProfil {
 
-    interface Vue {
+    interface Vue : VueErreur {
 
         /**
          * Affiche le prénom, la photo, le solde du porte-monnaie et l'état du mode vacances.
          */
         fun afficherProfil(profil: ProfilUtilisateur)
-
-        /**
-         * Affiche dans l'écran que le profil n'a pas pu être chargé.
-         */
-        fun afficherErreurChargement()
 
         /**
          * Ouvre l'écran Mes annonces.
