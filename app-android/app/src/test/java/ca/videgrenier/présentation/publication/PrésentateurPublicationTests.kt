@@ -43,12 +43,12 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.demanderAjoutPhotos()
+        présentateur.traiterDemandeAjoutPhotos()
 
         Mockito.verify(modèle).peutAjouterPhotos()
         Mockito.verify(vue).ouvrirSélecteurPhotos()
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la limite est affichée lorsque l'ajout est refusé. */
@@ -70,13 +70,13 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.demanderAjoutPhotos()
+        présentateur.traiterDemandeAjoutPhotos()
 
         Mockito.verify(modèle).peutAjouterPhotos()
         Mockito.verify(vue).afficherLimitePhotos()
         Mockito.verify(vue, Mockito.never()).ouvrirSélecteurPhotos()
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la vue affiche une photo acceptée par le modèle. */
@@ -101,12 +101,13 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.sélectionnerPhoto(photo)
+        Mockito.`when`(modèle.obtenirPhotosSélectionnées()).thenReturn(listOf(photo))
+        présentateur.traiterSélectionPhoto(photo)
 
         Mockito.verify(modèle).sélectionnerPhoto(photo)
-        Mockito.verify(vue).afficherPhotoSélectionnée(photo)
+        Mockito.verify(vue).afficherPhotosSélectionnées(listOf(photo))
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la vue signale une photo déjà sélectionnée. */
@@ -131,14 +132,14 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.sélectionnerPhoto(photo)
+        présentateur.traiterSélectionPhoto(photo)
 
         Mockito.verify(modèle).sélectionnerPhoto(photo)
         Mockito.verify(vue).afficherPhotoDoublon()
         Mockito.verify(vue, Mockito.never())
-            .afficherPhotoSélectionnée(photo)
+            .afficherPhotosSélectionnées(Mockito.anyList())
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la vue signale la limite de photos atteinte. */
@@ -163,14 +164,15 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.sélectionnerPhoto(photo)
+        présentateur.traiterSélectionPhoto(photo)
 
         Mockito.verify(modèle).sélectionnerPhoto(photo)
         Mockito.verify(vue).afficherLimitePhotos()
         Mockito.verify(vue, Mockito.never())
-            .afficherPhotoSélectionnée(photo)
+            .afficherPhotosSélectionnées(Mockito.anyList())
 
-        présentateur.détacherVue()
+        Mockito.verify(vue).supprimerPhotoCapturéeRefusée(photo)
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la vue signale une photo invalide. */
@@ -195,14 +197,15 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.sélectionnerPhoto(photo)
+        présentateur.traiterSélectionPhoto(photo)
 
         Mockito.verify(modèle).sélectionnerPhoto(photo)
         Mockito.verify(vue).afficherPhotoInvalide()
         Mockito.verify(vue, Mockito.never())
-            .afficherPhotoSélectionnée(photo)
+            .afficherPhotosSélectionnées(Mockito.anyList())
 
-        présentateur.détacherVue()
+        Mockito.verify(vue).supprimerPhotoCapturéeRefusée(photo)
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie la transmission de plusieurs photos valides au modèle. */
@@ -232,12 +235,13 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.sélectionnerPhotos(photos)
+        Mockito.`when`(modèle.obtenirPhotosSélectionnées()).thenReturn(photos)
+        présentateur.traiterSélectionPhotos(photos)
 
         Mockito.verify(modèle).sélectionnerPhotos(photos)
-        Mockito.verifyNoInteractions(vue)
+        Mockito.verify(vue).afficherPhotosSélectionnées(photos)
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie qu'une sélection vide ne provoque aucun affichage. */
@@ -262,12 +266,12 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.sélectionnerPhotos(photos)
+        présentateur.traiterSélectionPhotos(photos)
 
         Mockito.verify(modèle).sélectionnerPhotos(photos)
         Mockito.verifyNoInteractions(vue)
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la limite de photos est prioritaire sur les autres erreurs. */
@@ -298,13 +302,13 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.sélectionnerPhotos(photos)
+        présentateur.traiterSélectionPhotos(photos)
 
         Mockito.verify(modèle).sélectionnerPhotos(photos)
         Mockito.verify(vue).afficherLimitePhotos()
         Mockito.verifyNoMoreInteractions(vue)
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la vue signale les doublons lors d'une sélection multiple. */
@@ -334,13 +338,15 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.sélectionnerPhotos(photos)
+        Mockito.`when`(modèle.obtenirPhotosSélectionnées()).thenReturn(listOf("photo1.jpg"))
+        présentateur.traiterSélectionPhotos(photos)
 
         Mockito.verify(modèle).sélectionnerPhotos(photos)
         Mockito.verify(vue).afficherPhotoDoublon()
+        Mockito.verify(vue).afficherPhotosSélectionnées(listOf("photo1.jpg"))
         Mockito.verifyNoMoreInteractions(vue)
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la vue signale les photos invalides lors d'une sélection multiple. */
@@ -370,13 +376,15 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.sélectionnerPhotos(photos)
+        Mockito.`when`(modèle.obtenirPhotosSélectionnées()).thenReturn(listOf("photo1.jpg"))
+        présentateur.traiterSélectionPhotos(photos)
 
         Mockito.verify(modèle).sélectionnerPhotos(photos)
         Mockito.verify(vue).afficherPhotoInvalide()
+        Mockito.verify(vue).afficherPhotosSélectionnées(listOf("photo1.jpg"))
         Mockito.verifyNoMoreInteractions(vue)
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la demande de suppression est transmise au modèle. */
@@ -398,17 +406,18 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.supprimerPhoto(photo)
+        Mockito.`when`(modèle.obtenirPhotosSélectionnées()).thenReturn(emptyList())
+        présentateur.traiterRetraitPhoto(photo)
 
         Mockito.verify(modèle).supprimerPhoto(photo)
-        Mockito.verifyNoInteractions(vue)
+        Mockito.verify(vue).afficherPhotosSélectionnées(emptyList())
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
-    /** Vérifie que le présentateur retourne les photos fournies par le modèle. */
+    /** Vérifie que le présentateur transmet à la vue les photos fournies par le modèle. */
     @Test
-    fun `étant donné des photos sélectionnées lorsque le présentateur demande les photos alors il retourne la liste du modèle`() = runTest {
+    fun `étant donné des photos sélectionnées lorsque le présentateur démarre alors la vue reçoit la liste du modèle`() = runTest {
 
         val vue = Mockito.mock(ContratPublication.Vue::class.java)
         val modèle = Mockito.mock(ModèlePublication::class.java)
@@ -428,17 +437,19 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        val photosObtenues = présentateur.obtenirPhotosSélectionnées()
+        Mockito.`when`(modèle.obtenirOptionsPublication()).thenReturn(créerOptions())
+        présentateur.traiterDémarrage()
+        testScheduler.advanceUntilIdle()
 
-        org.junit.Assert.assertEquals(photos, photosObtenues)
+        Mockito.verify(vue).afficherPhotosSélectionnées(photos)
         Mockito.verify(modèle).obtenirPhotosSélectionnées()
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
-    /** Vérifie que le présentateur retourne une liste vide lorsqu'aucune photo n'est sélectionnée. */
+    /** Vérifie que le présentateur transmet à la vue une liste vide lorsqu'aucune photo n'est sélectionnée. */
     @Test
-    fun `étant donné aucune photo sélectionnée lorsque le présentateur demande les photos alors il retourne une liste vide`() = runTest {
+    fun `étant donné aucune photo sélectionnée lorsque le présentateur démarre alors la vue reçoit une liste vide`() = runTest {
 
         val vue = Mockito.mock(ContratPublication.Vue::class.java)
         val modèle = Mockito.mock(ModèlePublication::class.java)
@@ -456,12 +467,14 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        val photosObtenues = présentateur.obtenirPhotosSélectionnées()
+        Mockito.`when`(modèle.obtenirOptionsPublication()).thenReturn(créerOptions())
+        présentateur.traiterDémarrage()
+        testScheduler.advanceUntilIdle()
 
-        org.junit.Assert.assertTrue(photosObtenues.isEmpty())
+        Mockito.verify(vue).afficherPhotosSélectionnées(emptyList())
         Mockito.verify(modèle).obtenirPhotosSélectionnées()
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie qu'un formulaire valide est enregistré avec les valeurs choisies, puis que la vue retourne au catalogue. */
@@ -502,10 +515,10 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
         testScheduler.advanceUntilIdle()
 
-        présentateur.publier(titre, description, prix, 0, 2, 2, marque, 0)
+        présentateur.traiterPublication(titre, description, prix, 0, 2, 2, marque, 0)
 
         testScheduler.advanceUntilIdle()
 
@@ -534,7 +547,7 @@ class PrésentateurPublicationTests {
 
         Mockito.verify(vue).retournerAuCatalogue()
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que les erreurs des champs et des listes sont affichées sans enregistrer la publication. */
@@ -577,7 +590,7 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.publier("", "", "0", -1, -1, -1, "", -1)
+        présentateur.traiterPublication("", "", "0", -1, -1, -1, "", -1)
 
         testScheduler.advanceUntilIdle()
 
@@ -592,7 +605,7 @@ class PrésentateurPublicationTests {
         Mockito.verifyNoMoreInteractions(modèle)
         Mockito.verify(vue, Mockito.never()).retournerAuCatalogue()
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie qu'une marque manquante empêche la publication et provoque l'affichage d'une erreur. */
@@ -637,15 +650,16 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
         testScheduler.advanceUntilIdle()
 
-        présentateur.publier(titre, description, prix, 0, 2, 2, marque, 0)
+        présentateur.traiterPublication(titre, description, prix, 0, 2, 2, marque, 0)
 
         testScheduler.advanceUntilIdle()
 
         Mockito.verify(modèle).obtenirOptionsPublication()
         Mockito.verify(modèle).obtenirBrouillon()
+        Mockito.verify(modèle).obtenirPhotosSélectionnées()
 
         Mockito.verify(modèle)
             .validerPublication(titre, description, prix, marque)
@@ -668,7 +682,7 @@ class PrésentateurPublicationTests {
 
         Mockito.verify(vue, Mockito.never()).retournerAuCatalogue()
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie qu'une deuxième demande de publication est ignorée pendant un enregistrement. */
@@ -709,11 +723,11 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
         testScheduler.advanceUntilIdle()
 
         repeat(2) {
-            présentateur.publier(titre, description, prix, 0, 2, 2, marque, 0)
+            présentateur.traiterPublication(titre, description, prix, 0, 2, 2, marque, 0)
         }
 
         testScheduler.advanceUntilIdle()
@@ -735,7 +749,7 @@ class PrésentateurPublicationTests {
         Mockito.verify(vue, Mockito.times(1)).effacerErreurs()
         Mockito.verify(vue, Mockito.times(1)).retournerAuCatalogue()
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie qu'une publication est ignorée lorsque la vue est détachée. */
@@ -755,9 +769,9 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
 
-        présentateur.publier(
+        présentateur.traiterPublication(
             "Chandail",
             "Chandail en bon état",
             "15",
@@ -801,14 +815,14 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
 
         testScheduler.advanceUntilIdle()
 
         Mockito.verify(modèle).obtenirOptionsPublication()
         Mockito.verify(vue).afficherOptions(options)
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la vue reçoit les options même lorsque les listes sont vides. */
@@ -838,14 +852,14 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
 
         testScheduler.advanceUntilIdle()
 
         Mockito.verify(modèle).obtenirOptionsPublication()
         Mockito.verify(vue).afficherOptions(options)
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que le chargement utilise le répartiteur arrière-plan et que l'affichage utilise le répartiteur principal. */
@@ -878,7 +892,7 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
 
         Mockito.verifyNoInteractions(modèle)
         Mockito.verifyNoInteractions(vue)
@@ -897,7 +911,7 @@ class PrésentateurPublicationTests {
 
         Mockito.verify(vue).afficherOptions(options)
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que le détachement annule le chargement des options avant leur récupération. */
@@ -920,11 +934,11 @@ class PrésentateurPublicationTests {
             répartiteurArrièrePlan
         )
 
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
 
         planificateurPrincipal.runCurrent()
 
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
 
         planificateurArrièrePlan.runCurrent()
         planificateurPrincipal.runCurrent()
@@ -950,19 +964,21 @@ class PrésentateurPublicationTests {
             Taille.M, État.BON, Genre.FEMME, listOf("1.jpg", "2.jpg"), 1000L
         )
         Mockito.`when`(modèle.obtenirBrouillon()).thenReturn(brouillon)
-        présentateur.demarrer()
+        Mockito.`when`(modèle.obtenirPhotosSélectionnées()).thenReturn(brouillon.photos)
+        présentateur.traiterDémarrage()
         testScheduler.advanceUntilIdle()
         val ordre = Mockito.inOrder(modèle, vue)
         ordre.verify(modèle).obtenirOptionsPublication()
         ordre.verify(vue).afficherOptions(options)
         ordre.verify(modèle).obtenirBrouillon()
         ordre.verify(vue).afficherBrouillon(brouillon)
-        présentateur.détacherVue()
+        ordre.verify(vue).afficherPhotosSélectionnées(brouillon.photos)
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie qu'aucun brouillon absent ou expiré n'est affiché. */
     @Test
-    fun `étant donné aucun brouillon disponible lorsque le présentateur démarre alors seules les options sont affichées`() = runTest {
+    fun `étant donné aucun brouillon disponible lorsque le présentateur démarre alors les options et les photos vides sont affichées`() = runTest {
         val vue = Mockito.mock(ContratPublication.Vue::class.java)
         val modèle = Mockito.mock(ModèlePublication::class.java)
         val répartiteurPrincipal = StandardTestDispatcher(testScheduler)
@@ -973,12 +989,13 @@ class PrésentateurPublicationTests {
             vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
         )
         Mockito.`when`(modèle.obtenirBrouillon()).thenReturn(null)
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
         testScheduler.advanceUntilIdle()
         Mockito.verify(modèle).obtenirBrouillon()
         Mockito.verify(vue).afficherOptions(options)
+        Mockito.verify(vue).afficherPhotosSélectionnées(emptyList())
         Mockito.verifyNoMoreInteractions(vue)
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie la transmission des informations du formulaire. */
@@ -993,16 +1010,16 @@ class PrésentateurPublicationTests {
         val présentateur = PrésentateurPublication(
             vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
         )
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
         testScheduler.advanceUntilIdle()
-        présentateur.sauvegarderBrouillon(
+        présentateur.traiterSauvegardeBrouillon(
             "Chandail", "Bon état", "20", 0, 2, 2, "Nike", 0
         )
         Mockito.verify(modèle).sauvegarderBrouillon(
             "Chandail", "Bon état", "20", "Nike",
             Catégorie.HAUTS, Taille.M, État.BON, Genre.FEMME
         )
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie la sauvegarde d'un formulaire incomplet. */
@@ -1017,9 +1034,9 @@ class PrésentateurPublicationTests {
         val présentateur = PrésentateurPublication(
             vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
         )
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
         testScheduler.advanceUntilIdle()
-        présentateur.sauvegarderBrouillon(
+        présentateur.traiterSauvegardeBrouillon(
             "Chandail", "", "", -1, -1, -1, "", -1
         )
         Mockito.verify(modèle).sauvegarderBrouillon(
@@ -1027,8 +1044,9 @@ class PrésentateurPublicationTests {
         )
         Mockito.verify(modèle).obtenirOptionsPublication()
         Mockito.verify(modèle).obtenirBrouillon()
+        Mockito.verify(modèle).obtenirPhotosSélectionnées()
         Mockito.verifyNoMoreInteractions(modèle)
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie la conversion des positions hors limites. */
@@ -1043,9 +1061,9 @@ class PrésentateurPublicationTests {
         val présentateur = PrésentateurPublication(
             vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
         )
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
         testScheduler.advanceUntilIdle()
-        présentateur.sauvegarderBrouillon(
+        présentateur.traiterSauvegardeBrouillon(
             "Chandail", "", "", 999, 999, 999, "", 999
         )
         Mockito.verify(modèle).sauvegarderBrouillon(
@@ -1053,8 +1071,9 @@ class PrésentateurPublicationTests {
         )
         Mockito.verify(modèle).obtenirOptionsPublication()
         Mockito.verify(modèle).obtenirBrouillon()
+        Mockito.verify(modèle).obtenirPhotosSélectionnées()
         Mockito.verifyNoMoreInteractions(modèle)
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la sauvegarde est ignorée avant le chargement des options. */
@@ -1069,11 +1088,11 @@ class PrésentateurPublicationTests {
         val présentateur = PrésentateurPublication(
             vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
         )
-        présentateur.sauvegarderBrouillon(
+        présentateur.traiterSauvegardeBrouillon(
             "Chandail", "Bon état", "20", 0, 2, 2, "Nike", 0
         )
         Mockito.verifyNoInteractions(modèle)
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 
     /** Vérifie que la sauvegarde est ignorée après le détachement. */
@@ -1088,14 +1107,15 @@ class PrésentateurPublicationTests {
         val présentateur = PrésentateurPublication(
             vue, modèle, répartiteurPrincipal, répartiteurArrièrePlan
         )
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
         testScheduler.advanceUntilIdle()
-        présentateur.détacherVue()
-        présentateur.sauvegarderBrouillon(
+        présentateur.traiterDestructionVue()
+        présentateur.traiterSauvegardeBrouillon(
             "Chandail", "Bon état", "20", 0, 2, 2, "Nike", 0
         )
         Mockito.verify(modèle).obtenirOptionsPublication()
         Mockito.verify(modèle).obtenirBrouillon()
+        Mockito.verify(modèle).obtenirPhotosSélectionnées()
         Mockito.verifyNoMoreInteractions(modèle)
     }
 
@@ -1115,9 +1135,9 @@ class PrésentateurPublicationTests {
             .thenReturn(emptyMap())
         Mockito.`when`(modèle.validerSélections(Catégorie.HAUTS, Taille.M, État.BON, Genre.FEMME))
             .thenReturn(emptyMap())
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
         testScheduler.advanceUntilIdle()
-        présentateur.publier("Chandail", "Bon état", "20", 0, 2, 2, "Nike", 0)
+        présentateur.traiterPublication("Chandail", "Bon état", "20", 0, 2, 2, "Nike", 0)
         testScheduler.advanceUntilIdle()
         Mockito.verify(vue).retournerAuCatalogue()
         Mockito.verify(modèle).publierArticle(
@@ -1125,10 +1145,10 @@ class PrésentateurPublicationTests {
             Taille.M, État.BON, "Nike", Genre.FEMME
         )
         Mockito.clearInvocations(modèle)
-        présentateur.sauvegarderBrouillon(
+        présentateur.traiterSauvegardeBrouillon(
             "Chandail", "Bon état", "20", 0, 2, 2, "Nike", 0
         )
         Mockito.verifyNoInteractions(modèle)
-        présentateur.détacherVue()
+        présentateur.traiterDestructionVue()
     }
 }

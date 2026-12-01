@@ -40,6 +40,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     private var optionsAffichées: OptionsPublication? = null
 
     private var uriPhotoCaméra: Uri? = null
+    private var photosAffichées: List<String> = emptyList()
 
     private val capturerPhoto = registerForActivityResult(
         ActivityResultContracts.TakePicture()
@@ -49,10 +50,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
 
         if (uri != null) {
             if (photoPrise && ::présentateur.isInitialized && view != null) {
-                présentateur.sélectionnerPhoto(uri.toString())
-                if (uri.toString() !in présentateur.obtenirPhotosSélectionnées()) {
-                    requireContext().contentResolver.delete(uri, null, null)
-                }
+                présentateur.traiterSélectionPhoto(uri.toString())
             } else {
                 requireContext().contentResolver.delete(uri, null, null)
             }
@@ -96,10 +94,9 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             }
 
             if (photosAccessibles.isNotEmpty()) {
-                présentateur.sélectionnerPhotos(
+                présentateur.traiterSélectionPhotos(
                     photosAccessibles.map { it.toString() }
                 )
-                actualiserPhotos()
             }
         }
     }
@@ -111,6 +108,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
         super.onViewCreated(view, savedInstanceState)
 
         optionsAffichées = null
+        photosAffichées = emptyList()
 
         val identifiantsChamps = listOf(
             R.id.titre,
@@ -133,10 +131,10 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
 
         présentateur = FabriqueDépendances.créerPrésentateurPublication(this)
 
-        présentateur.demarrer()
+        présentateur.traiterDémarrage()
 
         view.findViewById<View>(R.id.photos).setOnClickListener {
-            présentateur.demanderAjoutPhotos()
+            présentateur.traiterDemandeAjoutPhotos()
         }
 
         view.findViewById<View>(R.id.iconeProfil).setOnClickListener {
@@ -168,7 +166,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             val positionGenre = view.findViewById<Spinner>(R.id.genre)
                 .selectedItemPosition - 1
 
-            présentateur.publier(
+            présentateur.traiterPublication(
                 titre,
                 description,
                 prix,
@@ -389,7 +387,6 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
         vue.findViewById<Spinner>(R.id.genre)
             .setSelection(positionGenre)
 
-        actualiserPhotos()
     }
 
     /**
@@ -497,23 +494,18 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
             messageErreur.visibility = View.GONE
         }
 
-        actualiserPhotos()
+        afficherPhotosSélectionnées(photosAffichées)
     }
 
-    /**
-     * Actualise les photos après une sélection.
-     */
-    override fun afficherPhotoSélectionnée(nomPhoto: String) {
-        actualiserPhotos()
+    /** Libère le fichier temporaire d’une photo capturée refusée. */
+    override fun supprimerPhotoCapturéeRefusée(photo: String) {
+        requireContext().contentResolver.delete(Uri.parse(photo), null, null)
     }
 
-    /**
-     * Affiche la photo principale et les vignettes.
-     */
-    fun actualiserPhotos() {
-
+    /** Affiche la photo principale et les vignettes. */
+    override fun afficherPhotosSélectionnées(photos: List<String>) {
+        photosAffichées = photos
         val vue = view ?: return
-        val photos = présentateur.obtenirPhotosSélectionnées()
         val cadrePhotos = vue.findViewById<View>(R.id.photos)
 
         val hauteurDp = if (photos.isEmpty()) 120 else 240
@@ -624,8 +616,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
                 )
 
                 setOnClickListener {
-                    présentateur.supprimerPhoto(photo)
-                    actualiserPhotos()
+                    présentateur.traiterRetraitPhoto(photo)
                 }
             }
 
@@ -675,7 +666,7 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
         val positionGenre = vue.findViewById<Spinner>(R.id.genre)
             .selectedItemPosition - 1
 
-        présentateur.sauvegarderBrouillon(
+        présentateur.traiterSauvegardeBrouillon(
             titre = titre,
             description = description,
             prix = prix,
@@ -693,10 +684,11 @@ class FragmentPublication : Fragment(R.layout.fragment_publication),
     override fun onDestroyView() {
         if (::présentateur.isInitialized) {
             sauvegarderFormulaire()
-            présentateur.détacherVue()
+            présentateur.traiterDestructionVue()
         }
 
         optionsAffichées = null
+        photosAffichées = emptyList()
 
         super.onDestroyView()
     }
