@@ -19,8 +19,11 @@ interface ContratPublication {
         /** Efface les erreurs du formulaire. */
         fun effacerErreurs()
 
-        /** Affiche la photo sélectionnée. */
-        fun afficherPhotoSélectionnée(nomPhoto: String)
+        /** Affiche les photos sélectionnées. */
+        fun afficherPhotosSélectionnées(photos: List<String>)
+
+        /** Libère le fichier temporaire d’une photo capturée refusée. */
+        fun supprimerPhotoCapturéeRefusée(photo: String)
 
         /** Ouvre le sélecteur de photos. */
         fun ouvrirSélecteurPhotos()
@@ -41,25 +44,22 @@ interface ContratPublication {
     interface Présentateur {
 
         /** Initialise les options du formulaire. */
-        fun demarrer()
+        fun traiterDémarrage()
 
-        /** Simule la sélection d'une photo. */
-        fun sélectionnerPhoto(nomPhoto: String)
+        /** Traite la sélection d'une photo. */
+        fun traiterSélectionPhoto(nomPhoto: String)
 
         /** Vérifie si de nouvelles photos peuvent être ajoutées. */
-        fun demanderAjoutPhotos()
+        fun traiterDemandeAjoutPhotos()
 
         /** Transmet la sélection de plusieurs photos au modèle. */
-        fun sélectionnerPhotos(photos: List<String>)
+        fun traiterSélectionPhotos(photos: List<String>)
 
         /** Demande au modèle de supprimer une photo sélectionnée. */
-        fun supprimerPhoto(photo: String)
-
-        /** Retourne les photos sélectionnées dans le modèle. */
-        fun obtenirPhotosSélectionnées(): List<String>
+        fun traiterRetraitPhoto(photo: String)
 
         /** Sauvegarde le formulaire en cours avant de quitter l'écran. */
-        fun sauvegarderBrouillon(
+        fun traiterSauvegardeBrouillon(
             titre: String,
             description: String,
             prix: String,
@@ -71,7 +71,7 @@ interface ContratPublication {
         )
 
         /** Valide les données et publie l'article ; chaque position vaut -1 si rien n'a été choisi. */
-        fun publier(
+        fun traiterPublication(
             titre: String,
             description: String,
             prix: String,
@@ -83,6 +83,6 @@ interface ContratPublication {
         )
 
         /** Libère la référence à la vue. */
-        fun détacherVue()
+        fun traiterDestructionVue()
     }
 }
