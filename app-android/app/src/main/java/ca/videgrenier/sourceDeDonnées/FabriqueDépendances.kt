@@ -57,6 +57,7 @@ import ca.videgrenier.BuildConfig
 import ca.videgrenier.sourceDeDonnées.http.ClientHttp
 import ca.videgrenier.sourceDeDonnées.http.RegistreArticles
 import ca.videgrenier.sourceDeDonnées.http.SourceArticlesHttp
+import ca.videgrenier.sourceDeDonnées.http.SourceFavorisHttp
 
 object FabriqueDépendances {
 
@@ -166,7 +167,7 @@ object FabriqueDépendances {
         val registreArticles = RegistreArticles()
 
         sourceArticles = SourceArticlesHttp(clientHttp, registreArticles)
-        sourceFavoris = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
+        sourceFavoris = SourceFavorisHttp(clientHttp, registreArticles)
         sourcePanier = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
         sourceUtilisateurs = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
         sourcePortefeuille = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
