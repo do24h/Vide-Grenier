@@ -53,6 +53,10 @@ import ca.videgrenier.présentation.modevacances.PrésentateurModeVacances
 import ca.videgrenier.présentation.modèle.ModèleModeVacancesStandard
 import ca.videgrenier.présentation.carte.ContratCarte
 import ca.videgrenier.présentation.carte.PrésentateurCarte
+import ca.videgrenier.BuildConfig
+import ca.videgrenier.sourceDeDonnées.http.ClientHttp
+import ca.videgrenier.sourceDeDonnées.http.RegistreArticles
+import ca.videgrenier.sourceDeDonnées.http.SourceArticlesHttp
 
 object FabriqueDépendances {
 
@@ -157,7 +161,11 @@ object FabriqueDépendances {
         )
         val sourceBidon = SourceDonnéesBidon(nomVendeur = nomVendeur)
 
-        sourceArticles = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
+        // Sources HTTP : un seul client et un seul registre, partagés par toutes les sources de l'API.
+        val clientHttp = ClientHttp(BuildConfig.URL_API)
+        val registreArticles = RegistreArticles()
+
+        sourceArticles = SourceArticlesHttp(clientHttp, registreArticles)
         sourceFavoris = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
         sourcePanier = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
         sourceUtilisateurs = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
