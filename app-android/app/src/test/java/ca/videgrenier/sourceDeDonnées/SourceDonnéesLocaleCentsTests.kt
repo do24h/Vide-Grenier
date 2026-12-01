@@ -93,4 +93,21 @@ class SourceDonnéesLocaleCentsTests {
             assertEquals(1250L, relancée.listerArticles(false).single().prix)
         }
     }
+
+    /** Vérifie que le mode vacances reste enregistré après la recréation de la source. */
+    @Test
+    fun `le mode vacances est conservé après redémarrage`() = runTest {
+        avecSourceLocale(créerAnciennesDonnées()) { source, recréer ->
+            assertFalse(source.obtenirUtilisateurConnecté().modeVacances)
+
+            source.modifierModeVacances(true)
+
+            val relancée = recréer()
+            assertTrue(relancée.obtenirUtilisateurConnecté().modeVacances)
+
+            relancée.modifierModeVacances(false)
+
+            assertFalse(recréer().obtenirUtilisateurConnecté().modeVacances)
+        }
+    }
 }
