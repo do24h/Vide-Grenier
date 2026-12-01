@@ -66,6 +66,52 @@ object ConvertisseurArticleApi {
         return article
     }
 
+    /**
+     * Construit le corps de POST /articles. Les montants en cents redeviennent des dollars exacts
+     * (1250 → 12.50) ; les dimensions à 0 et la couleur sont omises (champs facultatifs de l'API).
+     */
+    public fun convertirEnJsonCréation(
+        article: Article,
+        catégorieId: Int,
+        quartierId: Int,
+        vendeurId: Int
+    ): String {
+        val photos = article.photosUri.ifEmpty { listOfNotNull(article.photoUri) }
+
+        return JSONObject().apply {
+            put("nom", article.titre)
+            put("description", article.description)
+            put("marque", article.marque)
+            put("etat", écrireÉtat(article.état))
+            put("taille", article.taille.name)
+            put("genre", article.genre.name.lowercase())
+            put("prix", BigDecimal.valueOf(article.prix, 2))
+            put("photos", JSONArray(photos))
+            put("categorieId", catégorieId)
+            put("quartierId", quartierId)
+            put("vendeurId", vendeurId)
+            put("fraisLivraison", BigDecimal.valueOf(article.prixLivraison, 2))
+            if (article.largeurCm > 0) put("largeurCm", article.largeurCm)
+            if (article.longueurCm > 0) put("longueurCm", article.longueurCm)
+        }.toString()
+    }
+
+    /** Nom de la catégorie tel que l'API l'écrit (« Hauts »). */
+    public fun nomCatégorie(catégorie: Catégorie): String =
+        when (catégorie) {
+            Catégorie.HAUTS -> "Hauts"
+            Catégorie.PANTALONS -> "Pantalons"
+            Catégorie.ROBES -> "Robes"
+            Catégorie.ACCESSOIRES -> "Accessoires"
+        }
+
+    private fun écrireÉtat(état: État): String =
+        when (état) {
+            État.NEUF -> "neuf"
+            État.TRÈS_BON -> "tres_bon"
+            État.BON -> "bon"
+        }
+
     /** Convertit un montant de l'API (25.0) en cents (2500) sans passer par un calcul en Double. */
     private fun enCents(objet: JSONObject, clé: String): Long? {
         if (!objet.has(clé) || objet.isNull(clé)) {
