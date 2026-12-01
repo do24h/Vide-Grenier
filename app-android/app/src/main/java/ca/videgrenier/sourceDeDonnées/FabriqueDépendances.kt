@@ -1,6 +1,10 @@
 package ca.videgrenier.sourceDeDonnées
 
 import android.content.Context
+import ca.videgrenier.BuildConfig
+import ca.videgrenier.sourceDeDonnées.http.ClientHttp
+import ca.videgrenier.sourceDeDonnées.http.RegistreArticles
+import ca.videgrenier.sourceDeDonnées.http.SourceCommandesHttp
 import ca.videgrenier.R
 import ca.videgrenier.présentation.modèle.OptionsPublication
 import ca.videgrenier.présentation.catalogue.ContratCatalogue
@@ -57,6 +61,7 @@ import ca.videgrenier.présentation.carte.PrésentateurCarte
 object FabriqueDépendances {
 
     private const val UTILISER_SOURCE_LOCALE = true
+    private val registreArticles = RegistreArticles()
 
     // Une source par domaine : chacune peut être locale, bidon ou HTTP, sans changer les modèles.
     private lateinit var sourceArticles: SourceArticles
@@ -162,8 +167,8 @@ object FabriqueDépendances {
         sourcePanier = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
         sourceUtilisateurs = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
         sourcePortefeuille = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
-        // Les ventes et achats de démonstration viennent de la source bidon, comme avant.
-        sourceCommandes = sourceBidon
+        val clientHttp = ClientHttp(BuildConfig.URL_API)
+        sourceCommandes = SourceCommandesHttp(clientHttp, registreArticles)
     }
 
     /**
@@ -270,7 +275,7 @@ object FabriqueDépendances {
         )
 
 
-    /** Crée le présentateur des commandes de démonstration en attendant le raccordement au paiement. */
+    /** Crée le présentateur des commandes avec le modèle partagé. */
     public fun créerPrésentateurCommandes(vue: ContratCommandes.Vue): ContratCommandes.Présentateur =
         PrésentateurCommandes(
             vue = vue,
