@@ -60,6 +60,7 @@ import ca.videgrenier.sourceDeDonnées.http.SourceArticlesHttp
 import ca.videgrenier.sourceDeDonnées.http.SourceCommandesHttp
 import ca.videgrenier.sourceDeDonnées.http.SourceFavorisHttp
 import ca.videgrenier.sourceDeDonnées.http.SourcePortefeuilleHttp
+import ca.videgrenier.sourceDeDonnées.http.SourceUtilisateursHttp
 
 object FabriqueDépendances {
 
@@ -171,7 +172,7 @@ object FabriqueDépendances {
         sourceArticles = SourceArticlesHttp(clientHttp, registreArticles)
         sourceFavoris = SourceFavorisHttp(clientHttp, registreArticles)
         sourcePanier = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
-        sourceUtilisateurs = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
+        sourceUtilisateurs = SourceUtilisateursHttp(clientHttp, sourceLocale)
         sourcePortefeuille = SourcePortefeuilleHttp(clientHttp)
         sourceCommandes = SourceCommandesHttp(clientHttp, registreArticles)
     }

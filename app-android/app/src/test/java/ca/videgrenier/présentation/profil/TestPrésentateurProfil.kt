@@ -1,5 +1,7 @@
 package ca.videgrenier.présentation.profil
 
+import ca.videgrenier.R
+import ca.videgrenier.domaine.erreur.ErreurDonnées
 import ca.videgrenier.présentation.modèle.ModèleProfil
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,7 +37,7 @@ class TestPrésentateurProfil {
         advanceUntilIdle()
 
         assertEquals(listOf(profil), environnement.vue.profilsAffichés)
-        assertEquals(0, environnement.vue.nombreErreurs)
+        assertTrue(environnement.vue.messagesErreur.isEmpty())
         environnement.présentateur.détacherVue()
     }
 
@@ -48,7 +50,21 @@ class TestPrésentateurProfil {
         environnement.présentateur.traiterDémarrage()
         advanceUntilIdle()
 
-        assertEquals(1, environnement.vue.nombreErreurs)
+        assertEquals(listOf(R.string.erreur_imprevue), environnement.vue.messagesErreur)
+        assertTrue(environnement.vue.profilsAffichés.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie le libellé affiché lorsque le serveur est inaccessible. */
+    @Test
+    fun `étant donné un serveur inaccessible lorsque le profil se charge alors la vue affiche le message correspondant`() = runTest {
+        val modèle = FauxModèleProfil(créerProfil(), ErreurDonnées.ServeurInaccessible())
+        val environnement = EnvironnementProfil(this, modèle)
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        assertEquals(listOf(R.string.erreur_serveur_inaccessible), environnement.vue.messagesErreur)
         assertTrue(environnement.vue.profilsAffichés.isEmpty())
         environnement.présentateur.détacherVue()
     }
@@ -137,7 +153,7 @@ class TestPrésentateurProfil {
         advanceUntilIdle()
 
         assertTrue(environnement.vue.profilsAffichés.isEmpty())
-        assertEquals(0, environnement.vue.nombreErreurs)
+        assertTrue(environnement.vue.messagesErreur.isEmpty())
     }
 
     /** Vérifie qu'après le détachement, les choix de l'utilisateur n'ouvrent plus aucun écran. */
@@ -173,16 +189,16 @@ class EnvironnementProfil(portéeTest: TestScope, val modèle: FauxModèleProfil
 class FausseVueProfil : ContratProfil.Vue {
     val profilsAffichés = mutableListOf<ProfilUtilisateur>()
     val écransOuverts = mutableListOf<String>()
-    var nombreErreurs = 0
+    val messagesErreur = mutableListOf<Int>()
 
     /** Retient le profil affiché. */
     public override fun afficherProfil(profil: ProfilUtilisateur) {
         profilsAffichés.add(profil)
     }
 
-    /** Compte les erreurs de chargement affichées. */
-    public override fun afficherErreurChargement() {
-        nombreErreurs += 1
+    /** Retient les libellés des erreurs de chargement affichées. */
+    public override fun afficherMessageErreur(message: Int) {
+        messagesErreur.add(message)
     }
 
     /** Retient l'ouverture de Mes annonces. */
