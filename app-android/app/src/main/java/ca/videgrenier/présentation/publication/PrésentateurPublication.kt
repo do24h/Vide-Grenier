@@ -27,7 +27,7 @@ class PrésentateurPublication(
     /**
      * Initialise les options du formulaire et restaure le brouillon.
      */
-    override fun demarrer() {
+    override fun traiterDémarrage() {
         portée.launch {
             val options = withContext(répartiteurArrièrePlan) {
                 modèlePublication.obtenirOptionsPublication()
@@ -41,13 +41,14 @@ class PrésentateurPublication(
             if (brouillon != null) {
                 vue?.afficherBrouillon(brouillon)
             }
+            vue?.afficherPhotosSélectionnées(modèlePublication.obtenirPhotosSélectionnées())
         }
     }
 
     /**
      * Demande l'ouverture du sélecteur de photos.
      */
-    override fun demanderAjoutPhotos() {
+    override fun traiterDemandeAjoutPhotos() {
         if (publicationEnCours) return
 
         if (modèlePublication.peutAjouterPhotos()) {
@@ -60,12 +61,16 @@ class PrésentateurPublication(
     /**
      * Traite la sélection d'une photo.
      */
-    override fun sélectionnerPhoto(nomPhoto: String) {
-        if (publicationEnCours) return
+    override fun traiterSélectionPhoto(nomPhoto: String) {
+        if (publicationEnCours || publicationTerminée) {
+            vue?.supprimerPhotoCapturéeRefusée(nomPhoto)
+            return
+        }
 
-        when (modèlePublication.sélectionnerPhoto(nomPhoto)) {
+        val résultat = modèlePublication.sélectionnerPhoto(nomPhoto)
+        when (résultat) {
             RésultatSélectionPhoto.ACCEPTÉE ->
-                vue?.afficherPhotoSélectionnée(nomPhoto)
+                vue?.afficherPhotosSélectionnées(modèlePublication.obtenirPhotosSélectionnées())
 
             RésultatSélectionPhoto.DOUBLON ->
                 vue?.afficherPhotoDoublon()
@@ -76,15 +81,22 @@ class PrésentateurPublication(
             RésultatSélectionPhoto.INVALIDE ->
                 vue?.afficherPhotoInvalide()
         }
+        if (résultat != RésultatSélectionPhoto.ACCEPTÉE && résultat != RésultatSélectionPhoto.DOUBLON) {
+            vue?.supprimerPhotoCapturéeRefusée(nomPhoto)
+        }
     }
 
     /**
      * Traite la sélection de plusieurs photos.
      */
-    override fun sélectionnerPhotos(photos: List<String>) {
+    override fun traiterSélectionPhotos(photos: List<String>) {
         if (publicationEnCours) return
 
         val résultats = modèlePublication.sélectionnerPhotos(photos)
+
+        if (RésultatSélectionPhoto.ACCEPTÉE in résultats) {
+            vue?.afficherPhotosSélectionnées(modèlePublication.obtenirPhotosSélectionnées())
+        }
 
         if (RésultatSélectionPhoto.LIMITE_ATTEINTE in résultats) {
             vue?.afficherLimitePhotos()
@@ -98,23 +110,17 @@ class PrésentateurPublication(
     /**
      * Supprime une photo sélectionnée.
      */
-    override fun supprimerPhoto(photo: String) {
+    override fun traiterRetraitPhoto(photo: String) {
         if (publicationEnCours) return
 
         modèlePublication.supprimerPhoto(photo)
-    }
-
-    /**
-     * Retourne les photos sélectionnées.
-     */
-    override fun obtenirPhotosSélectionnées(): List<String> {
-        return modèlePublication.obtenirPhotosSélectionnées()
+        vue?.afficherPhotosSélectionnées(modèlePublication.obtenirPhotosSélectionnées())
     }
 
     /**
      * Sauvegarde les informations du formulaire avant de quitter l'écran.
      */
-    override fun sauvegarderBrouillon(
+    override fun traiterSauvegardeBrouillon(
         titre: String,
         description: String,
         prix: String,
@@ -155,7 +161,7 @@ class PrésentateurPublication(
     /**
      * Valide le formulaire et publie l'article.
      */
-    override fun publier(
+    override fun traiterPublication(
         titre: String,
         description: String,
         prix: String,
@@ -236,7 +242,7 @@ class PrésentateurPublication(
     /**
      * Détache la vue et annule les coroutines.
      */
-    override fun détacherVue() {
+    override fun traiterDestructionVue() {
         portée.cancel()
         vue = null
     }
