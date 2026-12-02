@@ -35,6 +35,7 @@
     <string name="detail_description_ancien_prix">Ancien prix : %1$s</string>
     <string name="detail_description_photo_numero">Photo %1$d sur %2$d</string>
 
+
     <string name="titre_nouvelle_publication">Nouvelle publication</string>
     <string name="publication_photos">Photos</string>
     <string name="publication_ajouter_photos">Ajouter des photos</string>
@@ -76,7 +77,7 @@
     <string name="publication_choisir_galerie">Choisir dans la galerie</string>
 
     <string name="detail_article_introuvable">Article introuvable</string>
-    <string name="detail_format_attributs">Taille : %1$s  •  État : %2$s\nGenre : %3$s  •  Marque : %4$s</string>
+    <string name="detail_format_attributs">Taille : %1$s  •  État : %2$s\nGenre : %3$s  •  Marque : %4$s\nCatégorie : %5$s</string>
     <string name="detail_format_dimensions">Largeur : %1$d cm  •  Longueur : %2$d cm</string>
     <string name="detail_format_livraison">En personne : %1$s, Montréal\nLivraison : %2$s (simulation)</string>
     <string name="detail_format_vendeur">%1$s · 4,8 / 5 (12 avis)</string>
