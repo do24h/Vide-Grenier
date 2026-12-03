@@ -186,19 +186,63 @@ class SourceDonnéesLocale(
         lireArticlesDeLaListe(lireDonnées(), "favoris")
     }
 
+    /** Retourne les articles enregistrés dans le panier local. */
+    private fun lireArticlesPanier(données: JSONObject): List<Article> {
+        val tableauPanier = données.getJSONArray("panier")
+
+        return List(tableauPanier.length()) { indice ->
+            val élément = tableauPanier.get(indice)
+
+            when (élément) {
+                is JSONObject ->
+                    ConvertisseurArticleJson.convertirEnArticle(élément)
+
+                is Number ->
+                    lireObjetsArticles(données)
+                        .firstOrNull { objetJson ->
+                            ConvertisseurArticleJson.lireClé(objetJson) ==
+                                    élément.toLong()
+                        }
+                        ?.let { objetJson ->
+                            ConvertisseurArticleJson.convertirEnArticle(objetJson)
+                        }
+
+                else -> null
+            }
+        }.filterNotNull()
+    }
+
+    /** Enregistre les articles complets dans le panier local. */
+    private fun enregistrerArticlesPanier(
+        données: JSONObject,
+        articles: List<Article>
+    ) {
+        données.put(
+            "panier",
+            JSONArray(
+                articles.mapIndexed { indice, article ->
+                    ConvertisseurArticleJson.convertirEnJson(
+                        article,
+                        indice + 1L
+                    )
+                }
+            )
+        )
+
+        enregistrerDonnées(données)
+    }
+
     /** Ajoute un article au panier sans doublon. */
     public override suspend fun ajouterAuPanier(
         article: Article
     ): Unit = accéder {
         val données = lireDonnées()
-        val clé = trouverClé(données, article) ?: return@accéder
-        val clésPanier = lireClés(données, "panier")
+        val articlesPanier = lireArticlesPanier(données).toMutableList()
 
-        clésPanier.add(clé)
-
-        données.put("panier", JSONArray(clésPanier.toList()))
-
-        enregistrerDonnées(données)
+        if (article !in articlesPanier) {
+            articlesPanier.add(article)
+            enregistrerArticlesPanier(données, articlesPanier)
+        }
     }
 
     /** Retire un article du panier et enregistre les modifications. */
@@ -206,20 +250,16 @@ class SourceDonnéesLocale(
         article: Article
     ): Unit = accéder {
         val données = lireDonnées()
-        val clé = trouverClé(données, article) ?: return@accéder
-        val clésPanier = lireClés(données, "panier")
+        val articlesPanier = lireArticlesPanier(données).toMutableList()
 
-        clésPanier.remove(clé)
-
-        données.put("panier", JSONArray(clésPanier.toList()))
-
-        enregistrerDonnées(données)
+        if (articlesPanier.remove(article)) {
+            enregistrerArticlesPanier(données, articlesPanier)
+        }
     }
 
     /** Retourne les articles du panier. */
-    public override suspend fun listerPanier():
-            List<Article> = accéder {
-        lireArticlesDeLaListe(lireDonnées(), "panier")
+    public override suspend fun listerPanier(): List<Article> = accéder {
+        lireArticlesPanier(lireDonnées())
     }
 
 
