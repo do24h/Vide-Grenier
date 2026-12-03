@@ -171,7 +171,7 @@ object FabriqueDépendances {
 
         sourceArticles = SourceArticlesHttp(clientHttp, registreArticles)
         sourceFavoris = SourceFavorisHttp(clientHttp, registreArticles)
-        sourcePanier = if (UTILISER_SOURCE_LOCALE) sourceLocale else sourceBidon
+        sourcePanier = sourceLocale
         sourceUtilisateurs = SourceUtilisateursHttp(clientHttp, sourceLocale)
         sourcePortefeuille = SourcePortefeuilleHttp(clientHttp)
         sourceCommandes = SourceCommandesHttp(clientHttp, registreArticles)
