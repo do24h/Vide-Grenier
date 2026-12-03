@@ -1,12 +1,18 @@
 package ca.videgrenier.présentation.modèle
 
-/**
- * Informations formatées que l'écran de détail affiche pour un article.
- */
-data class `ModèleDétailAffichage`(
+import ca.videgrenier.domaine.entité.Catégorie
+import ca.videgrenier.domaine.entité.État
+import ca.videgrenier.domaine.entité.Genre
+import ca.videgrenier.domaine.entité.Taille
+
+data class ModèleDétailAffichage(
     val titre: String,
     val prix: String,
-    val attributs: String,
+    val marque: String,
+    val état: État,
+    val taille: Taille,
+    val catégorie: Catégorie,
+    val genre: Genre,
     val description: String,
     val dimensions: String,
     val livraison: String,

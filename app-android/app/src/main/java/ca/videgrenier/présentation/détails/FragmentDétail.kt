@@ -13,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import ca.videgrenier.R
 import ca.videgrenier.databinding.FragmentDetailBinding
 import ca.videgrenier.présentation.modèle.ModèleDétailAffichage
+import ca.videgrenier.présentation.LibellésArticle
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayoutMediator
@@ -49,9 +50,6 @@ class FragmentDétail :
                 vue = this,
                 messageArticleIntrouvable = getString(
                     R.string.detail_article_introuvable
-                ),
-                formatAttributs = getString(
-                    R.string.detail_format_attributs
                 ),
                 formatDimensions = getString(
                     R.string.detail_format_dimensions
@@ -99,7 +97,14 @@ class FragmentDétail :
         liaison?.apply {
             titre.text = article.titre
             prix.text = article.prix
-            attributs.text = article.attributs
+            attributs.text = getString(
+                R.string.detail_format_attributs,
+                article.taille.name,
+                getString(LibellésArticle.libellé(article.état)),
+                getString(LibellésArticle.libellé(article.genre)),
+                article.marque,
+                getString(LibellésArticle.libellé(article.catégorie))
+            )
             description.text = article.description
             dimensions.text = article.dimensions
             livraison.text = article.livraison

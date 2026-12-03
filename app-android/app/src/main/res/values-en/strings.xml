@@ -34,7 +34,7 @@
     <string name="detail_description_avatar_vendeur">Seller avatar</string>
     <string name="detail_courriel_aucune_application">No email app is installed.</string>
     <string name="detail_article_introuvable">Item not found</string>
-    <string name="detail_format_attributs">Size: %1$s  •  Condition: %2$s\nGender: %3$s  •  Brand: %4$s</string>
+    <string name="detail_format_attributs">Size: %1$s  •  Condition: %2$s\nGender: %3$s  •  Brand: %4$s\nCategory: %5$s</string>
     <string name="detail_format_dimensions">Width: %1$d cm  •  Length: %2$d cm</string>
     <string name="detail_format_livraison">Pickup: %1$s, Montréal\nDelivery: %2$s (simulated)</string>
     <string name="detail_format_vendeur">%1$s · 4.8 / 5 (12 reviews)</string>

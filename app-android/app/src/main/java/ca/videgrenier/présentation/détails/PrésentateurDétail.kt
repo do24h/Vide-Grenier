@@ -29,7 +29,6 @@ class PrésentateurDétail(
     private val répartiteurPrincipal: CoroutineDispatcher,
     private val répartiteurArrièrePlan: CoroutineDispatcher,
     private val messageArticleIntrouvable: String,
-    private val formatAttributs: String,
     private val formatDimensions: String,
     private val formatLivraison: String,
     private val formatVendeur: String,
@@ -108,14 +107,11 @@ class PrésentateurDétail(
         return ModèleDétailAffichage(
             titre = article.titre,
             prix = formaterPrix(article.prix),
-            attributs = String.format(
-                Locale.getDefault(),
-                formatAttributs,
-                article.taille,
-                article.état,
-                article.genre,
-                article.marque
-            ),
+            marque = article.marque,
+            état = article.état,
+            taille = article.taille,
+            catégorie = article.catégorie,
+            genre = article.genre,
             description = article.description,
             dimensions = String.format(
                 Locale.getDefault(),

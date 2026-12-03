@@ -242,7 +242,6 @@ object FabriqueDépendances {
     public fun créerPrésentateurDétail(
         vue: ContratDétail.Vue,
         messageArticleIntrouvable: String,
-        formatAttributs: String,
         formatDimensions: String,
         formatLivraison: String,
         formatVendeur: String,
@@ -258,7 +257,6 @@ object FabriqueDépendances {
             répartiteurPrincipal = Dispatchers.Main.immediate,
             répartiteurArrièrePlan = Dispatchers.IO,
             messageArticleIntrouvable = messageArticleIntrouvable,
-            formatAttributs = formatAttributs,
             formatDimensions = formatDimensions,
             formatLivraison = formatLivraison,
             formatVendeur = formatVendeur,

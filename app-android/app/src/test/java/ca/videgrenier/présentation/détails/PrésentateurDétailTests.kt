@@ -64,6 +64,28 @@ class PrésentateurDétailTests {
         }
 
     /**
+     * Vérifie que les cinq caractéristiques de l'article sont transmises à la vue.
+     */
+    @Test
+    fun `étant donné un article avec ses caractéristiques lorsque le détail démarre alors la vue reçoit toutes les caractéristiques`() =
+        runTest {
+            val contexte = créerContexte()
+
+            contexte.présentateur.demarrer()
+            contexte.exécuterTâches()
+
+            val détail = contexte.vue.articlesAffichés.single()
+
+            assertEquals("Simons", détail.marque)
+            assertEquals(État.TRÈS_BON, détail.état)
+            assertEquals(Taille.S, détail.taille)
+            assertEquals(Catégorie.HAUTS, détail.catégorie)
+            assertEquals(Genre.FEMME, détail.genre)
+
+            contexte.présentateur.détacherVue()
+        }
+
+    /**
      * Vérifie que l'ancien prix est formaté et transmis à la vue quand le modèle signale une baisse de prix.
      */
     @Test
@@ -423,7 +445,6 @@ class PrésentateurDétailTests {
             répartiteurPrincipal = répartiteurPrincipal,
             répartiteurArrièrePlan = répartiteurArrièrePlan,
             messageArticleIntrouvable = "Article introuvable",
-            formatAttributs = "%1\$s | %2\$s | %3\$s | %4\$s",
             formatDimensions = "%1\$d x %2\$d",
             formatLivraison = "%1\$s | %2\$s",
             formatVendeur = "%1\$s",
