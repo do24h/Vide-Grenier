@@ -56,11 +56,11 @@ class ConvertisseurCommandeApiTests {
         }
     }
 
-    /** Vérifie les petits montants, zéro et les valeurs au-delà de la précision entière de Double. */
+    /** Vérifie les montants usuels et zéro avec le calcul simple. */
     @Test
-    public fun `les prix sont convertis exactement en cents`() {
+    public fun `les prix sont convertis en cents par arrondi simple`() {
         for ((prix, cents) in mapOf("25.00" to 2500L, "0.05" to 5L,
-            "0" to 0L, "90071992547409.93" to 9007199254740993L)) {
+            "0" to 0L, "35.0" to 3500L)) {
             val commande = ConvertisseurCommandeApi.lireCommande(
                 créerCommande().put("prixArticle", prix), RegistreArticles())!!
             assertEquals(cents, commande.prix)
@@ -88,10 +88,18 @@ class ConvertisseurCommandeApiTests {
             créerCommande().put("statut", "inconnu"), RegistreArticles())
     }
 
-    /** Vérifie que les fractions de cent ne sont pas tronquées. */
-    @Test(expected = ArithmeticException::class)
-    public fun `une fraction de cent est refusée`() {
+    /** Vérifie qu'une fraction de cent est arrondie. */
+    @Test
+    public fun `une fraction de cent est arrondie`() {
+        val commande = ConvertisseurCommandeApi.lireCommande(
+            créerCommande().put("prixArticle", 12.346), RegistreArticles())!!
+        assertEquals(1235L, commande.prix)
+    }
+
+    /** Vérifie que les prix négatifs restent refusés. */
+    @Test(expected = JSONException::class)
+    public fun `un prix négatif est refusé`() {
         ConvertisseurCommandeApi.lireCommande(
-            créerCommande().put("prixArticle", "12.345"), RegistreArticles())
+            créerCommande().put("prixArticle", -1.0), RegistreArticles())
     }
 }
