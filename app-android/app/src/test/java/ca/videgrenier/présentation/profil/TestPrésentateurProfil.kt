@@ -221,6 +221,12 @@ class FausseVueProfil : ContratProfil.Vue {
         écransOuverts.add("mode vacances")
     }
 
+
+    /** Retient la fermeture de l'écran. */
+    public override fun fermerÉcran() {
+        écransOuverts.add("écran précédent")
+    }
+
     /** Retient l'ouverture de la fenêtre de partage. */
     public override fun ouvrirFenêtrePartage() {
         écransOuverts.add("fenêtre de partage")

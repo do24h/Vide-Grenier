@@ -59,6 +59,11 @@ class PrésentateurProfil(
         vue?.ouvrirModeVacances()
     }
 
+    /** Demande à la vue de revenir à l'écran précédent. */
+    public override fun traiterRetour() {
+        vue?.fermerÉcran()
+    }
+
     /** Annule les tâches en cours et libère la référence à la vue. */
     public override fun détacherVue() {
         portée.cancel()
