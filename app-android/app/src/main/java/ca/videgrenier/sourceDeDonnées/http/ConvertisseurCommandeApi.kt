@@ -6,7 +6,6 @@ import ca.videgrenier.domaine.entité.ÉtatCommande
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import java.math.BigDecimal
 
 object ConvertisseurCommandeApi {
 
@@ -39,9 +38,7 @@ object ConvertisseurCommandeApi {
             "annulee" -> ÉtatCommande.ANNULÉE
             else -> throw JSONException("Statut de commande inconnu")
         }
-        val prix = BigDecimal(objet.get("prixArticle").toString())
-            .movePointRight(2)
-            .longValueExact()
+        val prix = Math.round(objet.getDouble("prixArticle") * 100)
         if (prix < 0) throw JSONException("Prix de commande négatif")
         val article = ConvertisseurArticleApi.lireArticle(objet.getJSONObject("article"), registre)
             ?: return null

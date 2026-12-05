@@ -9,7 +9,6 @@ import ca.videgrenier.domaine.entité.Annonce
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
-import java.math.RoundingMode
 
 /**
  * Convertit les articles JSON de l'API en entités du domaine.
@@ -134,15 +133,12 @@ object ConvertisseurArticleApi {
             État.BON -> "bon"
         }
 
-    /** Convertit un montant de l'API (25.0) en cents (2500) sans passer par un calcul en Double. */
+    /** Convertit un montant en cents avec un arrondi simple. */
     private fun enCents(objet: JSONObject, clé: String): Long? {
         if (!objet.has(clé) || objet.isNull(clé)) {
             return null
         }
-        return BigDecimal(objet.get(clé).toString())
-            .movePointRight(2)
-            .setScale(0, RoundingMode.HALF_UP)
-            .longValueExact()
+        return Math.round(objet.getDouble(clé) * 100)
     }
 
     /** XS à XL ; les pointures (EU, US) seront lues après le ticket 248. */
