@@ -146,7 +146,7 @@ class SourceDonnéesLocaleCentsTests {
     /** Vérifie la lecture d'un état connu dans le fichier local. */
     @Test
     fun `étant donné un état connu lorsquon lit alors létat est conservé`() = runTest {
-        val données = créerAnciennesDonnées()
+        val données = créerDonnéesEnCents()
         données.getJSONArray("articles")
             .getJSONObject(0)
             .put("etat", "TRÈS_BON")
@@ -160,7 +160,7 @@ class SourceDonnéesLocaleCentsTests {
     /** Vérifie qu'un état inconnu provoque une erreur imprévue. */
     @Test
     fun `étant donné un état inconnu lorsquon lit alors une erreur imprévue est levée`() = runTest {
-        val données = créerAnciennesDonnées()
+        val données = créerDonnéesEnCents()
         données.getJSONArray("articles")
             .getJSONObject(0)
             .put("etat", "INCONNU")
