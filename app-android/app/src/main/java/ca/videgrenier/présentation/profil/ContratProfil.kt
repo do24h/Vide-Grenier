@@ -35,6 +35,11 @@ interface ContratProfil {
          */
         fun ouvrirModeVacances()
 
+        /**
+         * Ouvre la fenêtre de partage du téléphone.
+         */
+        fun ouvrirFenêtrePartage()
+
 
         /**
          * Ferme l'écran et revient à l'écran précédent.
