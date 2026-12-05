@@ -4,6 +4,7 @@ import ca.videgrenier.domaine.entité.Mouvement
 import ca.videgrenier.domaine.entité.Portefeuille
 import ca.videgrenier.domaine.erreur.ErreurDonnées
 import ca.videgrenier.sourceDeDonnées.SourcePortefeuille
+import org.json.JSONException
 
 /**
  * Source du porte-monnaie branchée sur l'API Vide Grenier.
@@ -18,48 +19,49 @@ class SourcePortefeuilleHttp(
     private val cheminPortefeuille: String
         get() = "/utilisateurs/$identifiantUtilisateur/portefeuille"
 
-    /** Retourne le solde et le montant en attente (GET /utilisateurs/{id}/portefeuille). */
-    public override suspend fun obtenirPortefeuille(): Portefeuille = convertir {
-        ConvertisseurPortefeuilleApi.lirePortefeuille(client.get(cheminPortefeuille))
+    /** Retourne le solde et le montant en attente */
+    public override suspend fun obtenirPortefeuille(): Portefeuille {
+        try {
+            return ConvertisseurPortefeuilleApi.lirePortefeuille(client.get(cheminPortefeuille))
+        } catch (e: JSONException) {
+            throw ErreurDonnées.Imprévue()
+        } catch (e: IllegalArgumentException) {
+            throw ErreurDonnées.Imprévue()
+        }
     }
 
     /**
-     * Retourne les mouvements (GET /utilisateurs/{id}/portefeuille/mouvements),
-     * titrés avec le nom de l'article de leur commande (GET /commandes).
+     * Retourne les mouvements avec le nom de l'article de leur commande
      */
-    public override suspend fun listerMouvements(): List<Mouvement> = convertir {
-        val titresCommandes = ConvertisseurPortefeuilleApi.lireTitresCommandes(client.get("/commandes"))
-        ConvertisseurPortefeuilleApi.lireMouvements(
-            client.get("$cheminPortefeuille/mouvements"),
-            titresCommandes
-        )
+    public override suspend fun listerMouvements(): List<Mouvement> {
+        try {
+            val titresCommandes = ConvertisseurPortefeuilleApi.lireTitresCommandes(client.get("/commandes"))
+            return ConvertisseurPortefeuilleApi.lireMouvements(
+                client.get("$cheminPortefeuille/mouvements"),
+                titresCommandes
+            )
+        } catch (e: JSONException) {
+            throw ErreurDonnées.Imprévue()
+        } catch (e: IllegalArgumentException) {
+            throw ErreurDonnées.Imprévue()
+        }
     }
 
     /**
-     * Demande le transfert du montant vers la banque (POST /utilisateurs/{id}/portefeuille/mouvements, type retrait).
-     * L'API retire le montant du solde et crée le mouvement ; un montant supérieur au solde donne ErreurDonnées.Conflit.
+     * Demande le transfert du montant vers la banque
+     * L'API retire le montant du solde et crée le mouvement,
+     * un montant supérieur au solde donne ErreurDonnées.Conflit
      */
     public override suspend fun enregistrerTransfert(mouvement: Mouvement) {
-        convertir {
+        try {
             client.post(
                 "$cheminPortefeuille/mouvements",
                 ConvertisseurPortefeuilleApi.convertirEnJsonRetrait(mouvement.montant)
             )
-        }
-    }
-
-    /**
-     * Exécute une conversion de la réponse de l'API. Le ClientHttp convertit déjà les erreurs
-     * HTTP et réseau ; une réponse au JSON inattendu devient ici ErreurDonnées.Imprévue.
-     */
-    private fun <T> convertir(opération: () -> T): T =
-        try {
-            opération()
-        } catch (erreur: ErreurDonnées) {
-            throw erreur
-        } catch (exception: Exception) {
+        } catch (e: JSONException) {
             throw ErreurDonnées.Imprévue()
         }
+    }
 
     private companion object {
         /** Utilisateur courant de l'API tant que la connexion n'est pas branchée. */
