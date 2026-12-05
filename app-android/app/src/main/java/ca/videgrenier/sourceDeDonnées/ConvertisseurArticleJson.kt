@@ -54,7 +54,7 @@ object ConvertisseurArticleJson {
 
         return Article(
             titre = objetJson.getString("titre"),
-            prix = MontantsJson.lireCents(objetJson, "prixCents", "prix")
+            prix = MontantsJson.lireCents(objetJson, "prixCents")
                 ?: throw JSONException("Prix manquant"),
             taille = lireTaille(objetJson.getString("taille")),
             catégorie = lireCatégorie(objetJson.getString("categorie")),
@@ -66,9 +66,9 @@ object ConvertisseurArticleJson {
             quartier = objetJson.getString("quartier"),
             largeurCm = objetJson.getInt("largeurCm"),
             longueurCm = objetJson.getInt("longueurCm"),
-            prixLivraison = MontantsJson.lireCents(objetJson, "prixLivraisonCents", "prixLivraison")
+            prixLivraison = MontantsJson.lireCents(objetJson, "prixLivraisonCents")
                 ?: throw JSONException("Prix de livraison manquant"),
-            prixPrécédent = MontantsJson.lireCents(objetJson, "prixPrecedentCents", "prixPrecedent"),
+            prixPrécédent = MontantsJson.lireCents(objetJson, "prixPrecedentCents"),
             courrielVendeur = objetJson.getString("courrielVendeur"),
             photoUri = if (objetJson.isNull("photoUri")) {
                 null

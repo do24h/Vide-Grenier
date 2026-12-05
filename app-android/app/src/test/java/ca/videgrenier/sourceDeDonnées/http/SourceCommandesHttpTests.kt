@@ -98,7 +98,7 @@ class SourceCommandesHttpTests {
     @Test
     public fun `les réponses malformées deviennent des erreurs du domaine`() = runTest {
         for (corps in listOf("invalide", "[{}]",
-            """[{"acheteurId":1,"vendeurId":2,"statut":"payee","prixArticle":"12.345"}]""")) {
+            """[{"acheteurId":1,"vendeurId":2,"statut":"payee","prixArticle":"invalide"}]""")) {
             serveur.enqueue(MockResponse().setBody(corps))
             try {
                 source.listerCommandes()

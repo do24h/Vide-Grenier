@@ -20,39 +20,60 @@ class SourceDonnéesLocaleCentsTests {
     @get:Rule
     val dossierTemporaire = TemporaryFolder()
 
-    /** Crée un fichier conforme à l'ancien format avec des valeurs numériques en dollars. */
-    fun créerAnciennesDonnées(): JSONObject = JSONObject().apply {
-        put("articles", JSONArray().put(MontantsJsonTests().créerAncienArticle()))
+    /** Crée un fichier local contenant des montants en cents. */
+    fun créerDonnéesEnCents(): JSONObject = JSONObject().apply {
+        put(
+            "articles",
+            JSONArray().put(
+                ConvertisseurArticleJson.convertirEnJson(
+                    MontantsJsonTests().créerArticle(), 1L
+                )
+            )
+        )
         put("favoris", JSONArray().put(1L))
         put("panier", JSONArray().put(1L))
-        put("solde", 12.5)
-        put("montantEnAttente", 0.05)
-        put("mouvements", JSONArray().put(JSONObject().put("titre", "Vente").put("montant", 0.29)
-            .put("date", "2026-11-29").put("type", "VENTE")))
+        put("soldeCents", 1250L)
+        put("montantEnAttenteCents", 5L)
+        put(
+            "mouvements",
+            JSONArray().put(
+                JSONObject()
+                    .put("titre", "Vente")
+                    .put("montantCents", 29L)
+                    .put("date", "2026-11-29")
+                    .put("type", "VENTE")
+            )
+        )
     }
 
     /** Exécute la source réelle sur un fichier temporaire ; seuls Context et AtomicFile sont remplacés. */
-    suspend fun avecSourceLocale(données: JSONObject, scénario: suspend (SourceDonnéesLocale, () -> SourceDonnéesLocale) -> Unit) {
+    suspend fun avecSourceLocale(
+        données: JSONObject,
+        scénario: suspend (SourceDonnéesLocale, () -> SourceDonnéesLocale) -> Unit
+    ) {
         val dossier = dossierTemporaire.newFolder()
         val fichier = dossier.resolve("vide_grenier.json")
         fichier.writeText(données.toString(), Charsets.UTF_8)
         val contexte = Mockito.mock(Context::class.java)
         Mockito.`when`(contexte.filesDir).thenReturn(dossier)
+
         Mockito.mockConstruction(AtomicFile::class.java) { atomique, _ ->
             Mockito.`when`(atomique.readFully()).thenAnswer { fichier.readBytes() }
             Mockito.`when`(atomique.startWrite()).thenAnswer { FileOutputStream(fichier) }
-            Mockito.doAnswer { appel -> appel.getArgument<FileOutputStream>(0).close(); null }
-                .`when`(atomique).finishWrite(Mockito.any(FileOutputStream::class.java))
+            Mockito.doAnswer { appel ->
+                appel.getArgument<FileOutputStream>(0).close()
+                null
+            }.`when`(atomique).finishWrite(Mockito.any(FileOutputStream::class.java))
         }.use {
             val recréer = { SourceDonnéesLocale(contexte, "Camille") }
             scénario(recréer(), recréer)
         }
     }
 
-    /** Vérifie la lecture des prix anciens à travers les opérations publiques de la source. */
+    /** Vérifie la conservation des prix en cents dans le catalogue, les favoris et le panier. */
     @Test
-    fun `étant donné un fichier ancien lorsquon lit le catalogue favoris et panier alors les montants sont des cents`() = runTest {
-        avecSourceLocale(créerAnciennesDonnées()) { source, _ ->
+    fun `étant donné un fichier en cents lorsquon lit le catalogue favoris et panier alors les montants restent identiques`() = runTest {
+        avecSourceLocale(créerDonnéesEnCents()) { source, _ ->
             val article = source.listerArticles(false).single()
             assertEquals(1250L, article.prix)
             assertEquals(5L, article.prixLivraison)
@@ -62,20 +83,25 @@ class SourceDonnéesLocaleCentsTests {
         }
     }
 
-    /** Vérifie les anciens soldes et mouvements du portefeuille par la source réelle. */
+    /** Vérifie la conservation des montants du portefeuille. */
     @Test
-    fun `étant donné un ancien portefeuille lorsquon lit alors solde attente et mouvements sont convertis exactement`() = runTest {
-        avecSourceLocale(créerAnciennesDonnées()) { source, _ ->
+    fun `étant donné un portefeuille en cents lorsquon lit alors les montants restent identiques`() = runTest {
+        avecSourceLocale(créerDonnéesEnCents()) { source, _ ->
             assertEquals(1250L, source.obtenirPortefeuille().solde)
             assertEquals(5L, source.obtenirPortefeuille().montantEnAttente)
             assertEquals(29L, source.listerMouvements().single().montant)
         }
     }
 
-    /** Vérifie la priorité des clés en cents et l'absence de double conversion après relecture. */
+    /** Vérifie que les anciennes clés du portefeuille sont ignorées. */
     @Test
-    fun `étant donné un fichier mixte lorsquon relance la source alors les clés en cents restent prioritaires`() = runTest {
-        val données = créerAnciennesDonnées().put("soldeCents", 2500L).put("montantEnAttenteCents", 0L)
+    fun `étant donné un fichier mixte lorsquon relance la source alors seules les clés en cents sont lues`() = runTest {
+        val données = créerDonnéesEnCents()
+            .put("soldeCents", 2500L)
+            .put("montantEnAttenteCents", 0L)
+            .put("solde", 99.99)
+            .put("montantEnAttente", 12.5)
+
         avecSourceLocale(données) { source, recréer ->
             assertEquals(2500L, source.obtenirPortefeuille().solde)
             assertEquals(0L, source.obtenirPortefeuille().montantEnAttente)
@@ -83,12 +109,16 @@ class SourceDonnéesLocaleCentsTests {
         }
     }
 
-    /** Vérifie un transfert exact après migration et une nouvelle instance de la source. */
+    /** Vérifie un transfert exact et la conservation du solde après redémarrage. */
     @Test
-    fun `étant donné un ancien solde lorsquon transfère un cent puis relance alors le solde vaut 1249 cents`() = runTest {
-        avecSourceLocale(créerAnciennesDonnées()) { source, recréer ->
-            source.enregistrerTransfert(Mouvement("", 1L, "2026-11-29", TypeMouvement.TRANSFERT))
+    fun `étant donné un solde en cents lorsquon transfère un cent puis relance alors le solde vaut 1249 cents`() = runTest {
+        avecSourceLocale(créerDonnéesEnCents()) { source, recréer ->
+            source.enregistrerTransfert(
+                Mouvement("", 1L, "2026-11-29", TypeMouvement.TRANSFERT)
+            )
+
             val relancée = recréer()
+
             assertEquals(1249L, relancée.obtenirPortefeuille().solde)
             assertEquals(5L, relancée.obtenirPortefeuille().montantEnAttente)
             assertEquals(listOf(1L, 29L), relancée.listerMouvements().map { it.montant })
@@ -99,7 +129,7 @@ class SourceDonnéesLocaleCentsTests {
     /** Vérifie que le mode vacances reste enregistré après la recréation de la source. */
     @Test
     fun `le mode vacances est conservé après redémarrage`() = runTest {
-        avecSourceLocale(créerAnciennesDonnées()) { source, recréer ->
+        avecSourceLocale(créerDonnéesEnCents()) { source, recréer ->
             assertFalse(source.obtenirUtilisateurConnecté().modeVacances)
 
             source.modifierModeVacances(true)

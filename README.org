@@ -59,6 +59,13 @@ git clone https://git.dti.crosemont.quebec/2124464/vide-grenier-app.git
 2. Attendre la fin de la synchronisation Gradle.
 3. Lancer l'application sur l'émulateur ou l'appareil.
 
+** Réinitialiser les données locales
+
+Les montants sont désormais enregistrés uniquement en cents.
+Si une ancienne version de l'application est installée, il faut la désinstaller une fois, puis la réinstaller afin de supprimer l'ancien fichier local =vide_grenier.json=.
+
+Attention : cette opération efface les données locales de l'application.
+
 ** Lancer l'API pour tester l'application
 
 L'application lit ses données dans l'API Vide Grenier (dépôt =api_vide_grenier=), qui tourne dans Docker sur votre ordinateur.

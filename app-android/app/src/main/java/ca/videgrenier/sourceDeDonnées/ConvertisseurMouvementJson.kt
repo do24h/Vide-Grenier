@@ -21,7 +21,7 @@ object ConvertisseurMouvementJson {
     public fun convertirEnMouvement(objetJson: JSONObject): Mouvement {
         return Mouvement(
             titre = objetJson.getString("titre"),
-            montant = MontantsJson.lireCents(objetJson, "montantCents", "montant")
+            montant = MontantsJson.lireCents(objetJson, "montantCents")
                 ?: throw JSONException("Montant manquant"),
             date = objetJson.getString("date"),
             type = lireTypeMouvement(objetJson.getString("type"))
