@@ -4,10 +4,10 @@
     android:id="@+id/contenu_carte"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
+    android:background="?android:attr/colorBackground"
     android:clipToPadding="false"
     android:fillViewport="true"
-    android:paddingHorizontal="16dp">
+    android:paddingHorizontal="@dimen/marge_horizontale_formulaire">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -36,17 +36,28 @@
                 android:layout_weight="1"
                 android:text="@string/carte_titre"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="26sp" />
+                android:textSize="24sp" />
         </LinearLayout>
 
-        <TextView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="?attr/colorSecondaryContainer"
-            android:padding="12dp"
-            android:text="@string/carte_mention_simule"
-            android:textColor="?attr/colorOnSecondaryContainer" />
+            app:cardBackgroundColor="?attr/colorSurface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="?attr/colorSecondary"
+            app:strokeWidth="1dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:text="@string/carte_mention_simule"
+                android:textColor="?attr/colorOnSurface"
+                android:fontFamily="@font/dm_sans_bold"
+                app:fontFamily="@font/dm_sans_bold" />
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/champ_numero_carte"
