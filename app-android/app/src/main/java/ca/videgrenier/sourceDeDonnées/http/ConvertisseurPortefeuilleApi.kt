@@ -6,7 +6,6 @@ import ca.videgrenier.domaine.entité.TypeMouvement
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
-import java.math.RoundingMode
 
 /**
  * Convertit le JSON du porte-monnaie de l'API en entités du domaine, montants en cents.
@@ -86,12 +85,9 @@ object ConvertisseurPortefeuilleApi {
         )
     }
 
-    /** Convertit un montant de l'API (42.5) en cents (4250) sans passer par un calcul en Double. */
+    /** Convertit un montant en cents avec un arrondi simple. */
     private fun enCents(valeur: Any): Long =
-        BigDecimal(valeur.toString())
-            .movePointRight(2)
-            .setScale(0, RoundingMode.HALF_UP)
-            .longValueExact()
+        Math.round(valeur.toString().toDouble() * 100)
 
     private const val TYPE_VENTE = "vente_creditee"
     private const val TYPE_ACHAT = "achat_debite"
