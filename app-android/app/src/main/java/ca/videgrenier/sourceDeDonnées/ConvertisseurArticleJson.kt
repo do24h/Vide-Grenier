@@ -99,14 +99,4 @@ object ConvertisseurArticleJson {
         Genre.entries.firstOrNull { valeur -> valeur.name == texte }
             ?: throw JSONException("Genre inconnu")
 
-    /**
-     * Retrouve une valeur d'enum à partir du texte enregistré.
-     * Accepte le nom de la valeur (« TRÈS_BON ») et l'ancien format en texte français (« Très bon »).
-     * Retourne la première valeur si le texte ne correspond à aucune, par exemple un champ resté vide.
-     */
-    public inline fun <reified T : Enum<T>> lireValeur(texte: String): T {
-        val nom = texte.trim().uppercase().replace(' ', '_')
-        return enumValues<T>().firstOrNull { valeur -> valeur.name == nom }
-            ?: enumValues<T>().first()
-    }
 }
