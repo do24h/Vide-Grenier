@@ -56,11 +56,11 @@ object ConvertisseurArticleJson {
             titre = objetJson.getString("titre"),
             prix = MontantsJson.lireCents(objetJson, "prixCents", "prix")
                 ?: throw JSONException("Prix manquant"),
-            taille = lireValeur<Taille>(objetJson.getString("taille")),
-            catégorie = lireValeur<Catégorie>(objetJson.getString("categorie")),
-            état = lireValeur<État>(objetJson.getString("etat")),
+            taille = lireTaille(objetJson.getString("taille")),
+            catégorie = lireCatégorie(objetJson.getString("categorie")),
+            état = lireÉtat(objetJson.getString("etat")),
             marque = objetJson.getString("marque"),
-            genre = lireValeur<Genre>(objetJson.getString("genre")),
+            genre = lireGenre(objetJson.getString("genre")),
             description = objetJson.getString("description"),
             vendeur = objetJson.getString("vendeur"),
             quartier = objetJson.getString("quartier"),
@@ -79,6 +79,25 @@ object ConvertisseurArticleJson {
         )
     }
 
+    /** Retrouve la taille correspondant au texte enregistré. */
+    public fun lireTaille(texte: String): Taille =
+        Taille.entries.firstOrNull { valeur -> valeur.name == texte }
+            ?: throw JSONException("Taille inconnue")
+
+    /** Retrouve la catégorie correspondant au texte enregistré. */
+    public fun lireCatégorie(texte: String): Catégorie =
+        Catégorie.entries.firstOrNull { valeur -> valeur.name == texte }
+            ?: throw JSONException("Catégorie inconnue")
+
+    /** Retrouve l'état correspondant au texte enregistré. */
+    public fun lireÉtat(texte: String): État =
+        État.entries.firstOrNull { valeur -> valeur.name == texte }
+            ?: throw JSONException("État inconnu")
+
+    /** Retrouve le genre correspondant au texte enregistré. */
+    public fun lireGenre(texte: String): Genre =
+        Genre.entries.firstOrNull { valeur -> valeur.name == texte }
+            ?: throw JSONException("Genre inconnu")
 
     /**
      * Retrouve une valeur d'enum à partir du texte enregistré.
