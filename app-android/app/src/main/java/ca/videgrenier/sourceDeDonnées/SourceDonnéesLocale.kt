@@ -303,8 +303,8 @@ class SourceDonnéesLocale(
     public override suspend fun obtenirPortefeuille(): Portefeuille = accéder {
         val données = lireDonnées()
         Portefeuille(
-            solde = MontantsJson.lireCents(données, "soldeCents", "solde") ?: soldeInitial,
-            montantEnAttente = MontantsJson.lireCents(données, "montantEnAttenteCents", "montantEnAttente")
+            solde = MontantsJson.lireCents(données, "soldeCents") ?: soldeInitial,
+            montantEnAttente = MontantsJson.lireCents(données, "montantEnAttenteCents")
                 ?: montantEnAttenteInitial
         )
     }
@@ -322,11 +322,10 @@ class SourceDonnéesLocale(
         mouvement: Mouvement
     ): Unit = accéder {
         val données = lireDonnées()
-        val solde = MontantsJson.lireCents(données, "soldeCents", "solde") ?: soldeInitial
+        val solde = MontantsJson.lireCents(données, "soldeCents") ?: soldeInitial
         val mouvements = listOf(mouvement) + lireMouvements(données)
 
         données.put("soldeCents", solde - mouvement.montant)
-        données.remove("solde")
         données.put(
             "mouvements",
             JSONArray(mouvements.map { ConvertisseurMouvementJson.convertirEnJson(it) })
