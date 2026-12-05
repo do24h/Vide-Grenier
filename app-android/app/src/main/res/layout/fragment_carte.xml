@@ -50,6 +50,9 @@
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/champ_numero_carte"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxStrokeColor="?attr/colorPrimary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
@@ -74,6 +77,9 @@
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/champ_expiration_carte"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                app:boxBackgroundColor="?attr/colorSurface"
+                app:boxStrokeColor="?attr/colorPrimary"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -92,6 +98,9 @@
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/champ_cvc_carte"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                app:boxBackgroundColor="?attr/colorSurface"
+                app:boxStrokeColor="?attr/colorPrimary"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
@@ -115,7 +124,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:enabled="false"
-            android:text="@string/carte_payer" />
+            android:text="@string/carte_payer"
+            android:textAllCaps="false"
+            app:cornerRadius="20dp"/>
 
         <TextView
             android:id="@+id/confirmation_carte"
