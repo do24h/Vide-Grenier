@@ -13,6 +13,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.mockito.Mockito
 import java.io.FileOutputStream
+import ca.videgrenier.domaine.entité.État
+import ca.videgrenier.domaine.erreur.ErreurDonnées
 
 class SourceDonnéesLocaleCentsTests {
     @get:Rule
@@ -108,6 +110,38 @@ class SourceDonnéesLocaleCentsTests {
             relancée.modifierModeVacances(false)
 
             assertFalse(recréer().obtenirUtilisateurConnecté().modeVacances)
+        }
+    }
+
+    /** Vérifie la lecture d'un état connu dans le fichier local. */
+    @Test
+    fun `étant donné un état connu lorsquon lit alors létat est conservé`() = runTest {
+        val données = créerAnciennesDonnées()
+        données.getJSONArray("articles")
+            .getJSONObject(0)
+            .put("etat", "TRÈS_BON")
+
+        avecSourceLocale(données) { source, _ ->
+            val article = source.listerArticles(false).single()
+            assertEquals(État.TRÈS_BON, article.état)
+        }
+    }
+
+    /** Vérifie qu'un état inconnu provoque une erreur imprévue. */
+    @Test
+    fun `étant donné un état inconnu lorsquon lit alors une erreur imprévue est levée`() = runTest {
+        val données = créerAnciennesDonnées()
+        données.getJSONArray("articles")
+            .getJSONObject(0)
+            .put("etat", "INCONNU")
+
+        avecSourceLocale(données) { source, _ ->
+            try {
+                source.listerArticles(false)
+                fail("Une erreur imprévue était attendue")
+            } catch (erreur: ErreurDonnées.Imprévue) {
+                assertNotNull(erreur)
+            }
         }
     }
 }
