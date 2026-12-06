@@ -65,7 +65,7 @@ class PrésentateurAnnoncesTests {
         présentateur.traiterDémarrage()
         exécuterTâches()
 
-        Assert.assertEquals(listOf(false), modèleAnnonces.demandes)
+        Assert.assertEquals(1, modèleAnnonces.nombreDemandes)
         Assert.assertEquals(
             listOf(
                 listOf(
@@ -96,7 +96,7 @@ class PrésentateurAnnoncesTests {
         présentateur.chargerAnnonces()
         exécuterTâches()
 
-        Assert.assertEquals(listOf(false, false), modèleAnnonces.demandes)
+        Assert.assertEquals(2, modèleAnnonces.nombreDemandes)
     }
 
     /** Vérifie la demande d'affichage du message vide et du compteur à zéro. */
@@ -158,11 +158,11 @@ class PrésentateurAnnoncesTests {
 
         présentateur.traiterDémarrage()
         planificateurPrincipal.runCurrent()
-        Assert.assertTrue(modèleAnnonces.demandes.isEmpty())
+        Assert.assertEquals(0, modèleAnnonces.nombreDemandes)
         Assert.assertTrue(vue.listes.isEmpty())
 
         planificateurArrièrePlan.runCurrent()
-        Assert.assertEquals(1, modèleAnnonces.demandes.size)
+        Assert.assertEquals(1, modèleAnnonces.nombreDemandes)
         Assert.assertTrue(vue.listes.isEmpty())
 
         planificateurPrincipal.runCurrent()
@@ -176,7 +176,7 @@ class PrésentateurAnnoncesTests {
         présentateur.détacherVue()
         exécuterTâches()
 
-        Assert.assertTrue(modèleAnnonces.demandes.isEmpty())
+        Assert.assertEquals(0, modèleAnnonces.nombreDemandes)
         Assert.assertTrue(vue.listes.isEmpty())
         Assert.assertEquals(0, vue.nombreErreurs)
     }
@@ -242,17 +242,17 @@ class PrésentateurAnnoncesTests {
     class FauxModèleAnnonces(
         private val répartiteurAttendu: CoroutineDispatcher
     ) : ModèleAnnonces {
-        val demandes = mutableListOf<Boolean>()
+        var nombreDemandes = 0
         var résultat = emptyList<Annonce>()
         var erreur: Exception? = null
 
         /** Vérifie le répartiteur et simule une réponse ou une erreur. */
-        override suspend fun listerAnnonces(vendues: Boolean): List<Annonce> {
+        override suspend fun listerAnnonces(): List<Annonce> {
             Assert.assertSame(
                 répartiteurAttendu,
                 currentCoroutineContext()[ContinuationInterceptor]
             )
-            demandes.add(vendues)
+            nombreDemandes++
             erreur?.let { throw it }
             return résultat
         }

@@ -74,7 +74,7 @@ class PrésentateurAnnonces(
         tâcheChargement = portée.launch {
             try {
                 val annonces = withContext(répartiteurArrièrePlan) {
-                    modèleAnnonces.listerAnnonces(false)
+                    modèleAnnonces.listerAnnonces()
                 }
 
                 annoncesAffichées = annonces

@@ -33,20 +33,19 @@ class ModèleAnnoncesTests {
 
         Assert.assertEquals(
             listOf(première, seconde),
-            ModèleAnnoncesStandard(source).listerAnnonces(vendues = false)
+            ModèleAnnoncesStandard(source).listerAnnonces()
         )
     }
 
     @Test
-    fun `étant donné des annonces actives et vendues lorsquon liste les vendues alors seules les vendues sont retournées`() = runTest {
+    fun `étant donné seulement des annonces vendues lorsquon liste alors la liste est vide`() = runTest {
         val source = Mockito.mock(SourceArticles::class.java)
-        val active = créerAnnonce("Veste", false)
         val vendue = créerAnnonce("Robe", true)
-        Mockito.`when`(source.listerAnnonces()).thenReturn(listOf(active, vendue))
+        Mockito.`when`(source.listerAnnonces()).thenReturn(listOf(vendue))
 
         Assert.assertEquals(
-            listOf(vendue),
-            ModèleAnnoncesStandard(source).listerAnnonces(vendues = true)
+            emptyList<Annonce>(),
+            ModèleAnnoncesStandard(source).listerAnnonces()
         )
     }
 
@@ -55,15 +54,15 @@ class ModèleAnnoncesTests {
         val source = Mockito.mock(SourceArticles::class.java)
         Mockito.`when`(source.listerAnnonces()).thenReturn(emptyList())
 
-        Assert.assertTrue(ModèleAnnoncesStandard(source).listerAnnonces(vendues = false).isEmpty())
+        Assert.assertTrue(ModèleAnnoncesStandard(source).listerAnnonces().isEmpty())
     }
 
     @Test
-    fun `étant donné seulement des annonces actives lorsquon liste les vendues alors la liste est vide`() = runTest {
+    fun `étant donné seulement des annonces actives lorsquon liste alors elles sont conservées`() = runTest {
         val source = Mockito.mock(SourceArticles::class.java)
         Mockito.`when`(source.listerAnnonces()).thenReturn(listOf(créerAnnonce("Veste", false)))
 
-        Assert.assertTrue(ModèleAnnoncesStandard(source).listerAnnonces(vendues = true).isEmpty())
+        Assert.assertEquals(1, ModèleAnnoncesStandard(source).listerAnnonces().size)
     }
 
     @Test
@@ -73,7 +72,7 @@ class ModèleAnnoncesTests {
         Mockito.`when`(source.listerAnnonces()).thenThrow(erreur)
 
         try {
-            ModèleAnnoncesStandard(source).listerAnnonces(vendues = false)
+            ModèleAnnoncesStandard(source).listerAnnonces()
             Assert.fail()
         } catch (erreurReçue: IllegalStateException) {
             Assert.assertSame(erreur, erreurReçue)
