@@ -2,9 +2,7 @@
 <resources>
     <string name="annonces_titre">My listings</string>
     <string name="annonces_retour">Back</string>
-    <string name="annonces_actives">Active</string>
-    <string name="annonces_vendues">Sold</string>
-    <string name="annonces_vide">No listings for this selection.</string>
+    <string name="annonces_vide">No active listings.</string>
     <string name="annonces_erreur">Unable to load your listings. Please try again later.</string>
     <string name="annonces_description_photo">Photo of %1$s</string>
     <string name="annonces_format_titre">%1$s – %2$s</string>
