@@ -46,14 +46,9 @@ interface ContratAnnonces {
         fun attacherVue(vue: Vue)
 
         /**
-         * Charge les annonces ; le premier chargement sélectionne Actifs.
+         * Charge les annonces actives.
          */
         fun traiterDémarrage()
-
-        /**
-         * Charge les annonces vendues ou actives selon la capsule choisie.
-         */
-        fun traiterSélectionStatut(vendues: Boolean)
 
         /**
          * Retient l'article de l'annonce affichée à cette position et demande l'ouverture de son détail.

@@ -88,24 +88,15 @@ class PrésentateurAnnoncesTests {
         Assert.assertEquals(listOf("Marie"), vue.noms)
     }
 
-    /** Vérifie que la capsule Vendus demande les annonces vendues. */
+    /** Vérifie que chaque rechargement demande les annonces actives. */
     @Test
-    fun `étant donné la capsule Actifs lorsquon choisit Vendus alors le modèle reçoit vendues vrai`() {
-        présentateur.traiterSélectionStatut(true)
+    fun `étant donné un rechargement lorsque les annonces chargent alors seules les actives sont demandées`() {
+        présentateur.traiterDémarrage()
+        exécuterTâches()
+        présentateur.chargerAnnonces()
         exécuterTâches()
 
-        Assert.assertEquals(listOf(true), modèleAnnonces.demandes)
-    }
-
-    /** Vérifie le retour sur la capsule Actifs. */
-    @Test
-    fun `étant donné la capsule Vendus lorsquon choisit Actifs alors le modèle reçoit vendues faux`() {
-        présentateur.traiterSélectionStatut(true)
-        exécuterTâches()
-        présentateur.traiterSélectionStatut(false)
-        exécuterTâches()
-
-        Assert.assertEquals(listOf(true, false), modèleAnnonces.demandes)
+        Assert.assertEquals(listOf(false, false), modèleAnnonces.demandes)
     }
 
     /** Vérifie la demande d'affichage du message vide et du compteur à zéro. */

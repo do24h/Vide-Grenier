@@ -27,11 +27,10 @@ class PrésentateurAnnonces(
 
     private var portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
     private var tâcheChargement: Job? = null
-    private var vendues = false
     private var annoncesAffichées: List<Annonce> = emptyList()
 
     /**
-     * Associe la vue et renouvelle la portée des tâches en conservant la sélection courante.
+     * Associe la vue et renouvelle la portée des tâches.
      */
     public override fun attacherVue(vue: ContratAnnonces.Vue) {
         portée.cancel()
@@ -40,9 +39,6 @@ class PrésentateurAnnonces(
         this.vue = vue
     }
 
-    /**
-     * Charge la sélection courante, initialisée sur les annonces actives.
-     */
     /**
      * Charge le nom de l'utilisateur et les annonces actives.
      */
@@ -70,24 +66,15 @@ class PrésentateurAnnonces(
     }
 
     /**
-     * Change la capsule sélectionnée et recharge les annonces.
-     */
-    public override fun traiterSélectionStatut(vendues: Boolean) {
-        this.vendues = vendues
-        chargerAnnonces()
-    }
-
-    /**
      * Annule le chargement précédent, charge les annonces en arrière-plan puis actualise la vue.
      */
     public fun chargerAnnonces() {
         tâcheChargement?.cancel()
-        val venduesDemandées = vendues
 
         tâcheChargement = portée.launch {
             try {
                 val annonces = withContext(répartiteurArrièrePlan) {
-                    modèleAnnonces.listerAnnonces(venduesDemandées)
+                    modèleAnnonces.listerAnnonces(false)
                 }
 
                 annoncesAffichées = annonces
