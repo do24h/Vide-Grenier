@@ -85,8 +85,6 @@ class PrésentateurAnnonces(
         val venduesDemandées = vendues
 
         tâcheChargement = portée.launch {
-            vue?.afficherSélection(venduesDemandées)
-
             try {
                 val annonces = withContext(répartiteurArrièrePlan) {
                     modèleAnnonces.listerAnnonces(venduesDemandées)

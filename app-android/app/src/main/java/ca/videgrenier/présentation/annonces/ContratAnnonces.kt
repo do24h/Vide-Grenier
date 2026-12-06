@@ -23,11 +23,6 @@ interface ContratAnnonces {
         fun afficherNombreAnnonces(nombre: Int)
 
         /**
-         * Actualise la capsule sélectionnée : Vendus si [vendues] est vrai, sinon Actifs.
-         */
-        fun afficherSélection(vendues: Boolean)
-
-        /**
          * Affiche le message vide ou la liste des annonces.
          */
         fun afficherÉtatVide(estVide: Boolean)

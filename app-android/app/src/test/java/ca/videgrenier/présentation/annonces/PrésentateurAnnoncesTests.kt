@@ -57,16 +57,15 @@ class PrésentateurAnnoncesTests {
         exécuterTâches()
     }
 
-    /** Vérifie le premier chargement : Actifs, cartes, compteur et message vide masqué. */
+    /** Vérifie le premier chargement : cartes, compteur et message vide masqué. */
     @Test
-    fun `étant donné un premier démarrage lorsque les annonces chargent alors Actifs est sélectionné et les cartes sont affichées`() {
+    fun `étant donné un premier démarrage lorsque les annonces chargent alors les cartes sont affichées`() {
         modèleAnnonces.résultat = listOf(créerAnnonce("Veste"))
 
         présentateur.traiterDémarrage()
         exécuterTâches()
 
         Assert.assertEquals(listOf(false), modèleAnnonces.demandes)
-        Assert.assertEquals(listOf(false), vue.sélections)
         Assert.assertEquals(
             listOf(
                 listOf(
@@ -96,7 +95,6 @@ class PrésentateurAnnoncesTests {
         exécuterTâches()
 
         Assert.assertEquals(listOf(true), modèleAnnonces.demandes)
-        Assert.assertEquals(listOf(true), vue.sélections)
     }
 
     /** Vérifie le retour sur la capsule Actifs. */
@@ -215,7 +213,6 @@ class PrésentateurAnnoncesTests {
         val listes = mutableListOf<List<AnnonceAffichage>>()
         val nombres = mutableListOf<Int>()
         val noms = mutableListOf<String>()
-        val sélections = mutableListOf<Boolean>()
         val étatsVides = mutableListOf<Boolean>()
         var nombreErreurs = 0
         var nombreOuvertures = 0
@@ -233,11 +230,6 @@ class PrésentateurAnnoncesTests {
         /** Retient les noms affichés dans l'en-tête. */
         override fun afficherNomUtilisateur(nom: String) {
             noms.add(nom)
-        }
-
-        /** Retient les capsules demandées. */
-        override fun afficherSélection(vendues: Boolean) {
-            sélections.add(vendues)
         }
 
         /** Retient les changements du message vide. */
