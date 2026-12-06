@@ -21,10 +21,15 @@ object ConvertisseurMouvementJson {
     public fun convertirEnMouvement(objetJson: JSONObject): Mouvement {
         return Mouvement(
             titre = objetJson.getString("titre"),
-            montant = MontantsJson.lireCents(objetJson, "montantCents", "montant")
+            montant = MontantsJson.lireCents(objetJson, "montantCents")
                 ?: throw JSONException("Montant manquant"),
             date = objetJson.getString("date"),
-            type = ConvertisseurArticleJson.lireValeur<TypeMouvement>(objetJson.getString("type"))
+            type = lireTypeMouvement(objetJson.getString("type"))
         )
     }
+
+    /** Retrouve le type de mouvement correspondant au texte enregistré. */
+    public fun lireTypeMouvement(texte: String): TypeMouvement =
+        TypeMouvement.entries.firstOrNull { valeur -> valeur.name == texte }
+            ?: throw JSONException("Type de mouvement inconnu")
 }

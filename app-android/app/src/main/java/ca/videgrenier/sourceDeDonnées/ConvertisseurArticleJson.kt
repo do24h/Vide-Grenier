@@ -54,21 +54,21 @@ object ConvertisseurArticleJson {
 
         return Article(
             titre = objetJson.getString("titre"),
-            prix = MontantsJson.lireCents(objetJson, "prixCents", "prix")
+            prix = MontantsJson.lireCents(objetJson, "prixCents")
                 ?: throw JSONException("Prix manquant"),
-            taille = lireValeur<Taille>(objetJson.getString("taille")),
-            catégorie = lireValeur<Catégorie>(objetJson.getString("categorie")),
-            état = lireValeur<État>(objetJson.getString("etat")),
+            taille = lireTaille(objetJson.getString("taille")),
+            catégorie = lireCatégorie(objetJson.getString("categorie")),
+            état = lireÉtat(objetJson.getString("etat")),
             marque = objetJson.getString("marque"),
-            genre = lireValeur<Genre>(objetJson.getString("genre")),
+            genre = lireGenre(objetJson.getString("genre")),
             description = objetJson.getString("description"),
             vendeur = objetJson.getString("vendeur"),
             quartier = objetJson.getString("quartier"),
             largeurCm = objetJson.getInt("largeurCm"),
             longueurCm = objetJson.getInt("longueurCm"),
-            prixLivraison = MontantsJson.lireCents(objetJson, "prixLivraisonCents", "prixLivraison")
+            prixLivraison = MontantsJson.lireCents(objetJson, "prixLivraisonCents")
                 ?: throw JSONException("Prix de livraison manquant"),
-            prixPrécédent = MontantsJson.lireCents(objetJson, "prixPrecedentCents", "prixPrecedent"),
+            prixPrécédent = MontantsJson.lireCents(objetJson, "prixPrecedentCents"),
             courrielVendeur = objetJson.getString("courrielVendeur"),
             photoUri = if (objetJson.isNull("photoUri")) {
                 null
@@ -79,15 +79,24 @@ object ConvertisseurArticleJson {
         )
     }
 
+    /** Retrouve la taille correspondant au texte enregistré. */
+    public fun lireTaille(texte: String): Taille =
+        Taille.entries.firstOrNull { valeur -> valeur.name == texte }
+            ?: throw JSONException("Taille inconnue")
 
-    /**
-     * Retrouve une valeur d'enum à partir du texte enregistré.
-     * Accepte le nom de la valeur (« TRÈS_BON ») et l'ancien format en texte français (« Très bon »).
-     * Retourne la première valeur si le texte ne correspond à aucune, par exemple un champ resté vide.
-     */
-    public inline fun <reified T : Enum<T>> lireValeur(texte: String): T {
-        val nom = texte.trim().uppercase().replace(' ', '_')
-        return enumValues<T>().firstOrNull { valeur -> valeur.name == nom }
-            ?: enumValues<T>().first()
-    }
+    /** Retrouve la catégorie correspondant au texte enregistré. */
+    public fun lireCatégorie(texte: String): Catégorie =
+        Catégorie.entries.firstOrNull { valeur -> valeur.name == texte }
+            ?: throw JSONException("Catégorie inconnue")
+
+    /** Retrouve l'état correspondant au texte enregistré. */
+    public fun lireÉtat(texte: String): État =
+        État.entries.firstOrNull { valeur -> valeur.name == texte }
+            ?: throw JSONException("État inconnu")
+
+    /** Retrouve le genre correspondant au texte enregistré. */
+    public fun lireGenre(texte: String): Genre =
+        Genre.entries.firstOrNull { valeur -> valeur.name == texte }
+            ?: throw JSONException("Genre inconnu")
+
 }
