@@ -462,6 +462,85 @@ class TestPrésentateurCatalogue {
         environnement.présentateur.détacherVue()
     }
 
+    /** Vérifie que la vue affiche le message correspondant lorsque le chargement des valeurs du filtre échoue. */
+    @Test
+    public fun `étant donné une erreur lorsque les valeurs du filtre sont demandées alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementCatalogue(this)
+
+        environnement.modèleCatalogue.erreur =
+            ErreurDonnées.ServeurInaccessible()
+
+        environnement.présentateur.traiterDemandeValeursFiltre(
+            CritèreClassement.TAILLE
+        )
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(R.string.erreur_serveur_inaccessible),
+            environnement.vue.messagesErreur
+        )
+
+        assertTrue(environnement.vue.valeursAffichées.isEmpty())
+
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que la vue affiche le message correspondant lorsque le basculement d'un favori échoue et que le catalogue n'est pas rechargé. */
+    @Test
+    public fun `étant donné une erreur lorsque le favori est basculé alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementCatalogue(
+            this,
+            listOf(créerArticle("Veste", 3000L))
+        )
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        environnement.modèleFavoris.erreur =
+            ErreurDonnées.ServeurInaccessible()
+
+        environnement.présentateur.traiterFavori(0)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(R.string.erreur_serveur_inaccessible),
+            environnement.vue.messagesErreur
+        )
+
+        assertTrue(environnement.modèleFavoris.favorisBasculés.isEmpty())
+        assertEquals(1, environnement.vue.listesAffichées.size)
+
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que la vue affiche le message correspondant lorsque l'ajout au panier échoue et que le catalogue n'est pas rechargé. */
+    @Test
+    public fun `étant donné une erreur lorsque l'article est ajouté au panier alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementCatalogue(
+            this,
+            listOf(créerArticle("Chemise", 2200L))
+        )
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        environnement.modèlePanier.erreur =
+            ErreurDonnées.ServeurInaccessible()
+
+        environnement.présentateur.traiterAjoutPanier(0)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(R.string.erreur_serveur_inaccessible),
+            environnement.vue.messagesErreur
+        )
+
+        assertTrue(environnement.modèlePanier.articlesAjoutés.isEmpty())
+        assertEquals(1, environnement.vue.listesAffichées.size)
+
+        environnement.présentateur.détacherVue()
+    }
+
 }
 
 /**
@@ -575,26 +654,31 @@ class FauxModèleCatalogue(val articles: List<ArticleCatalogue>) : ModèleCatalo
     }
 
     /** Retient le critère demandé, puis retourne les valeurs prévues. */
-    public override suspend fun listerValeursFiltre(critère: CritèreClassement): List<ValeurFiltre> {
+    public override suspend fun listerValeursFiltre(
+        critère: CritèreClassement
+    ): List<ValeurFiltre> {
         critèresValeursDemandés.add(critère)
+        erreur?.let { erreurReçue -> throw erreurReçue }
         return valeursFiltre
     }
 
     /** Indique qu'aucun article n'a de baisse de prix. */
     public override fun aBaisseDePrix(article: Article): Boolean = false
-}
+    }
 
 /**
  * Faux modèle des favoris qui retient le titre des articles basculés.
  */
 class FauxModèleFavoris : ModèleFavoris {
     val favorisBasculés = mutableListOf<String>()
+    var erreur: ErreurDonnées? = null
 
     /** Indique qu'aucun article n'est favori. */
     public override suspend fun estFavori(article: Article): Boolean = false
 
     /** Retient l'article basculé et indique qu'il est maintenant favori. */
     public override suspend fun basculerFavori(article: Article): Boolean {
+        erreur?.let { erreurReçue -> throw erreurReçue }
         favorisBasculés.add(article.titre)
         return true
     }
@@ -614,9 +698,11 @@ class FauxModèleFavoris : ModèleFavoris {
  */
 class FauxModèlePanier : ModèlePanier {
     val articlesAjoutés = mutableListOf<String>()
+    var erreur: ErreurDonnées? = null
 
     /** Retient l'article ajouté au panier. */
     public override suspend fun ajouterAuPanier(article: Article) {
+        erreur?.let { erreurReçue -> throw erreurReçue }
         articlesAjoutés.add(article.titre)
     }
 
