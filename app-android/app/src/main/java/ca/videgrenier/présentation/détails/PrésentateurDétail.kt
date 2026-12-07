@@ -16,7 +16,6 @@ import java.math.BigDecimal
 import java.util.Locale
 import ca.videgrenier.domaine.erreur.ErreurDonnées
 import ca.videgrenier.présentation.LibellésErreur
-import kotlinx.coroutines.Job
 
 /**
  * Présentateur de l'écran de détail : fait le lien entre la vue et les modèles.
@@ -63,8 +62,14 @@ class PrésentateurDétail(
      * Lance le chargement et l'affichage de l'article courant.
      */
     public fun afficherArticleCourant() {
-        lancer {
-            afficherArticleCourantEnCours()
+        portée.launch {
+            try {
+                afficherArticleCourantEnCours()
+            } catch (erreur: ErreurDonnées) {
+                vue?.afficherMessageErreur(
+                    LibellésErreur.messageDe(erreur)
+                )
+            }
         }
     }
 
@@ -162,20 +167,27 @@ class PrésentateurDétail(
      */
     public override fun basculerPanier() {
         val article = articleCourant ?: return
-        lancer {
-            val estDansPanier = withContext(répartiteurArrièrePlan) {
-                article in modèlePanier.listerPanier()
-            }
 
-            withContext(répartiteurArrièrePlan) {
-                if (estDansPanier) {
-                    modèlePanier.retirerDuPanier(article)
-                } else {
-                    modèlePanier.ajouterAuPanier(article)
+        portée.launch {
+            try {
+                val estDansPanier = withContext(répartiteurArrièrePlan) {
+                    article in modèlePanier.listerPanier()
                 }
-            }
 
-            afficherArticleCourantEnCours()
+                withContext(répartiteurArrièrePlan) {
+                    if (estDansPanier) {
+                        modèlePanier.retirerDuPanier(article)
+                    } else {
+                        modèlePanier.ajouterAuPanier(article)
+                    }
+                }
+
+                afficherArticleCourantEnCours()
+            } catch (erreur: ErreurDonnées) {
+                vue?.afficherMessageErreur(
+                    LibellésErreur.messageDe(erreur)
+                )
+            }
         }
     }
 
@@ -184,12 +196,19 @@ class PrésentateurDétail(
      */
     public override fun basculerFavori() {
         val article = articleCourant ?: return
-        lancer {
-            withContext(répartiteurArrièrePlan) {
-                modèleFavoris.basculerFavori(article)
-            }
 
-            afficherArticleCourantEnCours()
+        portée.launch {
+            try {
+                withContext(répartiteurArrièrePlan) {
+                    modèleFavoris.basculerFavori(article)
+                }
+
+                afficherArticleCourantEnCours()
+            } catch (erreur: ErreurDonnées) {
+                vue?.afficherMessageErreur(
+                    LibellésErreur.messageDe(erreur)
+                )
+            }
         }
     }
 
@@ -197,32 +216,25 @@ class PrésentateurDétail(
      * Charge l'article en arrière-plan et demande à la vue d'ouvrir son courriel.
      */
     public override fun contacterVendeur() {
-        lancer {
-            val résultat = withContext(répartiteurArrièrePlan) {
-                modèleDétail.obtenirArticle()
-            }
+        portée.launch {
+            try {
+                val résultat = withContext(répartiteurArrièrePlan) {
+                    modèleDétail.obtenirArticle()
+                }
 
-            if (résultat is RésultatArticle.Trouve) {
-                vue?.ouvrirCourrielVendeur(
-                    résultat.article.courrielVendeur,
-                    résultat.article.titre
+                if (résultat is RésultatArticle.Trouve) {
+                    vue?.ouvrirCourrielVendeur(
+                        résultat.article.courrielVendeur,
+                        résultat.article.titre
+                    )
+                }
+            } catch (erreur: ErreurDonnées) {
+                vue?.afficherMessageErreur(
+                    LibellésErreur.messageDe(erreur)
                 )
             }
         }
     }
-
-    /**
-     * Lance une tâche dans la portée du présentateur. Si une source lève une erreur du domaine,
-     * la vue affiche son message au lieu que l'application plante.
-     */
-    private fun lancer(tâche: suspend CoroutineScope.() -> Unit): Job =
-        portée.launch {
-            try {
-                tâche()
-            } catch (erreur: ErreurDonnées) {
-                vue?.afficherMessageErreur(LibellésErreur.messageDe(erreur))
-            }
-        }
 
     /**
      * Annule les tâches en cours et libère la référence à la vue.
