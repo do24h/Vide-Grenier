@@ -70,30 +70,48 @@ class PrésentateurRecherche(
         vue?.ouvrirDétailArticle()
     }
 
+    /**
+     * Bascule le favori de l'article sélectionné et actualise les résultats.
+     */
     public override fun traiterFavori(position: Int) {
         val article = articlesAffichés.getOrNull(position)?.article ?: return
 
-        lancer {
-            withContext(répartiteurArrièrePlan) {
-                modèleFavoris.basculerFavori(article)
-            }
+        portée.launch {
+            try {
+                withContext(répartiteurArrièrePlan) {
+                    modèleFavoris.basculerFavori(article)
+                }
 
-            if (motCléActif.isNotBlank() || filtreActif != null) {
-                chargerArticles()
+                if (motCléActif.isNotBlank() || filtreActif != null) {
+                    chargerArticles()
+                }
+            } catch (erreur: ErreurDonnées) {
+                vue?.afficherMessageErreur(
+                    LibellésErreur.messageDe(erreur)
+                )
             }
         }
     }
 
+    /**
+     * Ajoute l'article sélectionné au panier et actualise les résultats.
+     */
     public override fun traiterAjoutPanier(position: Int) {
         val article = articlesAffichés.getOrNull(position)?.article ?: return
 
-        lancer {
-            withContext(répartiteurArrièrePlan) {
-                modèlePanier.ajouterAuPanier(article)
-            }
+        portée.launch {
+            try {
+                withContext(répartiteurArrièrePlan) {
+                    modèlePanier.ajouterAuPanier(article)
+                }
 
-            if (motCléActif.isNotBlank() || filtreActif != null) {
-                chargerArticles()
+                if (motCléActif.isNotBlank() || filtreActif != null) {
+                    chargerArticles()
+                }
+            } catch (erreur: ErreurDonnées) {
+                vue?.afficherMessageErreur(
+                    LibellésErreur.messageDe(erreur)
+                )
             }
         }
     }
@@ -113,6 +131,9 @@ class PrésentateurRecherche(
         vue?.afficherAucunArticle(false)
     }
 
+    /**
+     * Charge les articles correspondant au mot-clé et au filtre actifs.
+     */
     public fun chargerArticles() {
         tâcheRecherche?.cancel()
 
@@ -124,35 +145,28 @@ class PrésentateurRecherche(
             return
         }
 
-        tâcheRecherche = lancer {
-            val articles = withContext(répartiteurArrièrePlan) {
-                modèleRecherche.rechercherArticles(
-                    motClé = motClé,
-                    filtre = filtre
+        tâcheRecherche = portée.launch {
+            try {
+                val articles = withContext(répartiteurArrièrePlan) {
+                    modèleRecherche.rechercherArticles(
+                        motClé = motClé,
+                        filtre = filtre
+                    )
+                }
+
+                articlesAffichés = articles
+
+                vue?.afficherArticles(articles)
+                vue?.afficherNombreRésultats(articles.size)
+                vue?.afficherFiltreActif(filtre)
+                vue?.afficherAucunArticle(articles.isEmpty())
+            } catch (erreur: ErreurDonnées) {
+                vue?.afficherMessageErreur(
+                    LibellésErreur.messageDe(erreur)
                 )
             }
-
-            articlesAffichés = articles
-
-            vue?.afficherArticles(articles)
-            vue?.afficherNombreRésultats(articles.size)
-            vue?.afficherFiltreActif(filtre)
-            vue?.afficherAucunArticle(articles.isEmpty())
         }
     }
-
-    /**
-     * Lance une tâche dans la portée du présentateur. Si une source lève une erreur du domaine,
-     * la vue affiche son message au lieu que l'application plante.
-     */
-    private fun lancer(tâche: suspend CoroutineScope.() -> Unit): Job =
-        portée.launch {
-            try {
-                tâche()
-            } catch (erreur: ErreurDonnées) {
-                vue?.afficherMessageErreur(LibellésErreur.messageDe(erreur))
-            }
-        }
 
     public override fun détacherVue() {
         portée.cancel()
