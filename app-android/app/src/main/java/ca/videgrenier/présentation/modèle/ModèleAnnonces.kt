@@ -8,9 +8,9 @@ import ca.videgrenier.domaine.entité.Annonce
 interface ModèleAnnonces {
 
     /**
-     * Retourne les annonces vendues si [vendues] est vrai, sinon les annonces actives.
+     * Retourne seulement les annonces actives.
      * L'ordre fourni par la source est conservé. Retourne une liste vide si aucune annonce
      * ne correspond et propage les erreurs de la source.
      */
-    suspend fun listerAnnonces(vendues: Boolean): List<Annonce>
+    suspend fun listerAnnonces(): List<Annonce>
 }

@@ -10,7 +10,7 @@ import ca.videgrenier.databinding.FragmentAnnoncesBinding
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
 
 /**
- * Écran Mes annonces : affiche les articles de l'utilisateur, actifs ou vendus.
+ * Écran Mes annonces : affiche les articles de l'utilisateur.
  */
 class FragmentAnnonces :
     Fragment(R.layout.fragment_annonces),
@@ -18,10 +18,9 @@ class FragmentAnnonces :
 
     private var liaison: FragmentAnnoncesBinding? = null
     private var présentateur: ContratAnnonces.Présentateur? = null
-    private var actualisationSélection = false
 
     /**
-     * Prépare la grille, branche les capsules et démarre le chargement.
+     * Prépare la grille et démarre le chargement.
      */
     public override fun onViewCreated(
         view: View,
@@ -46,14 +45,6 @@ class FragmentAnnonces :
 
         liaisonCréée.boutonRetourAnnonces.setOnClickListener {
             findNavController().navigateUp()
-        }
-
-        liaisonCréée.filtresAnnonces.setOnCheckedStateChangeListener { _, identifiants ->
-            if (!actualisationSélection) {
-                présentateurCréé.traiterSélectionStatut(
-                    identifiants.firstOrNull() == R.id.filtre_vendus
-                )
-            }
         }
 
         présentateurCréé.traiterDémarrage()
@@ -86,22 +77,6 @@ class FragmentAnnonces :
      */
     public override fun afficherNomUtilisateur(nom: String) {
         liaison?.nomUtilisateurAnnonces?.text = nom
-    }
-
-    /**
-     * Synchronise la capsule sélectionnée sans déclencher un autre chargement.
-     */
-    public override fun afficherSélection(vendues: Boolean) {
-        val liaisonActuelle = liaison ?: return
-        actualisationSélection = true
-
-        try {
-            liaisonActuelle.filtresAnnonces.check(
-                if (vendues) R.id.filtre_vendus else R.id.filtre_actifs
-            )
-        } finally {
-            actualisationSélection = false
-        }
     }
 
     /**

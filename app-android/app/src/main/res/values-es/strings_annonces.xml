@@ -2,9 +2,7 @@
 <resources>
     <string name="annonces_titre">Mis anuncios</string>
     <string name="annonces_retour">Volver</string>
-    <string name="annonces_actives">Activos</string>
-    <string name="annonces_vendues">Vendidos</string>
-    <string name="annonces_vide">No hay anuncios para esta selección.</string>
+    <string name="annonces_vide">No hay anuncios activos.</string>
     <string name="annonces_erreur">No se pudieron cargar tus anuncios. Inténtalo más tarde.</string>
     <string name="annonces_description_photo">Foto de %1$s</string>
     <string name="annonces_format_titre">%1$s – %2$s</string>

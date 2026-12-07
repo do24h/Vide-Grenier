@@ -23,11 +23,6 @@ interface ContratAnnonces {
         fun afficherNombreAnnonces(nombre: Int)
 
         /**
-         * Actualise la capsule sélectionnée : Vendus si [vendues] est vrai, sinon Actifs.
-         */
-        fun afficherSélection(vendues: Boolean)
-
-        /**
          * Affiche le message vide ou la liste des annonces.
          */
         fun afficherÉtatVide(estVide: Boolean)
@@ -51,14 +46,9 @@ interface ContratAnnonces {
         fun attacherVue(vue: Vue)
 
         /**
-         * Charge les annonces ; le premier chargement sélectionne Actifs.
+         * Charge les annonces actives.
          */
         fun traiterDémarrage()
-
-        /**
-         * Charge les annonces vendues ou actives selon la capsule choisie.
-         */
-        fun traiterSélectionStatut(vendues: Boolean)
 
         /**
          * Retient l'article de l'annonce affichée à cette position et demande l'ouverture de son détail.

@@ -57,16 +57,15 @@ class PrésentateurAnnoncesTests {
         exécuterTâches()
     }
 
-    /** Vérifie le premier chargement : Actifs, cartes, compteur et message vide masqué. */
+    /** Vérifie le premier chargement : cartes, compteur et message vide masqué. */
     @Test
-    fun `étant donné un premier démarrage lorsque les annonces chargent alors Actifs est sélectionné et les cartes sont affichées`() {
+    fun `étant donné un premier démarrage lorsque les annonces chargent alors les cartes sont affichées`() {
         modèleAnnonces.résultat = listOf(créerAnnonce("Veste"))
 
         présentateur.traiterDémarrage()
         exécuterTâches()
 
-        Assert.assertEquals(listOf(false), modèleAnnonces.demandes)
-        Assert.assertEquals(listOf(false), vue.sélections)
+        Assert.assertEquals(1, modèleAnnonces.nombreDemandes)
         Assert.assertEquals(
             listOf(
                 listOf(
@@ -89,25 +88,15 @@ class PrésentateurAnnoncesTests {
         Assert.assertEquals(listOf("Marie"), vue.noms)
     }
 
-    /** Vérifie que la capsule Vendus demande les annonces vendues. */
+    /** Vérifie que chaque rechargement demande les annonces actives. */
     @Test
-    fun `étant donné la capsule Actifs lorsquon choisit Vendus alors le modèle reçoit vendues vrai`() {
-        présentateur.traiterSélectionStatut(true)
+    fun `étant donné un rechargement lorsque les annonces chargent alors seules les actives sont demandées`() {
+        présentateur.traiterDémarrage()
+        exécuterTâches()
+        présentateur.chargerAnnonces()
         exécuterTâches()
 
-        Assert.assertEquals(listOf(true), modèleAnnonces.demandes)
-        Assert.assertEquals(listOf(true), vue.sélections)
-    }
-
-    /** Vérifie le retour sur la capsule Actifs. */
-    @Test
-    fun `étant donné la capsule Vendus lorsquon choisit Actifs alors le modèle reçoit vendues faux`() {
-        présentateur.traiterSélectionStatut(true)
-        exécuterTâches()
-        présentateur.traiterSélectionStatut(false)
-        exécuterTâches()
-
-        Assert.assertEquals(listOf(true, false), modèleAnnonces.demandes)
+        Assert.assertEquals(2, modèleAnnonces.nombreDemandes)
     }
 
     /** Vérifie la demande d'affichage du message vide et du compteur à zéro. */
@@ -169,11 +158,11 @@ class PrésentateurAnnoncesTests {
 
         présentateur.traiterDémarrage()
         planificateurPrincipal.runCurrent()
-        Assert.assertTrue(modèleAnnonces.demandes.isEmpty())
+        Assert.assertEquals(0, modèleAnnonces.nombreDemandes)
         Assert.assertTrue(vue.listes.isEmpty())
 
         planificateurArrièrePlan.runCurrent()
-        Assert.assertEquals(1, modèleAnnonces.demandes.size)
+        Assert.assertEquals(1, modèleAnnonces.nombreDemandes)
         Assert.assertTrue(vue.listes.isEmpty())
 
         planificateurPrincipal.runCurrent()
@@ -187,7 +176,7 @@ class PrésentateurAnnoncesTests {
         présentateur.détacherVue()
         exécuterTâches()
 
-        Assert.assertTrue(modèleAnnonces.demandes.isEmpty())
+        Assert.assertEquals(0, modèleAnnonces.nombreDemandes)
         Assert.assertTrue(vue.listes.isEmpty())
         Assert.assertEquals(0, vue.nombreErreurs)
     }
@@ -215,7 +204,6 @@ class PrésentateurAnnoncesTests {
         val listes = mutableListOf<List<AnnonceAffichage>>()
         val nombres = mutableListOf<Int>()
         val noms = mutableListOf<String>()
-        val sélections = mutableListOf<Boolean>()
         val étatsVides = mutableListOf<Boolean>()
         var nombreErreurs = 0
         var nombreOuvertures = 0
@@ -233,11 +221,6 @@ class PrésentateurAnnoncesTests {
         /** Retient les noms affichés dans l'en-tête. */
         override fun afficherNomUtilisateur(nom: String) {
             noms.add(nom)
-        }
-
-        /** Retient les capsules demandées. */
-        override fun afficherSélection(vendues: Boolean) {
-            sélections.add(vendues)
         }
 
         /** Retient les changements du message vide. */
@@ -259,17 +242,17 @@ class PrésentateurAnnoncesTests {
     class FauxModèleAnnonces(
         private val répartiteurAttendu: CoroutineDispatcher
     ) : ModèleAnnonces {
-        val demandes = mutableListOf<Boolean>()
+        var nombreDemandes = 0
         var résultat = emptyList<Annonce>()
         var erreur: Exception? = null
 
         /** Vérifie le répartiteur et simule une réponse ou une erreur. */
-        override suspend fun listerAnnonces(vendues: Boolean): List<Annonce> {
+        override suspend fun listerAnnonces(): List<Annonce> {
             Assert.assertSame(
                 répartiteurAttendu,
                 currentCoroutineContext()[ContinuationInterceptor]
             )
-            demandes.add(vendues)
+            nombreDemandes++
             erreur?.let { throw it }
             return résultat
         }
