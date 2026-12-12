@@ -9,32 +9,32 @@ Vide Grenier est une application Android qui met en relation les Montréalaises 
 
 Les grandes plateformes de seconde main (Vinted, Poshmark) sont pensées pour expédier partout. Nous, on pense *local* :
 
-- *Ton quartier d'abord* : trouve des vêtements près de chez toi, sans carte compliquée.
-- *Ramassage en personne ou livraison à domicile* : tu choisis, avec des frais de livraison fixes et connus d'avance.
-- *Ton argent, ton portefeuille* : tes ventes sont créditées à ton portefeuille. Utilise le solde pour tes prochains achats ou demande un virement. /(prévu)/
-- *Sécurisé* : paiements via Stripe, données chiffrées sur ton appareil. /(prévu)/
+- *Ton quartier d'abord* : trouve des vêtements près de chez toi.
+- *Ramassage en personne ou livraison à domicile* : chaque article indique le mode de réception offert.
+- *Ton argent, ton portefeuille* : tes ventes sont créditées à ton porte-monnaie, et tu peux transférer ton solde vers ta banque (transfert simulé).
 
 * Fonctionnalités
 
-Les fonctionnalités marquées /(prévu)/ ne sont pas encore développées.
-
 ** Pour les acheteuses et acheteurs
-- Catalogue des articles, avec tri et filtres
-- Fiche détaillée d'un article : photo, prix, attributs, description, mesures, remise et vendeur
+- *Catalogue* des articles, avec filtres (catégorie, taille, marque, genre), classement et tri par prix
+- *Recherche* d'articles
+- *Fiche détaillée* d'un article : photos, prix, attributs, description, mesures, remise et vendeuse
+- *Contacter la vendeuse* par courriel depuis la fiche d'un article
 - *Favoris* : ajout et retrait d'articles aimés
-- *Alerte de baisse de prix* sur les favoris /(prévu)/
-- *Panier* et paiement par carte (Stripe) ou avec le solde du portefeuille /(prévu)/
+- *Panier* et *paiement par carte simulé* (aucun vrai débit)
+- *Commandes* : historique des achats et des ventes
 
 ** Pour les vendeuses et vendeurs
-- *Publier une annonce* en quelques secondes, avec photo
-- Choisir le ramassage par quartier ou la livraison à domicile /(prévu)/
-- *Portefeuille* : recevoir le montant des ventes, le réutiliser pour acheter ou demander un virement vers son compte bancaire /(prévu)/
-- Historique des transactions /(prévu)/
+- *Publier une annonce* avec des photos prises avec la caméra ou choisies dans la galerie
+- *Mes annonces* : liste des articles en vente
+- *Porte-monnaie* : solde, montant en attente, historique des mouvements et transfert du solde vers la banque (simulé)
+- *Mode vacances* : mettre ses annonces en pause
 
 ** Pour tout le monde
+- *Profil* avec le solde et l'accès au porte-monnaie, aux annonces, aux commandes et au mode vacances
+- *Inviter une amie* en partageant un lien avec l'application de son choix
 - Thème *clair* et *sombre*
-- Interface en *français* et en *anglais* /(prévu)/
-- Fonctionne avec des données en cache quand la connexion est faible /(prévu)/
+- Interface en *français*, en *anglais* et en *espagnol*
 
 * Aperçu
 
