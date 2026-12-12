@@ -3,6 +3,7 @@ package ca.videgrenier.sourceDeDonnées.http
 import ca.videgrenier.domaine.entité.Article
 import ca.videgrenier.domaine.erreur.ErreurDonnées
 import ca.videgrenier.sourceDeDonnées.SourceFavoris
+import org.json.JSONException
 
 /**
  * Source des favoris branchée sur l'API Vide Grenier.
@@ -22,23 +23,20 @@ class SourceFavorisHttp(
         trouverFavori(article) != null
 
     /** Ajoute ou retire un favori et retourne son nouvel état. */
-    public override suspend fun basculerFavori(article: Article): Boolean =
-        convertir {
-            val identifiant = registre.identifiantDe(article)
-                ?: throw ErreurDonnées.DonnéeInvalide(
-                    "Identifiant de l'article introuvable"
-                )
+    public override suspend fun basculerFavori(article: Article): Boolean {
+        val identifiant = registre.identifiantDe(article)
+            ?: throw ErreurDonnées.DonnéeInvalide("Identifiant de l'article introuvable")
 
-            val favori = trouverFavori(article)
+        val favori = trouverFavori(article)
 
-            if (favori != null) {
-                retirerFavori(favori.identifiant)
-                false
-            } else {
-                ajouterFavori(identifiant)
-                true
-            }
+        if (favori != null) {
+            retirerFavori(favori.identifiant)
+            return false
         }
+
+        ajouterFavori(identifiant)
+        return true
+    }
 
     /** Ajoute un article aux favoris. */
     private fun ajouterFavori(articleId: Int) {
@@ -57,14 +55,16 @@ class SourceFavorisHttp(
         client.delete("/favoris/$favoriId")
     }
 
-    /** Récupère les favoris depuis l'API. */
-    private fun lireFavoris(): List<ConvertisseurFavoriApi.FavoriLu> =
-        convertir {
-            ConvertisseurFavoriApi.lireFavoris(
-                client.get("/favoris"),
-                registre
-            )
+    /** Récupère les favoris depuis l'API (GET /favoris). */
+    private fun lireFavoris(): List<ConvertisseurFavoriApi.FavoriLu> {
+        try {
+            return ConvertisseurFavoriApi.lireFavoris(client.get("/favoris"), registre)
+        } catch (e: JSONException) {
+            throw ErreurDonnées.Imprévue()
+        } catch (e: IllegalArgumentException) {
+            throw ErreurDonnées.Imprévue()
         }
+    }
 
     /** Retrouve le favori correspondant à l'article. */
     private fun trouverFavori(
@@ -77,14 +77,4 @@ class SourceFavorisHttp(
             registre.identifiantDe(favori.article) == identifiant
         }
     }
-
-    /** Convertit les erreurs de lecture en erreurs du domaine. */
-    private fun <T> convertir(opération: () -> T): T =
-        try {
-            opération()
-        } catch (erreur: ErreurDonnées) {
-            throw erreur
-        } catch (exception: Exception) {
-            throw ErreurDonnées.Imprévue()
-        }
 }

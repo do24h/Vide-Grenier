@@ -7,6 +7,7 @@ import ca.videgrenier.sourceDeDonnées.SourceArticles
 import ca.videgrenier.domaine.entité.Catégorie
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONException
 
 /**
  * Source des articles branchée sur l'API Vide Grenier.
@@ -24,20 +25,24 @@ class SourceArticlesHttp(
      * Triés par prix si demandé ; sinon du plus récent au plus ancien,
      * car l'API les renvoie par identifiant croissant.
      */
-    public override suspend fun listerArticles(trierParPrix: Boolean): List<Article> = convertir {
-        if (trierParPrix) {
-            ConvertisseurArticleApi.lireArticles(client.get("/articles?tri=prix_asc"), registre)
-        } else {
-            ConvertisseurArticleApi.lireArticles(client.get("/articles"), registre).reversed()
+    public override suspend fun listerArticles(trierParPrix: Boolean): List<Article> {
+        try {
+            if (trierParPrix) {
+                return ConvertisseurArticleApi.lireArticles(client.get("/articles?tri=prix_asc"), registre)
+            }
+            return ConvertisseurArticleApi.lireArticles(client.get("/articles"), registre).reversed()
+        } catch (e: JSONException) {
+            throw ErreurDonnées.Imprévue()
+        } catch (e: IllegalArgumentException) {
+            throw ErreurDonnées.Imprévue()
         }
     }
 
     /**
-     * Publie l'article (POST /articles) avec la catégorie et le quartier de l'API,
-     * puis retient l'identifiant de l'article créé.
+     * Publie l'article (POST /articles) avec la catégorie et le quartier de l'API, puis retient l'identifiant de l'article créé.
      */
     public override suspend fun publierArticle(article: Article) {
-        convertir {
+        try {
             val corps = ConvertisseurArticleApi.convertirEnJsonCréation(
                 article = article,
                 catégorieId = trouverCatégorie(article.catégorie),
@@ -45,15 +50,25 @@ class SourceArticlesHttp(
                 vendeurId = identifiantUtilisateur
             )
             ConvertisseurArticleApi.lireArticle(JSONObject(client.post("/articles", corps)), registre)
+        } catch (e: JSONException) {
+            throw ErreurDonnées.Imprévue()
+        } catch (e: IllegalArgumentException) {
+            throw ErreurDonnées.Imprévue()
         }
     }
 
     /** Retourne les annonces de l'utilisateur connecté, actives et vendues (GET /utilisateurs/{id}/articles). */
-    public override suspend fun listerAnnonces(): List<Annonce> = convertir {
-        ConvertisseurArticleApi.lireAnnonces(
-            client.get("/utilisateurs/$identifiantUtilisateur/articles"),
-            registre
-        )
+    public override suspend fun listerAnnonces(): List<Annonce> {
+        try {
+            return ConvertisseurArticleApi.lireAnnonces(
+                client.get("/utilisateurs/$identifiantUtilisateur/articles"),
+                registre
+            )
+        } catch (e: JSONException) {
+            throw ErreurDonnées.Imprévue()
+        } catch (e: IllegalArgumentException) {
+            throw ErreurDonnées.Imprévue()
+        }
     }
 
     /** Retrouve l'identifiant de la catégorie dans l'API (GET /categories), d'après son nom. */
@@ -76,18 +91,6 @@ class SourceArticlesHttp(
         JSONObject(client.get("/utilisateurs/$identifiantUtilisateur"))
             .optInt("quartierId", QUARTIER_PAR_DÉFAUT)
 
-    /**
-     * Exécute une conversion de la réponse de l'API. Le ClientHttp convertit déjà les erreurs
-     * HTTP et réseau ; une réponse au JSON inattendu devient ici ErreurDonnées.Imprévue.
-     */
-    private fun <T> convertir(opération: () -> T): T =
-        try {
-            opération()
-        } catch (erreur: ErreurDonnées) {
-            throw erreur
-        } catch (exception: Exception) {
-            throw ErreurDonnées.Imprévue()
-        }
 
     private companion object {
         /** Utilisateur courant de l'API tant que la connexion n'est pas branchée. */
