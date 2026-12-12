@@ -39,6 +39,12 @@ interface ContratProfil {
          * Ouvre la fenêtre de partage du téléphone.
          */
         fun ouvrirFenêtrePartage()
+
+
+        /**
+         * Ferme l'écran et revient à l'écran précédent.
+         */
+        fun fermerÉcran()
     }
 
     interface Présentateur {
@@ -72,6 +78,11 @@ interface ContratProfil {
          * Traite la demande d'invitation d'un ami.
          */
         fun inviterUnAmi()
+
+        /**
+         * Réagit au toucher de la flèche retour.
+         */
+        fun traiterRetour()
 
         /**
          * Annule les tâches en cours et libère la référence à la vue.

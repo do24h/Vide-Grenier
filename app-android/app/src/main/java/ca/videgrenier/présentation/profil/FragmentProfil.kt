@@ -45,6 +45,7 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
         liaisonCreee.ligneVentesAchats.setOnClickListener { présentateurCréé.traiterSélectionVentesAchats() }
         liaisonCreee.ligneModeVacances.setOnClickListener { présentateurCréé.traiterSélectionModeVacances() }
         liaisonCreee.boutonInviterAmi.setOnClickListener { présentateurCréé.inviterUnAmi() }
+        liaisonCreee.boutonRetour.setOnClickListener { présentateurCréé.traiterRetour() }
     }
 
     /** Affiche le prénom, la photo ou l'initiale, le solde et l'état du mode vacances. */
@@ -155,6 +156,11 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
             putExtra(Intent.EXTRA_TEXT, getString(R.string.profil_invitation_message))
         }
         startActivity(Intent.createChooser(intention, null))
+    }
+
+    /** Revient à l'écran précédent. */
+    public override fun fermerÉcran() {
+        findNavController().navigateUp()
     }
 
     /** Libère le Présentateur et la liaison avec la vue. */
