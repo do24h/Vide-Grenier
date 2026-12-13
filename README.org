@@ -182,14 +182,22 @@ Projet de session des cours *Natives 3 (420-G55)* et *Services d'échange de don
 
 - [X] Proposition de projet
 - [X] Ébauche de l'interface principale
-- [-] Développement par sprints (en cours)
+- [X] Développement par sprints (4 sprints)
+- [X] Remise finale
+
+** Limites connues
+- Pas d'écran de connexion : l'application utilise une utilisatrice fixe de l'API.
+- Le paiement par carte est simulé : aucune vraie transaction n'est faite, et le paiement avec le solde du porte-monnaie n'est pas encore offert.
+- Le transfert du solde vers la banque est simulé.
+- Les tailles proposées à la publication ne dépendent pas encore de la catégorie (ex. pointures pour les chaussures).
+- Une annonce publiée ne peut pas encore être modifiée.
 
 * L'équipe
 
-| Noémie Gil                        | Développeuse |
-| Rose Alexandra Cirius             | Développeuse |
-| Doha Hajji                        | Développeuse |
-| Lady Stephania Valdiviezo-Huamani | Développeuse |
+| Noémie Gil                         | Développeuse |
+| Rose Alexandra Cirius              | Développeuse |
+| Doha Hajji                         | Développeuse |
+| Lady-Stephania Valdiviezo-Huamani  | Développeuse |
 
 * Licence
 
