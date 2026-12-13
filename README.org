@@ -38,9 +38,9 @@ Les grandes plateformes de seconde main (Vinted, Poshmark) sont pensées pour ex
 
 * Aperçu
 
-| Catalogue       | Détail d'un article | Favoris         | Publication     |
-|-----------------+---------------------+-----------------+-----------------|
-| capture à venir | capture à venir     | capture à venir | capture à venir |
+| Catalogue | Détail d'un article | Favoris | Publication | Porte-monnaie |
+|-----------+---------------------+---------+-------------+---------------|
+| [[file:captures/catalogue.png]] | [[file:captures/détail_article.png]] | [[file:captures/favoris.png]] | [[file:captures/publication.png]] | [[file:captures/Portefeuille.png]] |
 
 * Installation (développement)
 
