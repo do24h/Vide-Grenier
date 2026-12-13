@@ -42,31 +42,15 @@ Les grandes plateformes de seconde main (Vinted, Poshmark) sont pensées pour ex
 |-----------+---------------------+---------+-------------+---------------|
 | [[file:captures/catalogue.png]] | [[file:captures/détail_article.png]] | [[file:captures/favoris.png]] | [[file:captures/publication.png]] | [[file:captures/Portefeuille.png]] |
 
-* Installation (développement)
+* Lancer le projet
 
-*Prérequis*
+** Prérequis
 - Android Studio récent, compatible avec le SDK 36
 - JDK 11 ou plus
 - Un émulateur ou un appareil Android 7.0 (API 24) ou plus
+- Docker, pour lancer l'API
 
-*Étapes*
-
-#+begin_src bash
-git clone https://git.dti.crosemont.quebec/2124464/vide-grenier-app.git
-#+end_src
-
-1. Ouvrir le dossier =app-android= dans Android Studio.
-2. Attendre la fin de la synchronisation Gradle.
-3. Lancer l'application sur l'émulateur ou l'appareil.
-
-** Réinitialiser les données locales
-
-Les montants sont désormais enregistrés uniquement en cents.
-Si une ancienne version de l'application est installée, il faut la désinstaller une fois, puis la réinstaller afin de supprimer l'ancien fichier local =vide_grenier.json=.
-
-Attention : cette opération efface les données locales de l'application.
-
-** Lancer l'API pour tester l'application
+** 1. Lancer l'API
 
 L'application lit ses données dans l'API Vide Grenier (dépôt =api_vide_grenier=), qui tourne dans Docker sur votre ordinateur.
 
@@ -78,18 +62,46 @@ cd API
 docker compose up
 #+end_src
 
-- L'API répond sur =http://localhost:8080= ; depuis l'émulateur, la même adresse s'écrit =http://10.0.2.2:8080= (=BuildConfig.URL_API=).
+- L'API répond sur =http://localhost:8080= ; depuis l'émulateur, la même adresse s'écrit =http://10.0.2.2:8080= (=BuildConfig.URL_API=, dans =app/build.gradle.kts=).
 - Le HTTP non chiffré n'est permis que vers =10.0.2.2= (voir =res/xml/network_security_config.xml=).
 - Si l'API est arrêtée, l'application affiche « Impossible de joindre le serveur ».
 
-*Après un changement de la base de données dans l'API* (nouvelle colonne, nouvelles données de départ), il faut recréer la base, car ses scripts ne s'exécutent qu'à la première création du volume :
+*Après un changement de la base de données dans l'API*, il faut recréer la base, car ses scripts ne s'exécutent qu'à la première création du volume :
 
 #+begin_src bash
 docker compose down -v
 docker compose up --build
 #+end_src
 
-*Sur un vrai téléphone* plutôt que l'émulateur : remplacer =10.0.2.2= par l'adresse IP de l'ordinateur sur le Wi-Fi (ex. =192.168.1.25=), dans =URL_API= (=app/build.gradle.kts=) et dans =network_security_config.xml=. Le téléphone et l'ordinateur doivent être sur le même réseau.
+** 2. Lancer l'application
+
+#+begin_src bash
+git clone https://git.dti.crosemont.quebec/2124464/vide-grenier-app.git
+#+end_src
+
+1. Ouvrir le dossier =app-android= dans Android Studio.
+2. Attendre la fin de la synchronisation Gradle.
+3. Lancer l'application sur l'émulateur.
+
+*Sur un vrai téléphone* plutôt que l'émulateur : remplacer =10.0.2.2= par l'adresse IP de l'ordinateur sur le Wi-Fi (ex. =192.168.1.25=), dans =URL_API= et dans =network_security_config.xml=. Le téléphone et l'ordinateur doivent être sur le même réseau.
+
+** 3. Lancer les tests
+
+Depuis le dossier =app-android= :
+
+#+begin_src bash
+# Tests unitaires (modèles, présentateurs, convertisseurs, sources HTTP)
+./gradlew testDebugUnitTest
+
+# Tests d'instrumentation, sur un émulateur démarré
+./gradlew connectedDebugAndroidTest
+#+end_src
+
+** Réinitialiser les données locales
+
+Les montants sont enregistrés en cents. Si une ancienne version de l'application est installée, il faut la désinstaller une fois, puis la réinstaller afin de supprimer l'ancien fichier local =vide_grenier.json=.
+
+Attention : cette opération efface les données locales de l'application.
 
 * Architecture
 
