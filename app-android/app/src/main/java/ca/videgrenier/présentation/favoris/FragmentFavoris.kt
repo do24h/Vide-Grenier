@@ -17,6 +17,7 @@ import ca.videgrenier.présentation.FormateurMontant
 import ca.videgrenier.databinding.ElementFavoriBinding
 import ca.videgrenier.databinding.FragmentFavorisBinding
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
+import android.graphics.Paint
 
 class FragmentFavoris :
     Fragment(R.layout.fragment_favoris),
@@ -188,6 +189,24 @@ class FragmentFavoris :
                 R.string.format_prix_article,
                 FormateurMontant.formater(article.prix, langue)
             )
+
+            val prixPrécédent = article.prixPrécédent
+            if (article.baisseDePrix && prixPrécédent != null) {
+                val ancienPrix = contexte.getString(
+                    R.string.format_prix_article,
+                    FormateurMontant.formater(prixPrécédent, langue)
+                )
+                liaisonCarte.ancienPrixArticle.text = ancienPrix
+                liaisonCarte.ancienPrixArticle.paintFlags =
+                    liaisonCarte.ancienPrixArticle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                liaisonCarte.ancienPrixArticle.contentDescription = contexte.getString(
+                    R.string.catalogue_description_ancien_prix,
+                    ancienPrix
+                )
+                liaisonCarte.ancienPrixArticle.visibility = View.VISIBLE
+            } else {
+                liaisonCarte.ancienPrixArticle.visibility = View.GONE
+            }
 
             liaisonCarte.baissePrixArticle.visibility =
                 if (article.baisseDePrix) View.VISIBLE else View.GONE
