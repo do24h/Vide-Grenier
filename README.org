@@ -9,64 +9,48 @@ Vide Grenier est une application Android qui met en relation les Montréalaises 
 
 Les grandes plateformes de seconde main (Vinted, Poshmark) sont pensées pour expédier partout. Nous, on pense *local* :
 
-- *Ton quartier d'abord* : trouve des vêtements près de chez toi, sans carte compliquée.
-- *Ramassage en personne ou livraison à domicile* : tu choisis, avec des frais de livraison fixes et connus d'avance.
-- *Ton argent, ton portefeuille* : tes ventes sont créditées à ton portefeuille. Utilise le solde pour tes prochains achats ou demande un virement. /(prévu)/
-- *Sécurisé* : paiements via Stripe, données chiffrées sur ton appareil. /(prévu)/
+- *Ton quartier d'abord* : trouve des vêtements près de chez toi.
+- *Ramassage en personne ou livraison à domicile* : chaque article indique le mode de réception offert.
+- *Ton argent, ton portefeuille* : tes ventes sont créditées à ton porte-monnaie, et tu peux transférer ton solde vers ta banque (transfert simulé).
 
 * Fonctionnalités
 
-Les fonctionnalités marquées /(prévu)/ ne sont pas encore développées.
-
 ** Pour les acheteuses et acheteurs
-- Catalogue des articles, avec tri et filtres
-- Fiche détaillée d'un article : photo, prix, attributs, description, mesures, remise et vendeur
+- *Catalogue* des articles, avec filtres (catégorie, taille, marque, genre), classement et tri par prix
+- *Recherche* d'articles
+- *Fiche détaillée* d'un article : photos, prix, attributs, description, mesures, remise et vendeuse
+- *Contacter la vendeuse* par courriel depuis la fiche d'un article
 - *Favoris* : ajout et retrait d'articles aimés
-- *Alerte de baisse de prix* sur les favoris /(prévu)/
-- *Panier* et paiement par carte (Stripe) ou avec le solde du portefeuille /(prévu)/
+- *Panier* et *paiement par carte simulé* (aucun vrai débit)
+- *Commandes* : historique des achats et des ventes
 
 ** Pour les vendeuses et vendeurs
-- *Publier une annonce* en quelques secondes, avec photo
-- Choisir le ramassage par quartier ou la livraison à domicile /(prévu)/
-- *Portefeuille* : recevoir le montant des ventes, le réutiliser pour acheter ou demander un virement vers son compte bancaire /(prévu)/
-- Historique des transactions /(prévu)/
+- *Publier une annonce* avec des photos prises avec la caméra ou choisies dans la galerie
+- *Mes annonces* : liste des articles en vente
+- *Porte-monnaie* : solde, montant en attente, historique des mouvements et transfert du solde vers la banque (simulé)
+- *Mode vacances* : mettre ses annonces en pause
 
 ** Pour tout le monde
+- *Profil* avec le solde et l'accès au porte-monnaie, aux annonces, aux commandes et au mode vacances
+- *Inviter une amie* en partageant un lien avec l'application de son choix
 - Thème *clair* et *sombre*
-- Interface en *français* et en *anglais* /(prévu)/
-- Fonctionne avec des données en cache quand la connexion est faible /(prévu)/
+- Interface en *français*, en *anglais* et en *espagnol*
 
 * Aperçu
 
-| Catalogue       | Détail d'un article | Favoris         | Publication     |
-|-----------------+---------------------+-----------------+-----------------|
-| capture à venir | capture à venir     | capture à venir | capture à venir |
+| Catalogue | Détail d'un article | Favoris | Publication | Porte-monnaie |
+|-----------+---------------------+---------+-------------+---------------|
+| [[file:captures/catalogue.png]] | [[file:captures/détail_article.png]] | [[file:captures/favoris.png]] | [[file:captures/publication.png]] | [[file:captures/Portefeuille.png]] |
 
-* Installation (développement)
+* Lancer le projet
 
-*Prérequis*
+** Prérequis
 - Android Studio récent, compatible avec le SDK 36
 - JDK 11 ou plus
 - Un émulateur ou un appareil Android 7.0 (API 24) ou plus
+- Docker, pour lancer l'API
 
-*Étapes*
-
-#+begin_src bash
-git clone https://git.dti.crosemont.quebec/2124464/vide-grenier-app.git
-#+end_src
-
-1. Ouvrir le dossier =app-android= dans Android Studio.
-2. Attendre la fin de la synchronisation Gradle.
-3. Lancer l'application sur l'émulateur ou l'appareil.
-
-** Réinitialiser les données locales
-
-Les montants sont désormais enregistrés uniquement en cents.
-Si une ancienne version de l'application est installée, il faut la désinstaller une fois, puis la réinstaller afin de supprimer l'ancien fichier local =vide_grenier.json=.
-
-Attention : cette opération efface les données locales de l'application.
-
-** Lancer l'API pour tester l'application
+** 1. Lancer l'API
 
 L'application lit ses données dans l'API Vide Grenier (dépôt =api_vide_grenier=), qui tourne dans Docker sur votre ordinateur.
 
@@ -78,55 +62,110 @@ cd API
 docker compose up
 #+end_src
 
-- L'API répond sur =http://localhost:8080= ; depuis l'émulateur, la même adresse s'écrit =http://10.0.2.2:8080= (=BuildConfig.URL_API=).
+- L'API répond sur =http://localhost:8080= ; depuis l'émulateur, la même adresse s'écrit =http://10.0.2.2:8080= (=BuildConfig.URL_API=, dans =app/build.gradle.kts=).
 - Le HTTP non chiffré n'est permis que vers =10.0.2.2= (voir =res/xml/network_security_config.xml=).
 - Si l'API est arrêtée, l'application affiche « Impossible de joindre le serveur ».
 
-*Après un changement de la base de données dans l'API* (nouvelle colonne, nouvelles données de départ), il faut recréer la base, car ses scripts ne s'exécutent qu'à la première création du volume :
+*Après un changement de la base de données dans l'API*, il faut recréer la base, car ses scripts ne s'exécutent qu'à la première création du volume :
 
 #+begin_src bash
 docker compose down -v
 docker compose up --build
 #+end_src
 
-*Sur un vrai téléphone* plutôt que l'émulateur : remplacer =10.0.2.2= par l'adresse IP de l'ordinateur sur le Wi-Fi (ex. =192.168.1.25=), dans =URL_API= (=app/build.gradle.kts=) et dans =network_security_config.xml=. Le téléphone et l'ordinateur doivent être sur le même réseau.
+** 2. Lancer l'application
+
+#+begin_src bash
+git clone https://git.dti.crosemont.quebec/2124464/vide-grenier-app.git
+#+end_src
+
+1. Ouvrir le dossier =app-android= dans Android Studio.
+2. Attendre la fin de la synchronisation Gradle.
+3. Lancer l'application sur l'émulateur.
+
+*Sur un vrai téléphone* plutôt que l'émulateur : remplacer =10.0.2.2= par l'adresse IP de l'ordinateur sur le Wi-Fi (ex. =192.168.1.25=), dans =URL_API= et dans =network_security_config.xml=. Le téléphone et l'ordinateur doivent être sur le même réseau.
+
+** 3. Lancer les tests
+
+Depuis le dossier =app-android= :
+
+#+begin_src bash
+# Tests unitaires (modèles, présentateurs, convertisseurs, sources HTTP)
+./gradlew testDebugUnitTest
+
+# Tests d'instrumentation, sur un émulateur démarré
+./gradlew connectedDebugAndroidTest
+#+end_src
+
+** Réinitialiser les données locales
+
+Les montants sont enregistrés en cents. Si une ancienne version de l'application est installée, il faut la désinstaller une fois, puis la réinstaller afin de supprimer l'ancien fichier local =vide_grenier.json=.
+
+Attention : cette opération efface les données locales de l'application.
 
 * Architecture
 
-L'application suit le patron *MVP* (Modèle, Vue, Présentateur) :
+L'application suit le patron *MVP* (Modèle, Vue, Présentateur), organisé selon l'architecture épurée : les dépendances pointent vers le domaine.
 
-- *Modèle* : les données (=Article=) et leur source (=DepotArticles=), partagées par tous les écrans.
-- *Vue* : un =Fragment= par écran, qui affiche les données et transmet les actions de l'utilisateur.
-- *Présentateur* : la logique de l'écran, qui lit le modèle et met la vue à jour.
-- *Contrat* : une interface par écran qui définit ce que la vue et le présentateur s'échangent.
+- *Entités* (=domaine/entité=) : les objets du domaine (=Article=, =Mouvement=, =Portefeuille=, =Utilisateur=…), sans aucun code technique.
+- *Erreurs du domaine* (=domaine/erreur/ErreurDonnées=) : les sources convertissent toute erreur (réseau, HTTP, JSON, fichier) en l'un de ces cas ; aucune exception technique ne sort d'une source.
+- *Modèles* (=présentation/modèle=) : une interface =ModèleX= et son implémentation =ModèleXStandard=. Ils contiennent les cas d'utilisation et appellent les sources par leurs interfaces.
+- *Présentateurs* : la logique d'un écran. La vue les avertit d'un événement (=traiterDémarrage()=, =traiterTransfert()=…) et ils décident quoi afficher. Ils lancent les appels aux modèles en arrière-plan avec des coroutines.
+- *Vues* : un =Fragment= par écran, qui affiche les données et transmet les actions de l'utilisatrice au présentateur.
+- *Contrats* : une interface =ContratX= par écran, qui définit ce que la vue et le présentateur s'échangent.
+- *Sources de données* (=sourceDeDonnées=) : une interface par domaine (=SourceArticles=, =SourceFavoris=, =SourcePanier=, =SourceUtilisateurs=, =SourcePortefeuille=, =SourceCommandes=), avec plusieurs implémentations :
+  - HTTP, branchées sur l'API (=sourceDeDonnées/http=), avec un =ClientHttp= commun (OkHttp) et des convertisseurs qui traduisent le JSON en entités ;
+  - locale, dans un fichier JSON sur l'appareil (=SourceDonnéesLocale=) ;
+  - bidon, avec des données codées en dur pour le développement (=SourceDonnéesBidon=).
+- *=FabriqueDépendances=* : choisit la source de chaque domaine, crée les modèles et injecte dans chaque présentateur sa vue, son modèle et ses répartiteurs (=Dispatchers.Main= et =Dispatchers.IO=).
+
+| Domaine | Source utilisée |
+|---------+-----------------|
+| Articles, favoris, commandes, porte-monnaie | API (HTTP) |
+| Utilisateurs | API, avec le mode vacances en local |
+| Panier | Local |
 
 La navigation entre les écrans passe par le composant Navigation (=nav_graph.xml=), et les vues sont liées avec le View Binding.
 
 ** Structure du code
 
 #+begin_example
-app-android/app/src/main/
-├── java/ca/videgrenier/
-│   ├── MainActivity.kt        Héberge la navigation et la barre du bas
-│   ├── modèle/                Article, DepotArticles
-│   └── présentateur/
-│       ├── catalogue/         Écran Catalogue
-│       ├── détails/           Écran Détail d'un article
-│       ├── favoris/           Écran Favoris
-│       └── publication/       Écran Publication
-└── res/
-    ├── layout/                Un fichier XML par écran
-    ├── drawable/              Icônes et fonds
-    ├── menu/                  Barre de navigation du bas
-    ├── navigation/            Graphe de navigation
-    └── values/                Couleurs, textes, thèmes (clair et sombre)
+app-android/app/src/
+├── main/java/ca/videgrenier/
+│   ├── MainActivity.kt            Héberge la navigation et la barre du bas
+│   ├── domaine/
+│   │   ├── entité/                Article, Mouvement, Portefeuille, Utilisateur…
+│   │   ├── erreur/                ErreurDonnées
+│   │   └── paiement/              Validation de la carte
+│   ├── présentation/
+│   │   ├── modèle/                ModèleX et ModèleXStandard
+│   │   ├── catalogue/             Un dossier par écran : contrat, fragment, présentateur
+│   │   ├── recherche/
+│   │   ├── détails/
+│   │   ├── favoris/
+│   │   ├── publication/
+│   │   ├── panier/
+│   │   ├── carte/                 Paiement par carte
+│   │   ├── commandes/
+│   │   ├── annonces/
+│   │   ├── portemonnaie/
+│   │   ├── profil/
+│   │   └── modevacances/
+│   └── sourceDeDonnées/
+│       ├── SourceX.kt             Interfaces des sources
+│       ├── SourceDonnéesLocale.kt
+│       ├── SourceDonnéesBidon.kt
+│       ├── FabriqueDépendances.kt
+│       └── http/                  ClientHttp, sources HTTP et convertisseurs de l'API
+├── test/                          Tests unitaires (JUnit, Mockito, MockWebServer, coroutines-test)
+└── androidTest/                   Tests d'instrumentation
 #+end_example
-
-Chaque dossier d'écran contient son contrat, son fragment et son présentateur.
 
 ** Conventions
 - Aucun commentaire dans le code, sauf la documentation (KDoc) des méthodes publiques
-- Tous les textes dans =strings.xml=
+- Identifiants en français, avec les accents
+- Tous les textes dans =strings.xml=, traduits dans =values-en= et =values-es=
+- Montants enregistrés en cents (=Long=)
 
 * Identité visuelle
 
@@ -143,14 +182,22 @@ Projet de session des cours *Natives 3 (420-G55)* et *Services d'échange de don
 
 - [X] Proposition de projet
 - [X] Ébauche de l'interface principale
-- [-] Développement par sprints (en cours)
+- [X] Développement par sprints (4 sprints)
+- [X] Remise finale
+
+** Limites connues
+- Pas d'écran de connexion : l'application utilise une utilisatrice fixe de l'API.
+- Le paiement par carte est simulé : aucune vraie transaction n'est faite, et le paiement avec le solde du porte-monnaie n'est pas encore offert.
+- Le transfert du solde vers la banque est simulé.
+- Les tailles proposées à la publication ne dépendent pas encore de la catégorie (ex. pointures pour les chaussures).
+- Une annonce publiée ne peut pas encore être modifiée.
 
 * L'équipe
 
-| Noémie Gil                        | Développeuse |
-| Rose Alexandra Cirius             | Développeuse |
-| Doha Hajji                        | Développeuse |
-| Lady Stephania Valdiviezo-Huamani | Développeuse |
+| Noémie Gil                         | Développeuse |
+| Rose Alexandra Cirius              | Développeuse |
+| Doha Hajji                         | Développeuse |
+| Lady-Stephania Valdiviezo-Huamani  | Développeuse |
 
 * Licence
 
