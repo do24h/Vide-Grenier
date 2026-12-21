@@ -415,6 +415,92 @@ class PrésentateurDétailTests {
     }
 
     /**
+     * Vérifie que la vue affiche le message correspondant lorsque
+     * le basculement du favori échoue et que son état reste inchangé.
+     */
+    @Test
+    public fun `étant donné une erreur lorsque le favori est basculé alors la vue affiche le message correspondant`() = runTest {
+        val contexte = créerContexte()
+
+        contexte.présentateur.demarrer()
+        contexte.exécuterTâches()
+
+        contexte.modèleFavoris.erreur =
+            ErreurDonnées.ServeurInaccessible()
+
+        contexte.présentateur.basculerFavori()
+        contexte.exécuterTâches()
+
+        assertEquals(
+            listOf(R.string.erreur_serveur_inaccessible),
+            contexte.vue.messagesErreur
+        )
+
+        assertTrue(contexte.modèleFavoris.titresBasculés.isEmpty())
+        assertEquals(1, contexte.vue.articlesAffichés.size)
+        assertFalse(contexte.vue.articlesAffichés.last().estFavori)
+
+        contexte.présentateur.détacherVue()
+    }
+
+    /**
+     * Vérifie que la vue affiche le message correspondant lorsque
+     * l'ajout au panier échoue et que son état reste inchangé.
+     */
+    @Test
+    public fun `étant donné une erreur lorsque le panier est basculé alors la vue affiche le message correspondant`() = runTest {
+        val contexte = créerContexte()
+
+        contexte.présentateur.demarrer()
+        contexte.exécuterTâches()
+
+        contexte.modèlePanier.erreur =
+            ErreurDonnées.ServeurInaccessible()
+
+        contexte.présentateur.basculerPanier()
+        contexte.exécuterTâches()
+
+        assertEquals(
+            listOf(R.string.erreur_serveur_inaccessible),
+            contexte.vue.messagesErreur
+        )
+
+        assertTrue(contexte.modèlePanier.titresAjoutés.isEmpty())
+        assertEquals(1, contexte.vue.articlesAffichés.size)
+        assertFalse(contexte.vue.articlesAffichés.last().estDansPanier)
+
+        contexte.présentateur.détacherVue()
+    }
+
+    /**
+     * Vérifie que la vue affiche le message correspondant lorsque
+     * la récupération du courriel du vendeur échoue.
+     */
+    @Test
+    public fun `étant donné une erreur lorsque le vendeur est contacté alors la vue affiche le message correspondant`() = runTest {
+        val contexte = créerContexte()
+
+        contexte.présentateur.demarrer()
+        contexte.exécuterTâches()
+
+        contexte.modèleDétail.erreur =
+            ErreurDonnées.ServeurInaccessible()
+
+        contexte.présentateur.contacterVendeur()
+        contexte.exécuterTâches()
+
+        assertEquals(
+            listOf(R.string.erreur_serveur_inaccessible),
+            contexte.vue.messagesErreur
+        )
+
+        assertTrue(contexte.vue.courrielsOuverts.isEmpty())
+        assertEquals(1, contexte.vue.articlesAffichés.size)
+
+        contexte.présentateur.détacherVue()
+    }
+
+    /**
      * Crée les doubles et le présentateur pour un scénario de test.
      */
     private fun créerContexte(
@@ -632,6 +718,7 @@ class PrésentateurDétailTests {
 
         val titresLus = mutableListOf<String>()
         val titresBasculés = mutableListOf<String>()
+        var erreur: ErreurDonnées? = null
         val titresBaisseVérifiés = mutableListOf<String>()
         private val favoris = mutableSetOf<Article>()
 
@@ -649,6 +736,7 @@ class PrésentateurDétailTests {
          */
         override suspend fun basculerFavori(article: Article): Boolean {
             vérifierRépartiteurArrièrePlan()
+            erreur?.let { erreurReçue -> throw erreurReçue }
             titresBasculés.add(article.titre)
 
             if (article in favoris) {
@@ -699,6 +787,7 @@ class PrésentateurDétailTests {
 
         val titresAjoutés = mutableListOf<String>()
         val titresRetirés = mutableListOf<String>()
+        var erreur: ErreurDonnées? = null
         var nombreLectures = 0
         private val articlesDansPanier = mutableListOf<Article>()
 
@@ -707,6 +796,7 @@ class PrésentateurDétailTests {
          */
         override suspend fun ajouterAuPanier(article: Article) {
             vérifierRépartiteurArrièrePlan()
+            erreur?.let { erreurReçue -> throw erreurReçue }
             titresAjoutés.add(article.titre)
             articlesDansPanier.add(article)
         }
@@ -716,6 +806,7 @@ class PrésentateurDétailTests {
          */
         override suspend fun retirerDuPanier(article: Article) {
             vérifierRépartiteurArrièrePlan()
+            erreur?.let { erreurReçue -> throw erreurReçue }
             titresRetirés.add(article.titre)
             articlesDansPanier.remove(article)
         }

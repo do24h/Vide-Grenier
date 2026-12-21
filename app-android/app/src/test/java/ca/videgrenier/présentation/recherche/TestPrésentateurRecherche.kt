@@ -561,6 +561,37 @@ class TestPrésentateurRecherche {
         assertTrue(environnement.vue.listesAffichées.isEmpty())
         environnement.présentateur.détacherVue()
     }
+
+    /**
+     * Vérifie que la vue affiche le message correspondant lorsque
+     * le basculement d'un favori échoue et que les résultats ne sont pas rechargés.
+     */
+    @Test
+    public fun `étant donné une erreur lorsque le favori est basculé alors la vue affiche le message correspondant`() = runTest {
+        val environnement = EnvironnementRecherche(
+            this,
+            listOf(créerArticle("Chemise", 2000L))
+        )
+
+        environnement.présentateur.traiterModificationMotClé("chemise")
+        advanceUntilIdle()
+
+        environnement.modèleFavoris.erreur =
+            ErreurDonnées.ServeurInaccessible()
+
+        environnement.présentateur.traiterFavori(0)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(R.string.erreur_serveur_inaccessible),
+            environnement.vue.messagesErreur
+        )
+
+        assertTrue(environnement.modèleFavoris.favorisBasculés.isEmpty())
+        assertEquals(1, environnement.vue.listesAffichées.size)
+
+        environnement.présentateur.détacherVue()
+    }
 }
 
 /**
