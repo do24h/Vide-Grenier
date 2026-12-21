@@ -46,24 +46,25 @@ interface ContratDétail {
         fun attacherVue(vue: Vue)
 
         /**
-         * Charge l'article demandé et demande à la vue de l'afficher.
+         * Réagit à l'affichage de l'écran : charge l'article demandé et demande à la vue de l'afficher.
          */
-        fun demarrer()
+        fun traiterDémarrage()
 
         /**
-         * Ajoute l'article au panier ou l'en retire, puis actualise l'écran.
+         * Réagit au toucher du bouton du panier : ajoute l'article au panier ou l'en retire, puis actualise l'écran.
          */
-        fun basculerPanier()
+        fun traiterBasculementPanier()
 
         /**
-         * Ajoute l'article aux favoris, ou l'en retire, puis réaffiche l'écran.
+         * Réagit au toucher du bouton favori : ajoute l'article aux favoris, ou l'en retire, puis réaffiche l'écran.
          */
-        fun basculerFavori()
+        fun traiterBasculementFavori()
 
         /**
-         * Demande à la vue d'ouvrir l'application de courriel pour écrire au vendeur de l'article.
+         * Réagit au toucher du bouton Contacter : demande à la vue d'ouvrir l'application de courriel
+         * pour écrire au vendeur de l'article.
          */
-        fun contacterVendeur()
+        fun traiterContactVendeur()
 
         /**
          * Libère la référence à la vue quand l'écran est détruit.
