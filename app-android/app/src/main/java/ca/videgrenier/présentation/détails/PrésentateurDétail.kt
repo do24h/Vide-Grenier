@@ -53,7 +53,7 @@ class PrésentateurDétail(
     /**
      * Charge l'article choisi dans l'écran précédent.
      */
-    public override fun demarrer() {
+    public override fun traiterDémarrage() {
         if (vue == null) return
         afficherArticleCourant()
     }
@@ -165,7 +165,7 @@ class PrésentateurDétail(
     /**
      * Ajoute l'article courant au panier ou l'en retire, puis actualise l'écran.
      */
-    public override fun basculerPanier() {
+    public override fun traiterBasculementPanier() {
         val article = articleCourant ?: return
 
         portée.launch {
@@ -194,7 +194,7 @@ class PrésentateurDétail(
     /**
      * Ajoute ou retire le favori de l'article courant, puis recharge le détail.
      */
-    public override fun basculerFavori() {
+    public override fun traiterBasculementFavori() {
         val article = articleCourant ?: return
 
         portée.launch {
@@ -215,7 +215,7 @@ class PrésentateurDétail(
     /**
      * Charge l'article en arrière-plan et demande à la vue d'ouvrir son courriel.
      */
-    public override fun contacterVendeur() {
+    public override fun traiterContactVendeur() {
         portée.launch {
             try {
                 val résultat = withContext(répartiteurArrièrePlan) {

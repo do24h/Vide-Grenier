@@ -75,19 +75,19 @@ class FragmentDétail :
         présentateurCréé.attacherVue(this)
 
         liaisonCreee.boutonAcheter.setOnClickListener {
-            présentateurCréé.basculerPanier()
+            présentateurCréé.traiterBasculementPanier()
         }
         liaisonCreee.iconeProfil.setOnClickListener {
             findNavController().navigate(R.id.action_global_profil)
         }
         liaisonCreee.boutonFavori.setOnClickListener {
-            présentateurCréé.basculerFavori()
+            présentateurCréé.traiterBasculementFavori()
         }
         liaisonCreee.boutonContacter.setOnClickListener {
-            présentateurCréé.contacterVendeur()
+            présentateurCréé.traiterContactVendeur()
         }
 
-        présentateurCréé.demarrer()
+        présentateurCréé.traiterDémarrage()
     }
 
     /**

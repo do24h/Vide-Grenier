@@ -40,7 +40,7 @@ class PrésentateurDétailTests {
         runTest {
             val contexte = créerContexte()
 
-            contexte.présentateur.demarrer()
+            contexte.présentateur.traiterDémarrage()
             contexte.exécuterTâches()
 
             assertEquals(1, contexte.modèleDétail.nombreLectures)
@@ -71,7 +71,7 @@ class PrésentateurDétailTests {
         runTest {
             val contexte = créerContexte()
 
-            contexte.présentateur.demarrer()
+            contexte.présentateur.traiterDémarrage()
             contexte.exécuterTâches()
 
             val détail = contexte.vue.articlesAffichés.single()
@@ -96,7 +96,7 @@ class PrésentateurDétailTests {
                 baisseDePrix = true
             )
 
-            contexte.présentateur.demarrer()
+            contexte.présentateur.traiterDémarrage()
             contexte.exécuterTâches()
 
             val détail = contexte.vue.articlesAffichés.single()
@@ -121,7 +121,7 @@ class PrésentateurDétailTests {
                 baisseDePrix = false
             )
 
-            contexte.présentateur.demarrer()
+            contexte.présentateur.traiterDémarrage()
             contexte.exécuterTâches()
 
             assertNull(contexte.vue.articlesAffichés.single().ancienPrix)
@@ -144,7 +144,7 @@ class PrésentateurDétailTests {
                 baisseDePrix = true
             )
 
-            contexte.présentateur.demarrer()
+            contexte.présentateur.traiterDémarrage()
             contexte.exécuterTâches()
 
             assertEquals(1, contexte.vue.articlesAffichés.size)
@@ -162,7 +162,7 @@ class PrésentateurDétailTests {
             val contexte = créerContexte()
             contexte.modèleDétail.résultat = RésultatArticle.Introuvable
 
-            contexte.présentateur.demarrer()
+            contexte.présentateur.traiterDémarrage()
             contexte.exécuterTâches()
 
             assertEquals(
@@ -184,14 +184,14 @@ class PrésentateurDétailTests {
         runTest {
             val contexte = créerContexte()
 
-            contexte.présentateur.demarrer()
+            contexte.présentateur.traiterDémarrage()
             contexte.exécuterTâches()
 
             assertFalse(
                 contexte.vue.articlesAffichés.last().estDansPanier
             )
 
-            contexte.présentateur.basculerPanier()
+            contexte.présentateur.traiterBasculementPanier()
             contexte.exécuterTâches()
 
             assertEquals(listOf("T-shirt côtelé"), contexte.modèlePanier.titresAjoutés)
@@ -200,7 +200,7 @@ class PrésentateurDétailTests {
             )
             assertTrue(contexte.vue.messagesAffichés.isEmpty())
 
-            contexte.présentateur.basculerPanier()
+            contexte.présentateur.traiterBasculementPanier()
             contexte.exécuterTâches()
 
             assertEquals(listOf("T-shirt côtelé"), contexte.modèlePanier.titresRetirés)
@@ -220,10 +220,10 @@ class PrésentateurDétailTests {
         runTest {
             val contexte = créerContexte()
 
-            contexte.présentateur.demarrer()
+            contexte.présentateur.traiterDémarrage()
             contexte.exécuterTâches()
 
-            contexte.présentateur.basculerFavori()
+            contexte.présentateur.traiterBasculementFavori()
             contexte.exécuterTâches()
 
             assertEquals(listOf("T-shirt côtelé"), contexte.modèleFavoris.titresBasculés)
@@ -250,11 +250,11 @@ class PrésentateurDétailTests {
         runTest {
             val contexte = créerContexte()
 
-            contexte.présentateur.demarrer()
+            contexte.présentateur.traiterDémarrage()
             contexte.exécuterTâches()
             contexte.vue.courrielsOuverts.clear()
 
-            contexte.présentateur.contacterVendeur()
+            contexte.présentateur.traiterContactVendeur()
             contexte.exécuterTâches()
 
             assertEquals(
@@ -274,7 +274,7 @@ class PrésentateurDétailTests {
         runTest {
             val contexte = créerContexte()
 
-            contexte.présentateur.demarrer()
+            contexte.présentateur.traiterDémarrage()
 
             contexte.répartiteurPrincipal.exécuterTâches()
             assertEquals(0, contexte.modèleDétail.nombreLectures)
@@ -314,7 +314,7 @@ class PrésentateurDétailTests {
             val contexte = créerContexte()
             contexte.modèleDétail.attenteArticle = CompletableDeferred()
 
-            contexte.présentateur.demarrer()
+            contexte.présentateur.traiterDémarrage()
             contexte.répartiteurPrincipal.exécuterTâches()
             contexte.répartiteurArrièrePlan.exécuterTâches()
 
@@ -336,7 +336,7 @@ class PrésentateurDétailTests {
         val contexte = créerContexte()
         contexte.modèleDétail.erreur = ErreurDonnées.ServeurInaccessible()
 
-        contexte.présentateur.demarrer()
+        contexte.présentateur.traiterDémarrage()
         contexte.exécuterTâches()
 
         assertEquals(listOf(R.string.erreur_serveur_inaccessible), contexte.vue.messagesErreur)
@@ -350,7 +350,7 @@ class PrésentateurDétailTests {
         val contexte = créerContexte()
         contexte.modèleDétail.erreur = ErreurDonnées.NonAuthentifié()
 
-        contexte.présentateur.demarrer()
+        contexte.présentateur.traiterDémarrage()
         contexte.exécuterTâches()
 
         assertEquals(listOf(R.string.erreur_non_authentifie), contexte.vue.messagesErreur)
@@ -364,7 +364,7 @@ class PrésentateurDétailTests {
         val contexte = créerContexte()
         contexte.modèleDétail.erreur = ErreurDonnées.Introuvable()
 
-        contexte.présentateur.demarrer()
+        contexte.présentateur.traiterDémarrage()
         contexte.exécuterTâches()
 
         assertEquals(listOf(R.string.erreur_introuvable), contexte.vue.messagesErreur)
@@ -378,7 +378,7 @@ class PrésentateurDétailTests {
         val contexte = créerContexte()
         contexte.modèleDétail.erreur = ErreurDonnées.DonnéeInvalide()
 
-        contexte.présentateur.demarrer()
+        contexte.présentateur.traiterDémarrage()
         contexte.exécuterTâches()
 
         assertEquals(listOf(R.string.erreur_donnee_invalide), contexte.vue.messagesErreur)
@@ -392,7 +392,7 @@ class PrésentateurDétailTests {
         val contexte = créerContexte()
         contexte.modèleDétail.erreur = ErreurDonnées.Conflit()
 
-        contexte.présentateur.demarrer()
+        contexte.présentateur.traiterDémarrage()
         contexte.exécuterTâches()
 
         assertEquals(listOf(R.string.erreur_conflit), contexte.vue.messagesErreur)
@@ -406,7 +406,7 @@ class PrésentateurDétailTests {
         val contexte = créerContexte()
         contexte.modèleDétail.erreur = ErreurDonnées.Imprévue()
 
-        contexte.présentateur.demarrer()
+        contexte.présentateur.traiterDémarrage()
         contexte.exécuterTâches()
 
         assertEquals(listOf(R.string.erreur_imprevue), contexte.vue.messagesErreur)
@@ -422,13 +422,13 @@ class PrésentateurDétailTests {
     public fun `étant donné une erreur lorsque le favori est basculé alors la vue affiche le message correspondant`() = runTest {
         val contexte = créerContexte()
 
-        contexte.présentateur.demarrer()
+        contexte.présentateur.traiterDémarrage()
         contexte.exécuterTâches()
 
         contexte.modèleFavoris.erreur =
             ErreurDonnées.ServeurInaccessible()
 
-        contexte.présentateur.basculerFavori()
+        contexte.présentateur.traiterBasculementFavori()
         contexte.exécuterTâches()
 
         assertEquals(
@@ -451,13 +451,13 @@ class PrésentateurDétailTests {
     public fun `étant donné une erreur lorsque le panier est basculé alors la vue affiche le message correspondant`() = runTest {
         val contexte = créerContexte()
 
-        contexte.présentateur.demarrer()
+        contexte.présentateur.traiterDémarrage()
         contexte.exécuterTâches()
 
         contexte.modèlePanier.erreur =
             ErreurDonnées.ServeurInaccessible()
 
-        contexte.présentateur.basculerPanier()
+        contexte.présentateur.traiterBasculementPanier()
         contexte.exécuterTâches()
 
         assertEquals(
@@ -480,13 +480,13 @@ class PrésentateurDétailTests {
     public fun `étant donné une erreur lorsque le vendeur est contacté alors la vue affiche le message correspondant`() = runTest {
         val contexte = créerContexte()
 
-        contexte.présentateur.demarrer()
+        contexte.présentateur.traiterDémarrage()
         contexte.exécuterTâches()
 
         contexte.modèleDétail.erreur =
             ErreurDonnées.ServeurInaccessible()
 
-        contexte.présentateur.contacterVendeur()
+        contexte.présentateur.traiterContactVendeur()
         contexte.exécuterTâches()
 
         assertEquals(
