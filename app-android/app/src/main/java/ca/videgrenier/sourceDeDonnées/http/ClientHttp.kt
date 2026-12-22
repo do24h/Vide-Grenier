@@ -5,6 +5,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import java.util.concurrent.TimeUnit
 import org.json.JSONException
 import org.json.JSONObject
@@ -12,7 +13,7 @@ import java.io.IOException
 
 /**
  * Client HTTP commun à toutes les sources HTTP.
- * Il envoie les requêtes à l'API et rend le corps de la réponse en texte.
+ * Il envoie les requêtes à l'API et rend le corps de la réponse en texte ou en octets.
  * Il ne change pas de fil d'exécution : ce sont les présentateurs qui le choisissent.
  * Il ne sort jamais de la couche des données.
  */
@@ -40,25 +41,43 @@ class ClientHttp(
     public fun delete(chemin: String): String =
         exécuter(Request.Builder().url(construireUrl(chemin)).delete())
 
+    /**
+     * Télécharge une adresse complète (ex. « https://exemple.com/photo.jpg ») et rend ses octets.
+     * Une adresse invalide devient une ErreurDonnées.DonnéeInvalide, comme une panne réseau devient
+     * une ErreurDonnées.ServeurInaccessible.
+     */
+    public fun obtenirOctets(url: String): ByteArray {
+        val requête = try {
+            Request.Builder().url(url).get()
+        } catch (exception: IllegalArgumentException) {
+            throw ErreurDonnées.DonnéeInvalide()
+        }
+
+        return envoyer(requête) { réponse -> réponse.body?.bytes() ?: ByteArray(0) }
+    }
+
     /** Colle le chemin à l'adresse de l'API, sans doubler la barre oblique. */
     private fun construireUrl(chemin: String): String =
         urlBase.trimEnd('/') + "/" + chemin.trimStart('/')
 
+    /** Exécute la requête et rend le corps de la réponse en texte. */
+    private fun exécuter(requête: Request.Builder): String =
+        envoyer(requête) { réponse -> réponse.body?.string().orEmpty() }
+
     /**
-     * Exécute la requête et rend le corps de la réponse si elle a réussi.
+     * Envoie la requête et lit la réponse si elle a réussi.
      * Une panne réseau ou un code d'erreur de l'API devient une ErreurDonnées :
      * aucune exception d'OkHttp ne sort du client.
      */
-    private fun exécuter(requête: Request.Builder): String {
+    private fun <T> envoyer(requête: Request.Builder, lireCorps: (Response) -> T): T {
         try {
             client.newCall(requête.build()).execute().use { réponse ->
-                val corps = réponse.body?.string().orEmpty()
-
                 if (!réponse.isSuccessful) {
+                    val corps = réponse.body?.string().orEmpty()
                     throw convertirErreur(réponse.code, lireMessage(corps))
                 }
 
-                return corps
+                return lireCorps(réponse)
             }
         } catch (exception: IOException) {
             throw ErreurDonnées.ServeurInaccessible()
