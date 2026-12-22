@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertArrayEquals
 import org.junit.Test
 import kotlin.coroutines.ContinuationInterceptor
 
@@ -166,6 +167,66 @@ class TestPrésentateurProfil {
 
         assertTrue(environnement.vue.écransOuverts.isEmpty())
     }
+
+    /** Vérifie que la photo distante est téléchargée en arrière-plan puis transmise à la vue en octets. */
+    @Test
+    fun `étant donné une photo distante lorsque le profil s'affiche alors la vue reçoit les octets de la photo`() = runTest {
+        val octets = byteArrayOf(1, 2, 3)
+        val modèle = FauxModèleProfil(créerProfil(), photo = octets)
+        val environnement = EnvironnementProfil(this, modèle)
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        assertEquals(1, environnement.vue.profilsAffichés.size)
+        assertArrayEquals(octets, environnement.vue.photosAffichées.single())
+        assertEquals(0, environnement.vue.nombreInitiales)
+        assertEquals(listOf(environnement.répartiteurArrièrePlan), modèle.répartiteursPhoto)
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie que sans photo la vue affiche l'initiale. */
+    @Test
+    fun `étant donné un profil sans photo lorsque le profil s'affiche alors la vue affiche l'initiale`() = runTest {
+        val environnement = EnvironnementProfil(this, FauxModèleProfil(créerProfil(), photo = null))
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        assertEquals(1, environnement.vue.nombreInitiales)
+        assertTrue(environnement.vue.photosAffichées.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie qu'une photo inaccessible laisse le profil affiché, avec l'initiale et sans message d'erreur. */
+    @Test
+    fun `étant donné une photo inaccessible lorsque le profil s'affiche alors la vue affiche l'initiale sans erreur`() = runTest {
+        val modèle = FauxModèleProfil(créerProfil(), erreurPhoto = ErreurDonnées.ServeurInaccessible())
+        val environnement = EnvironnementProfil(this, modèle)
+
+        environnement.présentateur.traiterDémarrage()
+        advanceUntilIdle()
+
+        assertEquals(1, environnement.vue.profilsAffichés.size)
+        assertEquals(1, environnement.vue.nombreInitiales)
+        assertTrue(environnement.vue.photosAffichées.isEmpty())
+        assertTrue(environnement.vue.messagesErreur.isEmpty())
+        environnement.présentateur.détacherVue()
+    }
+
+    /** Vérifie qu'une photo arrivée après le détachement n'est pas transmise à la vue. */
+    @Test
+    fun `étant donné un chargement de photo en cours lorsque la vue est détachée alors la vue ne reçoit rien`() = runTest {
+        val modèle = FauxModèleProfil(créerProfil(), photo = byteArrayOf(1))
+        val environnement = EnvironnementProfil(this, modèle)
+
+        environnement.présentateur.traiterDémarrage()
+        environnement.présentateur.détacherVue()
+        advanceUntilIdle()
+
+        assertTrue(environnement.vue.photosAffichées.isEmpty())
+        assertEquals(0, environnement.vue.nombreInitiales)
+    }
 }
 
 /**
@@ -188,12 +249,24 @@ class EnvironnementProfil(portéeTest: TestScope, val modèle: FauxModèleProfil
  */
 class FausseVueProfil : ContratProfil.Vue {
     val profilsAffichés = mutableListOf<ProfilUtilisateur>()
+    val photosAffichées = mutableListOf<ByteArray>()
+    var nombreInitiales = 0
     val écransOuverts = mutableListOf<String>()
     val messagesErreur = mutableListOf<Int>()
 
     /** Retient le profil affiché. */
     public override fun afficherProfil(profil: ProfilUtilisateur) {
         profilsAffichés.add(profil)
+    }
+
+    /** Retient les octets de la photo affichée. */
+    public override fun afficherPhoto(octets: ByteArray) {
+        photosAffichées.add(octets)
+    }
+
+    /** Retient l'affichage de l'initiale. */
+    public override fun afficherInitiale() {
+        nombreInitiales++
     }
 
     /** Retient les libellés des erreurs de chargement affichées. */
@@ -221,7 +294,6 @@ class FausseVueProfil : ContratProfil.Vue {
         écransOuverts.add("mode vacances")
     }
 
-
     /** Retient la fermeture de l'écran. */
     public override fun fermerÉcran() {
         écransOuverts.add("écran précédent")
@@ -231,22 +303,32 @@ class FausseVueProfil : ContratProfil.Vue {
     public override fun ouvrirFenêtrePartage() {
         écransOuverts.add("fenêtre de partage")
     }
-
 }
 
 /**
  * Faux modèle du profil qui retourne un profil choisi, ou lève l'erreur choisie, et retient le répartiteur utilisé.
+ * Il rend aussi les octets de photo choisis, ou lève l'erreur de photo choisie.
  */
 class FauxModèleProfil(
     val profil: ProfilUtilisateur,
-    val erreur: Exception? = null
+    val erreur: Exception? = null,
+    val photo: ByteArray? = null,
+    val erreurPhoto: Exception? = null
 ) : ModèleProfil {
     val répartiteursUtilisés = mutableListOf<ContinuationInterceptor?>()
+    val répartiteursPhoto = mutableListOf<ContinuationInterceptor?>()
 
     /** Retient le répartiteur, puis retourne le profil prévu ou lève l'erreur prévue. */
     public override suspend fun obtenirProfil(): ProfilUtilisateur {
         répartiteursUtilisés.add(currentCoroutineContext()[ContinuationInterceptor])
         erreur?.let { throw it }
         return profil
+    }
+
+    /** Retient le répartiteur, puis retourne les octets prévus ou lève l'erreur prévue. */
+    public override suspend fun obtenirPhoto(profil: ProfilUtilisateur): ByteArray? {
+        répartiteursPhoto.add(currentCoroutineContext()[ContinuationInterceptor])
+        erreurPhoto?.let { throw it }
+        return photo
     }
 }

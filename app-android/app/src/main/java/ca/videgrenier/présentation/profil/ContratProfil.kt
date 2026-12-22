@@ -11,9 +11,19 @@ interface ContratProfil {
     interface Vue : VueErreur {
 
         /**
-         * Affiche le prénom, la photo, le solde du porte-monnaie et l'état du mode vacances.
+         * Affiche le prénom, le solde du porte-monnaie et l'état du mode vacances.
          */
         fun afficherProfil(profil: ProfilUtilisateur)
+
+        /**
+         * Affiche la photo à partir des octets de l'image téléchargée.
+         */
+        fun afficherPhoto(octets: ByteArray)
+
+        /**
+         * Affiche l'initiale du prénom à la place de la photo.
+         */
+        fun afficherInitiale()
 
         /**
          * Ouvre l'écran Mes annonces.
@@ -40,7 +50,6 @@ interface ContratProfil {
          */
         fun ouvrirFenêtrePartage()
 
-
         /**
          * Ferme l'écran et revient à l'écran précédent.
          */
@@ -50,7 +59,7 @@ interface ContratProfil {
     interface Présentateur {
 
         /**
-         * Réagit à l'affichage de l'écran en chargeant le profil de l'utilisateur connecté.
+         * Réagit à l'affichage de l'écran en chargeant le profil de l'utilisateur connecté, puis sa photo.
          */
         fun traiterDémarrage()
 
