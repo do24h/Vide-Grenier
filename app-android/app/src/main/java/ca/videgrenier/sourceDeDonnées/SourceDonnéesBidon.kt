@@ -153,6 +153,9 @@ class SourceDonnéesBidon(
         }
     }
 
+    /** Ne télécharge rien : la source bidon n'a pas de photo à fournir. */
+    public override suspend fun obtenirPhoto(url: String): ByteArray? = null
+
     /** Retourne le portefeuille de l'utilisateur connecté (GET /utilisateurs/{utilisateurId}/portefeuille). */
     public override suspend fun obtenirPortefeuille(): Portefeuille {
         delay(200)

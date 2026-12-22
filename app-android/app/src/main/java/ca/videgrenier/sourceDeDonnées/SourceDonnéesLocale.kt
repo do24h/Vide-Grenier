@@ -299,6 +299,9 @@ class SourceDonnéesLocale(
         enregistrerDonnées(données)
     }
 
+    /** Ne télécharge rien : la source locale n'a pas de photo à fournir. */
+    public override suspend fun obtenirPhoto(url: String): ByteArray? = null
+
     /** Retourne le portefeuille enregistré dans le fichier local (GET /utilisateurs/{utilisateurId}/portefeuille). */
     public override suspend fun obtenirPortefeuille(): Portefeuille = accéder {
         val données = lireDonnées()
