@@ -275,5 +275,8 @@ class PrésentateurAnnoncesTests {
         /** Retourne un profil fixe pour vérifier l'en-tête. */
         override suspend fun obtenirProfil(): ProfilUtilisateur =
             ProfilUtilisateur("Marie", null, 0L, false)
+
+        /** Ne retourne aucune photo : ce double sert seulement à l'en-tête de l'écran Mes annonces. */
+        override suspend fun obtenirPhoto(profil: ProfilUtilisateur): ByteArray? = null
     }
 }
