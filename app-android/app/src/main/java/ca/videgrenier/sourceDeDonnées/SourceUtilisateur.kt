@@ -13,4 +13,10 @@ interface SourceUtilisateurs {
 
     /** Active ou désactive le mode vacances de l'utilisateur connecté. */
     suspend fun modifierModeVacances(estActivé: Boolean)
+
+    /**
+     * Retourne les octets de la photo à cette adresse complète.
+     * Une source qui ne télécharge pas rend null.
+     */
+    suspend fun obtenirPhoto(url: String): ByteArray?
 }

@@ -168,9 +168,26 @@ class SourceUtilisateursHttpTests {
         assertEquals(0, serveur.requestCount)
     }
 
+    @Test
+    fun `la photo est téléchargée à l'adresse reçue`() = runBlocking {
+        val octets = byteArrayOf(9, 8, 7)
+
+        serveur.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(okio.Buffer().write(octets))
+        )
+
+        val résultat = source.obtenirPhoto(serveur.url("/photos/emma.jpg").toString())
+
+        assertArrayEquals(octets, résultat)
+        assertEquals("/photos/emma.jpg", serveur.takeRequest().path)
+    }
+
     private class SourceLocaleTest : SourceUtilisateurs {
 
         private var modeVacances = false
+        public override suspend fun obtenirPhoto(url: String): ByteArray? = null
 
         public override suspend fun obtenirUtilisateurConnecté(): Utilisateur {
             return Utilisateur(

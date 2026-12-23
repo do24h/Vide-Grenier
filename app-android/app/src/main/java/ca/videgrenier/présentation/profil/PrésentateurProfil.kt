@@ -4,6 +4,7 @@ import ca.videgrenier.R
 import ca.videgrenier.domaine.erreur.ErreurDonnées
 import ca.videgrenier.présentation.LibellésErreur
 import ca.videgrenier.présentation.modèle.ModèleProfil
+import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -12,6 +13,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * Présentateur de l'écran Profil : charge le profil et sa photo en arrière-plan, puis les remet à la vue.
+ */
 class PrésentateurProfil(
     private var vue: ContratProfil.Vue?,
     private val modèleProfil: ModèleProfil,
@@ -21,7 +25,7 @@ class PrésentateurProfil(
 
     private val portée = CoroutineScope(SupervisorJob() + répartiteurPrincipal)
 
-    /** Charge le profil en arrière-plan, puis l'affiche, ou affiche l'erreur s'il ne peut pas être chargé. */
+    /** Charge le profil en arrière-plan et l'affiche, puis charge sa photo ; affiche l'erreur si le profil échoue. */
     public override fun traiterDémarrage() {
         portée.launch {
             try {
@@ -29,6 +33,7 @@ class PrésentateurProfil(
                     modèleProfil.obtenirProfil()
                 }
                 vue?.afficherProfil(profil)
+                chargerPhoto(profil)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (erreur: ErreurDonnées) {
@@ -36,6 +41,28 @@ class PrésentateurProfil(
             } catch (exception: Exception) {
                 vue?.afficherMessageErreur(R.string.erreur_imprevue)
             }
+        }
+    }
+
+    /**
+     * Télécharge la photo en arrière-plan et la remet à la vue sous forme d'octets.
+     * Sans photo, ou si le téléchargement échoue, la vue affiche l'initiale, sans message d'erreur.
+     */
+    public suspend fun chargerPhoto(profil: ProfilUtilisateur) {
+        val octets = try {
+            withContext(répartiteurArrièrePlan) {
+                modèleProfil.obtenirPhoto(profil)
+            }
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            null
+        }
+
+        if (octets == null) {
+            vue?.afficherInitiale()
+        } else {
+            vue?.afficherPhoto(octets)
         }
     }
 

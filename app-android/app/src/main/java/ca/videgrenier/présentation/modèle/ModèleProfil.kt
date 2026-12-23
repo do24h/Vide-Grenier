@@ -17,4 +17,10 @@ interface ModèleProfil {
 
     /** Retourne le profil de l'utilisateur connecté avec son solde en cents. */
     suspend fun obtenirProfil(): ProfilUtilisateur
+
+    /**
+     * Retourne les octets de la photo du profil, ou null s'il n'y a aucune photo à télécharger.
+     * Sans photo, aucune requête n'est envoyée.
+     */
+    suspend fun obtenirPhoto(profil: ProfilUtilisateur): ByteArray?
 }

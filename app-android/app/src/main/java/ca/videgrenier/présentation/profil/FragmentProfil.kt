@@ -2,25 +2,15 @@ package ca.videgrenier.présentation.profil
 
 import android.content.Intent
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import androidx.navigation.fragment.findNavController
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
 import ca.videgrenier.R
 import ca.videgrenier.présentation.FormateurMontant
 import ca.videgrenier.databinding.FragmentProfilBinding
 import ca.videgrenier.présentation.modèle.ProfilUtilisateur
 import ca.videgrenier.sourceDeDonnées.FabriqueDépendances
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import okhttp3.Call
-import okhttp3.OkHttpClient
-import okhttp3.Request
 
 /**
  * Écran Profil : affiche ce que le Présentateur demande et lui transmet les choix de l'utilisateur.
@@ -29,9 +19,6 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
 
     private var liaison: FragmentProfilBinding? = null
     private var présentateur: ContratProfil.Présentateur? = null
-    private val clientPhotos = OkHttpClient()
-    private var chargementPhoto: Job? = null
-    private var appelPhoto: Call? = null
 
     /** Crée le Présentateur, branche les lignes du profil et charge le profil. */
     public override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -48,7 +35,7 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
         liaisonCreee.boutonRetour.setOnClickListener { présentateurCréé.traiterRetour() }
     }
 
-    /** Affiche le prénom, la photo ou l'initiale, le solde et l'état du mode vacances. */
+    /** Affiche le prénom, le solde et l'état du mode vacances. */
     public override fun afficherProfil(profil: ProfilUtilisateur) {
         val liaisonActuelle = liaison ?: return
         val langue = resources.configuration.locales[0]
@@ -64,64 +51,31 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
                 else R.string.profil_mode_vacances_desactive
             )
         }
-        afficherPhoto(profil.photo)
     }
 
-    /** Charge la photo en arrière-plan et conserve l'initiale si elle est indisponible. */
-    public fun afficherPhoto(photo: String?) {
-        annulerChargementPhoto()
+    /** Décode les octets reçus et affiche la photo ; garde l'initiale si l'image est illisible. */
+    public override fun afficherPhoto(octets: ByteArray) {
+        val liaisonActuelle = liaison ?: return
+        val image = BitmapFactory.decodeByteArray(octets, 0, octets.size)
+        if (image == null) {
+            afficherInitiale()
+            return
+        }
+        liaisonActuelle.photoProfil.setImageBitmap(image)
+        liaisonActuelle.photoProfil.visibility = View.VISIBLE
+        liaisonActuelle.initialeProfil.visibility = View.GONE
+    }
+
+    /** Affiche l'initiale du prénom à la place de la photo. */
+    public override fun afficherInitiale() {
         val liaisonActuelle = liaison ?: return
         liaisonActuelle.photoProfil.setImageDrawable(null)
         liaisonActuelle.photoProfil.visibility = View.GONE
         liaisonActuelle.initialeProfil.visibility = View.VISIBLE
-        if (photo.isNullOrBlank()) return
-        val résolveur = requireContext().contentResolver
-        chargementPhoto = viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val uri = Uri.parse(photo)
-                val appel = if (uri.scheme.equals("http", ignoreCase = true) ||
-                    uri.scheme.equals("https", ignoreCase = true)) {
-                    clientPhotos.newCall(Request.Builder().url(photo).build())
-                } else null
-                appelPhoto = appel
-                val image = withContext(Dispatchers.IO) {
-                    if (appel != null) {
-                        appel.execute().use { réponse ->
-                            if (réponse.isSuccessful) {
-                                réponse.body?.byteStream()?.use { flux -> BitmapFactory.decodeStream(flux) }
-                            } else null
-                        }
-                    } else {
-                        résolveur.openInputStream(uri)?.use { flux -> BitmapFactory.decodeStream(flux) }
-                    }
-                }
-                if (image != null && liaison === liaisonActuelle) {
-                    liaisonActuelle.photoProfil.setImageBitmap(image)
-                    liaisonActuelle.photoProfil.visibility = View.VISIBLE
-                    liaisonActuelle.initialeProfil.visibility = View.GONE
-                }
-            } catch (exception: CancellationException) {
-                throw exception
-            } catch (exception: Exception) {
-                if (liaison === liaisonActuelle) {
-                    liaisonActuelle.photoProfil.visibility = View.GONE
-                    liaisonActuelle.initialeProfil.visibility = View.VISIBLE
-                }
-            }
-        }
-    }
-
-    /** Annule la tâche et la requête HTTP de chargement de la photo. */
-    public fun annulerChargementPhoto() {
-        chargementPhoto?.cancel()
-        appelPhoto?.cancel()
-        chargementPhoto = null
-        appelPhoto = null
     }
 
     /** Cache le contenu et affiche que le profil n'a pas pu être chargé. */
     public override fun afficherMessageErreur(message: Int) {
-        annulerChargementPhoto()
         liaison?.apply {
             contenuProfil.visibility = View.GONE
             texteErreurProfil.setText(message)
@@ -165,7 +119,6 @@ class FragmentProfil : Fragment(R.layout.fragment_profil), ContratProfil.Vue {
 
     /** Libère le Présentateur et la liaison avec la vue. */
     public override fun onDestroyView() {
-        annulerChargementPhoto()
         présentateur?.détacherVue()
         présentateur = null
         liaison = null

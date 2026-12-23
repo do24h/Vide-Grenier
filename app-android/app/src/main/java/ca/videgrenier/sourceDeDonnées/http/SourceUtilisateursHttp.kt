@@ -32,6 +32,10 @@ class SourceUtilisateursHttp(
         sourceLocale.modifierModeVacances(estActivé)
     }
 
+    /** Télécharge la photo à cette adresse et rend ses octets. */
+    public override suspend fun obtenirPhoto(url: String): ByteArray =
+        client.obtenirOctets(url)
+
     private companion object {
         const val UTILISATEUR_COURANT = 1
     }

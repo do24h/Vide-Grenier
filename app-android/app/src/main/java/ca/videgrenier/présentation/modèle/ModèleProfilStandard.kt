@@ -22,4 +22,15 @@ class ModèleProfilStandard(
             modeVacances = utilisateur.modeVacances
         )
     }
+
+    /** Demande la photo à la source seulement si le profil en a une. */
+    public override suspend fun obtenirPhoto(profil: ProfilUtilisateur): ByteArray? {
+        val adresse = profil.photo
+
+        if (adresse.isNullOrBlank()) {
+            return null
+        }
+
+        return sourceUtilisateurs.obtenirPhoto(adresse)
+    }
 }
