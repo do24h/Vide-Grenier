@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string-array name="categories_publication">
+        <item>@string/publication_categorie</item>
+    </string-array>
+
+    <string-array name="tailles_publication">
+        <item>@string/publication_taille</item>
+    </string-array>
+
+    <string-array name="etats_publication">
+        <item>@string/publication_etat</item>
+    </string-array>
+
+    <string-array name="genres_publication">
+        <item>@string/publication_genre</item>
+    </string-array>
+
+</resources>

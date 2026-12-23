@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="erreur_serveur_inaccessible">Unable to reach the server. Check your connection and try again.</string>
+    <string name="erreur_non_authentifie">Your session has expired. Please sign in again.</string>
+    <string name="erreur_introuvable">This item no longer exists.</string>
+    <string name="erreur_donnee_invalide">The information sent is invalid.</string>
+    <string name="erreur_conflit">This action is no longer possible: the data has changed.</string>
+    <string name="erreur_imprevue">An unexpected error occurred. Please try again later.</string>
+</resources>

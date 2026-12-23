@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="porte_monnaie_titre">Mon porte-monnaie</string>
+    <string name="porte_monnaie_retour">Retour</string>
+    <string name="porte_monnaie_disponible">Montant disponible</string>
+    <string name="porte_monnaie_en_attente">En attente</string>
+    <string name="porte_monnaie_description_information">Qu’est-ce que le montant en attente ?</string>
+    <string name="porte_monnaie_explication_en_attente">Le montant en attente vient de vos ventes que l’acheteur n’a pas encore confirmées. Il passe dans votre montant disponible dès que l’acheteur confirme la réception.</string>
+    <string name="porte_monnaie_transferer">Transférer</string>
+    <string name="porte_monnaie_acheter">Acheter</string>
+    <string name="porte_monnaie_historique">Historique</string>
+    <string name="porte_monnaie_aucun_mouvement">Aucun mouvement pour le moment.</string>
+    <string name="porte_monnaie_erreur_chargement">Le porte-monnaie n’a pas pu être chargé.</string>
+    <string name="porte_monnaie_montant">%1$s $</string>
+    <string name="porte_monnaie_montant_positif">+%1$s $</string>
+    <string name="porte_monnaie_montant_negatif">−%1$s $</string>
+    <string name="porte_monnaie_transfert_titre">Transfert vers la banque</string>
+    <string name="porte_monnaie_confirmation_titre">Transférer votre solde ?</string>
+    <string name="porte_monnaie_confirmation_message">%1$s seront transférés vers votre compte bancaire. Ce transfert est simulé : aucun argent n’est envoyé.</string>
+    <string name="porte_monnaie_annuler">Annuler</string>
+    <string name="porte_monnaie_transfert_effectue">Le transfert vers votre compte bancaire est effectué.</string>
+    <string name="porte_monnaie_erreur_transfert">Le transfert n’a pas pu être fait.</string>
+</resources>

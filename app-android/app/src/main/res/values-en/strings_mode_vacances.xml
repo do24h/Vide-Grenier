@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mode_vacances_titre">Vacation mode</string>
+    <string name="mode_vacances_masquer">Hide my items</string>
+    <string name="mode_vacances_description">Your items are hidden from the catalog and search while you are away. Turn this mode off to make them visible again.</string>
+    <string name="mode_vacances_active">Enabled</string>
+    <string name="mode_vacances_desactive">Disabled</string>
+    <string name="mode_vacances_erreur">Unable to load or update vacation mode. Reopen this screen to try again.</string>
+    <string name="mode_vacances_retour">Back</string>
+</resources>

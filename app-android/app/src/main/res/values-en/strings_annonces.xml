@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="annonces_titre">My listings</string>
+    <string name="annonces_retour">Back</string>
+    <string name="annonces_vide">No active listings.</string>
+    <string name="annonces_erreur">Unable to load your listings. Please try again later.</string>
+    <string name="annonces_description_photo">Photo of %1$s</string>
+    <string name="annonces_format_titre">%1$s – %2$s</string>
+
+    <plurals name="annonces_compteur">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="annonces_favoris">
+        <item quantity="one">%1$d favorite</item>
+        <item quantity="other">%1$d favorites</item>
+    </plurals>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="erreur_serveur_inaccessible">No se puede conectar con el servidor. Verifique su conexión e inténtelo de nuevo.</string>
+    <string name="erreur_non_authentifie">Su sesión ha expirado. Vuelva a iniciar sesión.</string>
+    <string name="erreur_introuvable">Este elemento ya no existe.</string>
+    <string name="erreur_donnee_invalide">La información enviada no es válida.</string>
+    <string name="erreur_conflit">Esta acción ya no es posible: los datos han cambiado.</string>
+    <string name="erreur_imprevue">Se produjo un error inesperado. Inténtelo más tarde.</string>
+</resources>

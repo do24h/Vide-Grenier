@@ -5,108 +5,167 @@
 
 Vide Grenier est une application Android qui met en relation les Montréalaises et Montréalais pour acheter et vendre des vêtements de seconde main, simplement, localement et en toute sécurité.
 
-# TODO : ajouter une capture d'écran ou un GIF de l'écran principal (thème clair + thème sombre)
-
 * Pourquoi Vide Grenier ?
 
 Les grandes plateformes de seconde main (Vinted, Poshmark) sont pensées pour expédier partout. Nous, on pense *local* :
 
--  *Ton quartier d'abord* : trouve des vêtements près de chez toi, sans carte compliquée.
--  *Ramassage en personne ou livraison à domicile* : tu choisis, avec des frais de livraison fixes et connus d'avance.
--  *Ton argent, ton portefeuille* : tes ventes sont créditées à ton portefeuille. Utilise le solde pour tes prochains achats ou demande un virement.
--  *Sécurisé* : paiements via Stripe, données chiffrées sur ton appareil.
+- *Ton quartier d'abord* : trouve des vêtements près de chez toi.
+- *Ramassage en personne ou livraison à domicile* : chaque article indique le mode de réception offert.
+- *Ton argent, ton portefeuille* : tes ventes sont créditées à ton porte-monnaie, et tu peux transférer ton solde vers ta banque (transfert simulé).
 
 * Fonctionnalités
 
 ** Pour les acheteuses et acheteurs
-- Fil d'annonces filtrable par quartier
-- Fiche détaillée d'un article (photos, prix, quartier, mode de livraison)
-- *Favoris* avec *alerte de baisse de prix*
-- *Panier* et paiement par carte (Stripe) ou avec le solde du portefeuille
+- *Catalogue* des articles, avec filtres (catégorie, taille, marque, genre), classement et tri par prix
+- *Recherche* d'articles
+- *Fiche détaillée* d'un article : photos, prix, attributs, description, mesures, remise et vendeuse
+- *Contacter la vendeuse* par courriel depuis la fiche d'un article
+- *Favoris* : ajout et retrait d'articles aimés
+- *Panier* et *paiement par carte simulé* (aucun vrai débit)
+- *Commandes* : historique des achats et des ventes
 
 ** Pour les vendeuses et vendeurs
-- Publier une annonce en quelques secondes, avec *photos prises directement depuis l'app*
-- Choisir le ramassage par quartier ou la livraison à domicile
-- *Portefeuille* : recevoir le montant des ventes, le réutiliser pour acheter ou demander un virement vers son compte bancaire
-- Historique des transactions
+- *Publier une annonce* avec des photos prises avec la caméra ou choisies dans la galerie
+- *Mes annonces* : liste des articles en vente
+- *Porte-monnaie* : solde, montant en attente, historique des mouvements et transfert du solde vers la banque (simulé)
+- *Mode vacances* : mettre ses annonces en pause
 
 ** Pour tout le monde
+- *Profil* avec le solde et l'accès au porte-monnaie, aux annonces, aux commandes et au mode vacances
+- *Inviter une amie* en partageant un lien avec l'application de son choix
 - Thème *clair* et *sombre*
-- Interface en *français* et en *anglais*
-- Adaptée aux téléphones et aux tablettes
-- Fonctionne avec des données en cache quand la connexion est faible
+- Interface en *français*, en *anglais* et en *espagnol*
 
 * Aperçu
 
-| Fil d'annonces | Détail d'un article | Favoris | Portefeuille |
-|----------------+---------------------+---------+--------------|
-| capture à venir | capture à venir | capture à venir | capture à venir |
+| Catalogue | Détail d'un article | Favoris | Publication | Porte-monnaie |
+|-----------+---------------------+---------+-------------+---------------|
+| [[file:captures/catalogue.png]] | [[file:captures/détail_article.png]] | [[file:captures/favoris.png]] | [[file:captures/publication.png]] | [[file:captures/Portefeuille.png]] |
 
-* Sous le capot
+* Lancer le projet
 
-L'application est construite pour être solide, testable et facile à faire évoluer.
+** Prérequis
+- Android Studio récent, compatible avec le SDK 36
+- JDK 11 ou plus
+- Un émulateur ou un appareil Android 7.0 (API 24) ou plus
+- Docker, pour lancer l'API
 
-** Architecture trois tiers
+** 1. Lancer l'API
 
-#+begin_example
-┌─────────────────────────────────────────┐
-│  Interface utilisateur (UI)             │  écrans, navigation, thèmes, i18n
-├─────────────────────────────────────────┤
-│  Service                                │  logique métier (panier, portefeuille,
-│                                         │  alertes de prix)
-├─────────────────────────────────────────┤
-│  Accès aux données                      │  base locale + client de l'API
-└─────────────────────────────────────────┘
-#+end_example
-
-- *Android natif* : [Kotlin / Jetpack Compose : à confirmer]
-- *Multi-fils* : les appels réseau et la base de données locale s'exécutent hors du fil de l'interface (coroutines)
-- *Données locales* : jeton d'authentification chiffré, profil, préférences, favoris, brouillons d'annonces, cache des annonces
-- *Service externe* : API *Vide Grenier* (REST, développée dans le cours /Services d'échange de données/) et *Stripe* pour les paiements
-- *Interactions avec Android* : appareil photo, localisation, partage d'annonces
-- *Sécurité* : HTTPS, stockage chiffré des données sensibles, solde du portefeuille géré *uniquement côté serveur*
-- *Tests unitaires* sur les couches Service et Accès aux données
-
-* Installation (développement)
-
-#+begin_quote
-*Prérequis* : Android Studio [version à confirmer], JDK [version à confirmer], un appareil ou émulateur Android [API minimale à confirmer].
-#+end_quote
+L'application lit ses données dans l'API Vide Grenier (dépôt =api_vide_grenier=), qui tourne dans Docker sur votre ordinateur.
 
 #+begin_src bash
-# 1. Cloner le dépôt
-git clone <url-du-dépôt-gitlab>
-cd vide-grenier-android
-
-# 2. Configurer l'environnement
-#    Copier le fichier d'exemple et renseigner l'URL de l'API et la clé publique Stripe (mode test)
-cp local.properties.example local.properties
-
-# 3. Ouvrir le projet dans Android Studio, puis lancer l'app.
+cd api_vide_grenier
+git fetch --tags
+git checkout sprint4-android
+cd API
+docker compose up
 #+end_src
 
-** Paiements de test
-L'application utilise Stripe en *mode test* : aucun vrai paiement n'est effectué.
-Carte de test : =4242 4242 4242 4242=, date future quelconque, CVC quelconque.
+- L'API répond sur =http://localhost:8080= ; depuis l'émulateur, la même adresse s'écrit =http://10.0.2.2:8080= (=BuildConfig.URL_API=, dans =app/build.gradle.kts=).
+- Le HTTP non chiffré n'est permis que vers =10.0.2.2= (voir =res/xml/network_security_config.xml=).
+- Si l'API est arrêtée, l'application affiche « Impossible de joindre le serveur ».
 
-Le retrait du portefeuille vers un compte bancaire est *simulé* dans cette version.
+*Après un changement de la base de données dans l'API*, il faut recréer la base, car ses scripts ne s'exécutent qu'à la première création du volume :
 
-* Statut du projet
+#+begin_src bash
+docker compose down -v
+docker compose up --build
+#+end_src
 
-Projet de session réalisé dans le cadre des cours *Natives 3 (420-G55)* et *Services d'échange de données*, au Cégep de Rosemont.
+** 2. Lancer l'application
 
-- [X] Proposition de projet
-- [-] Ébauche de l'interface principale (remise du 21 au 23 octobre)
-- [-] Développement par sprints (fin du sprint 2 : 29 octobre)
+#+begin_src bash
+git clone https://git.dti.crosemont.quebec/2124464/vide-grenier-app.git
+#+end_src
 
-* L'équipe
+1. Ouvrir le dossier =app-android= dans Android Studio.
+2. Attendre la fin de la synchronisation Gradle.
+3. Lancer l'application sur l'émulateur.
 
-| Noémie Gil                        | Développeuse | 
-| Rose Alexandra Cirius             | Développeuse | 
-| Doha Hajji                        | Développeuse | 
-| Lady Stephania Valdiviezo-Huamani | Développeuse | 
+*Sur un vrai téléphone* plutôt que l'émulateur : remplacer =10.0.2.2= par l'adresse IP de l'ordinateur sur le Wi-Fi (ex. =192.168.1.25=), dans =URL_API= et dans =network_security_config.xml=. Le téléphone et l'ordinateur doivent être sur le même réseau.
 
-L'équipe se rencontre chaque vendredi, de 12 h à 13 h.
+** 3. Lancer les tests
+
+Depuis le dossier =app-android= :
+
+#+begin_src bash
+# Tests unitaires (modèles, présentateurs, convertisseurs, sources HTTP)
+./gradlew testDebugUnitTest
+
+# Tests d'instrumentation, sur un émulateur démarré
+./gradlew connectedDebugAndroidTest
+#+end_src
+
+** Réinitialiser les données locales
+
+Les montants sont enregistrés en cents. Si une ancienne version de l'application est installée, il faut la désinstaller une fois, puis la réinstaller afin de supprimer l'ancien fichier local =vide_grenier.json=.
+
+Attention : cette opération efface les données locales de l'application.
+
+* Architecture
+
+L'application suit le patron *MVP* (Modèle, Vue, Présentateur), organisé selon l'architecture épurée : les dépendances pointent vers le domaine.
+
+- *Entités* (=domaine/entité=) : les objets du domaine (=Article=, =Mouvement=, =Portefeuille=, =Utilisateur=…), sans aucun code technique.
+- *Erreurs du domaine* (=domaine/erreur/ErreurDonnées=) : les sources convertissent toute erreur (réseau, HTTP, JSON, fichier) en l'un de ces cas ; aucune exception technique ne sort d'une source.
+- *Modèles* (=présentation/modèle=) : une interface =ModèleX= et son implémentation =ModèleXStandard=. Ils contiennent les cas d'utilisation et appellent les sources par leurs interfaces.
+- *Présentateurs* : la logique d'un écran. La vue les avertit d'un événement (=traiterDémarrage()=, =traiterTransfert()=…) et ils décident quoi afficher. Ils lancent les appels aux modèles en arrière-plan avec des coroutines.
+- *Vues* : un =Fragment= par écran, qui affiche les données et transmet les actions de l'utilisatrice au présentateur.
+- *Contrats* : une interface =ContratX= par écran, qui définit ce que la vue et le présentateur s'échangent.
+- *Sources de données* (=sourceDeDonnées=) : une interface par domaine (=SourceArticles=, =SourceFavoris=, =SourcePanier=, =SourceUtilisateurs=, =SourcePortefeuille=, =SourceCommandes=), avec plusieurs implémentations :
+  - HTTP, branchées sur l'API (=sourceDeDonnées/http=), avec un =ClientHttp= commun (OkHttp) et des convertisseurs qui traduisent le JSON en entités ;
+  - locale, dans un fichier JSON sur l'appareil (=SourceDonnéesLocale=) ;
+  - bidon, avec des données codées en dur pour le développement (=SourceDonnéesBidon=).
+- *=FabriqueDépendances=* : choisit la source de chaque domaine, crée les modèles et injecte dans chaque présentateur sa vue, son modèle et ses répartiteurs (=Dispatchers.Main= et =Dispatchers.IO=).
+
+| Domaine | Source utilisée |
+|---------+-----------------|
+| Articles, favoris, commandes, porte-monnaie | API (HTTP) |
+| Utilisateurs | API, avec le mode vacances en local |
+| Panier | Local |
+
+La navigation entre les écrans passe par le composant Navigation (=nav_graph.xml=), et les vues sont liées avec le View Binding.
+
+** Structure du code
+
+#+begin_example
+app-android/app/src/
+├── main/java/ca/videgrenier/
+│   ├── MainActivity.kt            Héberge la navigation et la barre du bas
+│   ├── domaine/
+│   │   ├── entité/                Article, Mouvement, Portefeuille, Utilisateur…
+│   │   ├── erreur/                ErreurDonnées
+│   │   └── paiement/              Validation de la carte
+│   ├── présentation/
+│   │   ├── modèle/                ModèleX et ModèleXStandard
+│   │   ├── catalogue/             Un dossier par écran : contrat, fragment, présentateur
+│   │   ├── recherche/
+│   │   ├── détails/
+│   │   ├── favoris/
+│   │   ├── publication/
+│   │   ├── panier/
+│   │   ├── carte/                 Paiement par carte
+│   │   ├── commandes/
+│   │   ├── annonces/
+│   │   ├── portemonnaie/
+│   │   ├── profil/
+│   │   └── modevacances/
+│   └── sourceDeDonnées/
+│       ├── SourceX.kt             Interfaces des sources
+│       ├── SourceDonnéesLocale.kt
+│       ├── SourceDonnéesBidon.kt
+│       ├── FabriqueDépendances.kt
+│       └── http/                  ClientHttp, sources HTTP et convertisseurs de l'API
+├── test/                          Tests unitaires (JUnit, Mockito, MockWebServer, coroutines-test)
+└── androidTest/                   Tests d'instrumentation
+#+end_example
+
+** Conventions
+- Aucun commentaire dans le code, sauf la documentation (KDoc) des méthodes publiques
+- Identifiants en français, avec les accents
+- Tous les textes dans =strings.xml=, traduits dans =values-en= et =values-es=
+- Montants enregistrés en cents (=Long=)
 
 * Identité visuelle
 
@@ -117,28 +176,29 @@ L'équipe se rencontre chaque vendredi, de 12 h à 13 h.
 | Fond        | Silver Green =#E4E4D8=      | Night Sky =#2A2A35=      |
 | Texte       | Chocolate Plum =#3C2D2E=    | Lily White =#E2E2DA=     |
 
+* Statut du projet
+
+Projet de session des cours *Natives 3 (420-G55)* et *Services d'échange de données*, Cégep de Rosemont.
+
+- [X] Proposition de projet
+- [X] Ébauche de l'interface principale
+- [X] Développement par sprints (4 sprints)
+- [X] Remise finale
+
+** Limites connues
+- Pas d'écran de connexion : l'application utilise une utilisatrice fixe de l'API.
+- Le paiement par carte est simulé : aucune vraie transaction n'est faite, et le paiement avec le solde du porte-monnaie n'est pas encore offert.
+- Le transfert du solde vers la banque est simulé.
+- Les tailles proposées à la publication ne dépendent pas encore de la catégorie (ex. pointures pour les chaussures).
+- Une annonce publiée ne peut pas encore être modifiée.
+
+* L'équipe
+
+| Noémie Gil                         | Développeuse |
+| Rose Alexandra Cirius              | Développeuse |
+| Doha Hajji                         | Développeuse |
+| Lady-Stephania Valdiviezo-Huamani  | Développeuse |
+
 * Licence
 
 Distribué sous la licence [[https://polyformproject.org/licenses/noncommercial/1.0.0/][PolyForm Noncommercial 1.0.0]]. L'usage commercial est interdit.
-* Structure du code Android
-
-Le code de l'application est dans =app-android/=. Chaque Fragment (un par écran) a son sous-répertoire et le modèle est partagé par tous.
-
-#+begin_example
-app-android/app/src/main/
-├── java/ca/videgrenier/
-│   ├── MainActivity.kt        Héberge le NavHost et la barre de navigation
-│   ├── model/                 Modèle partagé (Article, DemoModel)
-│   └── presentation/
-│       ├── catalog/           Fragment Catalogue
-│       ├── detail/            Fragment Détail d'un article
-│       ├── publish/           Fragment Publication
-│       └── favorites/         Fragment Favoris
-└── res/
-    ├── layout/                Un fichier XML par Fragment
-    ├── menu/                  Barre de navigation du bas
-    ├── navigation/            NavGraph
-    └── values-night/          Thème sombre
-#+end_example
-
-Chaque sous-répertoire contient son contrat (interfaces =View= et =Presenter=), son Fragment et son Presenter.

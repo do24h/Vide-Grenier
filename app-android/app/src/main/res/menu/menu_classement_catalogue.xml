@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/filtrerPar"
+        android:title="@string/catalogue_filtrer_par">
+        <menu>
+            <item
+                android:id="@+id/filtrerCategorie"
+                android:title="@string/catalogue_option_categorie" />
+            <item
+                android:id="@+id/filtrerTaille"
+                android:title="@string/catalogue_option_taille" />
+            <item
+                android:id="@+id/filtrerMarque"
+                android:title="@string/catalogue_option_marque" />
+            <item
+                android:id="@+id/filtrerGenre"
+                android:title="@string/catalogue_option_genre" />
+        </menu>
+    </item>
+
+    <item
+        android:id="@+id/classerPar"
+        android:title="@string/catalogue_classer_par">
+        <menu>
+            <item
+                android:id="@+id/classerCategorie"
+                android:title="@string/catalogue_option_categorie" />
+            <item
+                android:id="@+id/classerTaille"
+                android:title="@string/catalogue_option_taille" />
+            <item
+                android:id="@+id/classerMarque"
+                android:title="@string/catalogue_option_marque" />
+            <item
+                android:id="@+id/classerGenre"
+                android:title="@string/catalogue_option_genre" />
+        </menu>
+    </item>
+
+    <item
+        android:id="@+id/trierPrix"
+        android:title="@string/catalogue_trier_prix">
+        <menu>
+            <item
+                android:id="@+id/prixCroissant"
+                android:title="@string/catalogue_prix_croissant" />
+            <item
+                android:id="@+id/prixDecroissant"
+                android:title="@string/catalogue_prix_decroissant" />
+        </menu>
+    </item>
+
+    <item
+        android:id="@+id/reinitialiserClassement"
+        android:title="@string/catalogue_reinitialiser" />
+</menu>

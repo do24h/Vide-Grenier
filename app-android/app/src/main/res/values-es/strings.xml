@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Vide Grenier</string>
+    <string name="nav_catalog">Ropa</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_publish">Vender</string>
+    <string name="nav_cart">Carrito</string>
+    <string name="nav_search">Buscar</string>
+
+    <string name="titre_favoris">Mis favoritos</string>
+    <string name="sous_titre_favoris">Artículos que te gustan</string>
+    <string name="message_favoris_vides">Aún no tienes artículos favoritos.</string>
+    <string name="description_image_article">Foto del artículo</string>
+    <string name="indication_baisse_prix">Bajada de precio simulada</string>
+    <string name="description_retirer_favori">Quitar de favoritos</string>
+    <string name="format_taille_article">Talla: %1$s</string>
+    <string name="format_prix_article">%1$s $</string>
+    <string name="description_photo_favori">Foto de %1$s</string>
+    <string name="description_retirer_article_favori">Quitar %1$s de favoritos</string>
+    <string name="description_profil">Perfil</string>
+    <string name="erreur_operation_favoris">Se ha producido un error con tus favoritos.</string>
+
+    <string name="catalogue_titre">Vide Grenier</string>
+
+    <string name="detail_description_photo">Foto del artículo</string>
+    <string name="detail_mis_en_ligne">Publicado hace 2 días</string>
+    <string name="detail_bouton_acheter">Añadir al carrito</string>
+    <string name="detail_bouton_retirer_panier">Quitar del carrito</string>
+    <string name="detail_bouton_ajoute">Añadido al carrito</string>
+    <string name="detail_titre_description">Descripción</string>
+    <string name="detail_titre_mesures">Medidas</string>
+    <string name="detail_titre_remise">Recogida y entrega</string>
+    <string name="detail_bouton_contacter">Contactar</string>
+    <string name="detail_courriel_sujet">Pregunta sobre: %1$s</string>
+    <string name="detail_description_avatar_vendeur">Avatar del vendedor</string>
+    <string name="detail_courriel_aucune_application">No hay ninguna aplicación de correo instalada.</string>
+    <string name="detail_article_introuvable">Artículo no encontrado</string>
+    <string name="detail_format_attributs">Talla: %1$s  •  Estado: %2$s\nGénero: %3$s  •  Marca: %4$s\nCategoría: %5$s</string>
+    <string name="detail_format_dimensions">Ancho: %1$d cm  •  Largo: %2$d cm</string>
+    <string name="detail_format_livraison">Recogida: %1$s, Montréal\nEntrega: %2$s (simulada)</string>
+    <string name="detail_format_vendeur">%1$s · 4,8 / 5 (12 reseñas)</string>
+    <string name="detail_retirer_favori">Quitar de favoritos</string>
+    <string name="detail_ajouter_favori">Añadir a favoritos</string>
+    <string name="detail_format_prix">%1$.2f $</string>
+    <string name="detail_description_ancien_prix">Precio anterior: %1$s</string>
+    <string name="detail_description_photo_numero">Foto %1$d de %2$d</string>
+
+    <string name="titre_nouvelle_publication">Nueva publicación</string>
+    <string name="publication_photos">Fotos</string>
+    <string name="publication_ajouter_photos">Añadir fotos</string>
+    <string name="publication_description_ajouter_photos">Seleccionar una foto del artículo</string>
+    <string name="publication_aucune_photo">Ninguna foto seleccionada</string>
+    <string name="publication_photo_selectionnee">Foto seleccionada: %1$s</string>
+
+    <string name="publication_presentation_article">Información del artículo</string>
+    <string name="publication_titre">Título</string>
+    <string name="publication_description">Descripción</string>
+    <string name="publication_prix">Precio</string>
+
+    <string name="publication_details_article">Detalles del artículo</string>
+    <string name="publication_categorie">Categoría</string>
+    <string name="publication_taille">Talla</string>
+    <string name="publication_etat">Estado</string>
+    <string name="publication_marque">Marca</string>
+    <string name="publication_genre">Género</string>
+
+    <string name="publication_bouton_publier">Publicar artículo</string>
+
+    <string name="publication_erreur_titre">El título es obligatorio.</string>
+    <string name="publication_erreur_description">La descripción es obligatoria.</string>
+    <string name="publication_erreur_prix">Introduce un precio válido y positivo.</string>
+    <string name="publication_erreur_photos">Añade al menos una foto.</string>
+    <string name="publication_choix_source_photo">Añadir una foto</string>
+    <string name="publication_prendre_photo">Tomar una foto</string>
+    <string name="publication_choisir_galerie">Elegir de la galería</string>
+
+    <string name="publication_max_photos">Puedes añadir un máximo de 5 fotos.</string>
+    <string name="publication_limite_photos">Máximo 5 fotos, sin duplicados.</string>
+    <string name="publication_nombre_photos">%1$d/5 fotos seleccionadas</string>
+    <string name="publication_description_photo_numero">Foto %1$d</string>
+    <string name="publication_supprimer_photo_numero">Eliminar foto %1$d</string>
+    <string name="publication_photo_doublon">Esta foto ya está seleccionada.</string>
+    <string name="publication_photo_invalide">Esta foto no es válida.</string>
+
+    <string name="publication_marque_par_defaut">Sin marca</string>
+    <string name="publication_vendeur_actuel">Tú</string>
+    <string name="publication_erreur_selection">Elige un valor.</string>
+    <string name="publication_erreur_marque">La marca es obligatoria.</string>
+
+    <string-array name="articles_fictifs_titres">
+        <item>Camiseta acanalada</item>
+        <item>Camiseta terracota</item>
+        <item>Top de temporada</item>
+        <item>Camiseta informal</item>
+        <item>Top ligero</item>
+        <item>Camiseta clásica</item>
+    </string-array>
+
+
+    <string name="categorie_hauts">Prendas superiores</string>
+    <string name="categorie_pantalons">Pantalones</string>
+    <string name="categorie_robes">Vestidos</string>
+    <string name="categorie_accessoires">Accesorios</string>
+    <string name="etat_neuf">Nuevo</string>
+    <string name="etat_tres_bon">Muy bueno</string>
+    <string name="etat_bon">Bueno</string>
+    <string name="genre_femme">Mujer</string>
+    <string name="genre_homme">Hombre</string>
+    <string name="genre_unisexe">Unisex</string>
+
+</resources>

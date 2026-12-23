@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="porte_monnaie_titre">My wallet</string>
+    <string name="porte_monnaie_retour">Back</string>
+    <string name="porte_monnaie_disponible">Available balance</string>
+    <string name="porte_monnaie_en_attente">Pending</string>
+    <string name="porte_monnaie_description_information">What is the pending amount?</string>
+    <string name="porte_monnaie_explication_en_attente">The pending amount comes from your sales that the buyer has not confirmed yet. It moves to your available balance as soon as the buyer confirms receipt.</string>
+    <string name="porte_monnaie_transferer">Transfer</string>
+    <string name="porte_monnaie_acheter">Buy</string>
+    <string name="porte_monnaie_historique">History</string>
+    <string name="porte_monnaie_aucun_mouvement">No transactions yet.</string>
+    <string name="porte_monnaie_erreur_chargement">Your wallet could not be loaded.</string>
+    <string name="porte_monnaie_montant">$%1$s</string>
+    <string name="porte_monnaie_montant_positif">+$%1$s</string>
+    <string name="porte_monnaie_montant_negatif">−$%1$s</string>
+    <string name="porte_monnaie_transfert_titre">Transfer to bank</string>
+    <string name="porte_monnaie_confirmation_titre">Transfer your balance?</string>
+    <string name="porte_monnaie_confirmation_message">%1$s will be transferred to your bank account. This transfer is simulated: no money is sent.</string>
+    <string name="porte_monnaie_annuler">Cancel</string>
+    <string name="porte_monnaie_transfert_effectue">The transfer to your bank account is complete.</string>
+    <string name="porte_monnaie_erreur_transfert">The transfer could not be completed.</string>
+</resources>

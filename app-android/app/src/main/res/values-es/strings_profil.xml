@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profil_titre">Perfil</string>
+    <string name="profil_description_photo">Foto de perfil de %1$s</string>
+    <string name="profil_voir_annonces">Ver mis anuncios</string>
+    <string name="profil_invitation_titre">Da a conocer Vide Grenier a tus amigos</string>
+    <string name="profil_invitation_bouton">Invitar a un amigo</string>
+    <string name="profil_invitation_message">¡Hola! Descubre Vide Grenier, una aplicación para comprar y vender ropa de segunda mano.</string>
+    <string name="profil_porte_monnaie">Mi monedero</string>
+    <string name="profil_solde">%1$s $</string>
+    <string name="profil_ventes_achats">Mis ventas y compras</string>
+    <string name="profil_mode_vacances">Modo vacaciones</string>
+    <string name="profil_mode_vacances_active">Activado</string>
+    <string name="profil_mode_vacances_desactive">Desactivado</string>
+    <string name="profil_ouvrir">Abrir %1$s</string>
+    <string name="profil_retour">Atrás</string>
+    <string name="profil_erreur_chargement">No se pudo cargar tu perfil. Inténtalo más tarde.</string>
+</resources>

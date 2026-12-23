@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="annonces_titre">Mis anuncios</string>
+    <string name="annonces_retour">Volver</string>
+    <string name="annonces_vide">No hay anuncios activos.</string>
+    <string name="annonces_erreur">No se pudieron cargar tus anuncios. Inténtalo más tarde.</string>
+    <string name="annonces_description_photo">Foto de %1$s</string>
+    <string name="annonces_format_titre">%1$s – %2$s</string>
+
+    <plurals name="annonces_compteur">
+        <item quantity="one">%1$d artículo</item>
+        <item quantity="many">%1$d artículos</item>
+        <item quantity="other">%1$d artículos</item>
+    </plurals>
+    <plurals name="annonces_favoris">
+        <item quantity="one">%1$d favorito</item>
+        <item quantity="many">%1$d favoritos</item>
+        <item quantity="other">%1$d favoritos</item>
+    </plurals>
+</resources>

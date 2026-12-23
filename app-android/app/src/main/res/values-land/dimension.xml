@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="colonnes_catalogue">4</integer>
+    <dimen name="hauteur_photo_catalogue">120dp</dimen>
+    <dimen name="hauteur_photo_detail">220dp</dimen>
+    <integer name="colonnes_favoris">3</integer>
+    <dimen name="hauteur_photo_favori">120dp</dimen>
+    <dimen name="marge_horizontale_formulaire">96dp</dimen>
+    <dimen name="taille_titre_application">22sp</dimen>
+    <dimen name="hauteur_entete">48dp</dimen>
+    <dimen name="marge_haut_titre_page">4dp</dimen>
+    <dimen name="taille_titre_page">20sp</dimen>
+    <dimen name="marge_bas_sous_titre">8dp</dimen>
+    <bool name="photo_detail_entiere">true</bool>
+</resources>

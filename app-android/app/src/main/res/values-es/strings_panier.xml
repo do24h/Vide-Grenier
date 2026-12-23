@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panier_titre">Mi carrito</string>
+    <string name="panier_vide">Tu carrito está vacío.</string>
+    <string name="panier_total">Total (envío incluido)</string>
+    <string name="panier_format_livraison">Gastos de envío: %1$s</string>
+    <string name="panier_retirer">Eliminar</string>
+    <string name="panier_description_retirer">Eliminar %1$s del carrito</string>
+    <string name="panier_description_photo">Foto de %1$s</string>
+    <string name="panier_erreur">No se puede cargar o modificar el carrito. Inténtalo de nuevo.</string>
+</resources>
